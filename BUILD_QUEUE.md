@@ -108,7 +108,7 @@ Reference pictures of all 43 screens are in `design/screens/` with `INDEX.md`. T
 - [ ] Kotlin match pass, meetings, calendar and trips: meeting page, calendar day and week, trip page and trip plan, family. Same method (in progress since 2026-12-24 19:51 UTC)
 - [ ] Kotlin match pass, Act, News and Chat: Act's three views including Work rhythm, News with the Portfolio filter, story sheet, Chat box with "+", mic and send, attachments sheet, project chat. Same method (in progress since 2026-12-24 19:52 UTC)
 - [ ] Kotlin match pass, sheets and status: the "+" sheet with six choices, search, status menu, Projects, Routines, Usage, Connections, offline banner, Close at the bottom right everywhere. Same method (in progress since 2026-12-24 19:57 UTC)
-- [ ] Kotlin match pass, personal: Health, Investment check, Money with points and perks, daily habits. Same method
+- [ ] Kotlin match pass, personal: Health, Investment check, Money with points and perks, daily habits. Same method (in progress since 2026-12-24 19:59 UTC)
 - [ ] `PIXEL_CHECK.md`: one checklist per screen for Taylor to hold his Pixel next to the reference picture: what must match, in plain words, with the file name of the picture. This is the test for "looks like the prototype"
 - [ ] `android/PREVIEW_APP.md` and a minimal separate preview app module (own app id ending `.preview`, own name "Treehouse Preview", fake data only, no network permission, no connection to the Mac or the agents) that shows every drafted screen from a simple list, so Punch can build one APK and Taylor can see all screens beside the real app. Not compiled here; say exactly what Punch runs
 
