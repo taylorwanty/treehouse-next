@@ -238,6 +238,11 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **Usage.** Which numbers each agent can read is still to be verified with Punch (design review). A number Taylor reports is shown with its date and never used for the headline line. 80 percent and over is pointed out. Guessed.
 - **Times** are text like `2026-12-24T13:30` in phone local time; the Dec 22 notes say no UTC on screen.
 
+## Added in the design review (trip steps, pick up a project)
+- **Trip steps are `to_do` or `done`.** Guessed: "done" covers "I booked it" for flights and hotel and "set up" for meetings. It is Taylor's word only; nothing checks a booking. A saved trip keeps `steps` as the plan gave them.
+- **A step missing from a saved trip counts as still to do**, so an older record never looks booked by accident.
+- **Pick up where I left off** opens the project's newest chat. The prototype opens the first chat in its list, which is its newest. With no chat yet it starts a fresh one; a closed project with no chats offers nothing.
+
 ## family_notes.py
 - **Caesar only.** Every person record must say `side: 'personal'`; one that does not stops the whole page, including a page for somebody else.
 - **Where people come from.** Guessed: Caesar keeps a small record per person from what Taylor tells him (name, relation, birthday, notes, gifts given, ideas). No contacts or calendar connection is assumed.

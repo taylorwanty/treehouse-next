@@ -177,6 +177,50 @@ def start_plan(*, authorize, read_trips, read_lessons, side, idea, today):
     return dict(action='propose', needs_confirmation=True, plan=plan)
 
 
+STEP_STATES = ('to_do', 'done')
+
+
+def _steps(trip):
+    """{step key: state} for a saved trip, in checklist order. A step the record lacks is still to do."""
+    keys = STEPS[_side(trip.get('side'))]
+    states = {}
+    for step in trip.get('steps') or ():
+        if step['key'] not in keys:
+            raise ValueError('not a step on this side\'s checklist')
+        if step['key'] in states:
+            raise ValueError('duplicate step')
+        if step.get('state', 'to_do') not in STEP_STATES:
+            raise ValueError('unknown step state')
+        states[step['key']] = step.get('state', 'to_do')
+    return {k: states.get(k, 'to_do') for k in keys}
+
+
+def steps_left(trip):
+    """trip: {'id', 'side', 'steps': [{'key', 'state': 'to_do'|'done'}]}, saved from a plan he confirmed.
+    Returns {'left': [keys still to do], 'done': [keys], 'all_done': bool}, in checklist order.
+    This is what a trip's row says: which of flights, hotel and meetings are still open."""
+    states = _steps(trip)
+    left = [k for k, s in states.items() if s == 'to_do']
+    return dict(left=left, done=[k for k, s in states.items() if s == 'done'], all_done=not left)
+
+
+def mark_step(trip, key, *, done=True):
+    """Taylor says a step is done ("I booked it"), or undoes that. Nothing is booked here: he
+    books it himself and this only records his word. Only for his own tap.
+    Returns {'trip', 'key', 'state'} for the caller to save, or None when it already says so."""
+    if done is not True and done is not False:
+        raise ValueError('done must be True or False')
+    states = _steps(trip)
+    if key not in states:
+        raise ValueError('not a step on this side\'s checklist')
+    if trip.get('status') not in OPEN_STATES:
+        raise ValueError('the trip is over or cancelled')
+    state = 'done' if done else 'to_do'
+    if states[key] == state:
+        return None
+    return dict(trip=trip['id'], key=key, state=state)
+
+
 def debrief_due(*, authorize, read_trips, side, today):
     """The trip to ask about today, or None. Asked on the trip's last day, once.
     A trip carries 'debrief': None, 'asked', 'dismissed' or 'saved'; the caller

@@ -124,3 +124,19 @@ def new_chat(*, authorize, read_projects, side, project_id, now, title=None):
                 knows=dict(name=p['name'], status=p['status'], next_step=p.get('next_step'),
                            decisions=list(p.get('decisions') or ())))
 
+
+def pick_up(*, authorize, read_projects, read_chats, side, project_id, now):
+    """"Pick up where I left off" on a project. It opens the project's newest chat. With no chat
+    yet it hands back a fresh one (see new_chat) for the caller to save. Nothing is sent either way.
+    Returns {'action': 'open', 'project', 'side', 'agent', 'chat': {'id', 'title', 'updated'}},
+         or {'action': 'new', 'project', 'side', 'agent', 'chat': the new_chat() record},
+         or {'action': 'none', 'project', 'side', 'agent', 'chat': None} for a closed project with no chats."""
+    page = project_page(authorize=authorize, read_projects=read_projects, read_chats=read_chats, side=side,
+                        project_id=project_id)
+    out = dict(project=project_id, side=side, agent=AGENT[side])
+    if page['chats']:
+        return dict(out, action='open', chat=page['chats'][0])
+    if page['state'] == 'closed':
+        return dict(out, action='none', chat=None)
+    return dict(out, action='new', chat=new_chat(authorize=authorize, read_projects=read_projects, side=side,
+                                                  project_id=project_id, now=now))

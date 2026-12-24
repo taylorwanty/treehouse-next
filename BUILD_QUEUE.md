@@ -55,8 +55,14 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 
 ## Review (do these with fresh eyes; change code only where a test proves the problem)
 - [x] Consistency review: read every module and check that shared things (company, deal, person, colleague, investor, meeting, trip) use the same field names and date formats; write `DATA_SHAPES.md`; fix mismatches with tests (written and logic-tested, Dec 24: `DATA_SHAPES.md` and `test_data_shapes.py`; six mismatches fixed, each with a test that failed before; differences left alone are listed in `DATA_SHAPES.md`)
-- [ ] Design review: compare each module with `design/prototype.html` and the decisions in this file; list gaps in `REVIEW.md`; fix small ones, queue large ones (in progress since 2026-12-24 16:11 UTC)
+- [x] Design review: compare each module with `design/prototype.html` and the decisions in this file; list gaps in `REVIEW.md`; fix small ones, queue large ones (written and logic-tested, Dec 24: `REVIEW.md` and `test_design_review.py`; two small gaps fixed with tests, four larger ones queued below, four questions for Taylor in `REVIEW.md`)
 - [ ] Boundary review: confirm no work-side module can be called with personal data and the reverse; confirm nothing sends, books, buys or trades; add tests that prove it
+
+## From the design review (queued Dec 24; see `REVIEW.md`)
+- [ ] `daily_habits.py`: the five daily habits (Meditate, Voice journal, Spanish, Read 20 min, Morning walk in sunlight) and the weekly workout count; Caesar only
+- [ ] `trip_people.py`: people worth seeing on a work trip: a prospect, a contact not seen in months, a colleague in that office; Punch only; proposes, sends nothing; only city and dates may cross to Caesar
+- [ ] `investor_page.py`: who Taylor knows there, the portfolio companies the investor backs and who manages each, colleagues who know them, recent deals; Punch only
+- [ ] `suggestions.py`: one suggestion format (what, why, source and date, one action, Review later, Skip), about three a day; one side at a time
 
 ## Documents
 - [ ] Build spec per screen with a test for "done"
