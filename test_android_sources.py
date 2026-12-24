@@ -30,6 +30,8 @@ SCREENS += ('CalendarDay', 'FamilyPage')
 # And the Training and Food views of the Health page (Dec 24), held to the prototype by test_match_health_views.py.
 MATCH_MAIN += ('HealthTrainingFoodContent.kt', 'HealthMoreRules.kt', 'HealthMorePreviews.kt')
 MATCH_TEST += ('HealthMoreRulesTest.kt',)
+# And the trip page (Dec 24), the last of the three.
+SCREENS += ('TripPage',)
 PAIRS = {'(': ')', '[': ']', '{': '}'}
 
 

@@ -29,7 +29,10 @@ com/m57/hermescontrol/ui/shell/DealsLook.kt
 com/m57/hermescontrol/ui/shell/FamilyPageContent.kt
 com/m57/hermescontrol/ui/shell/FamilyPageRules.kt
 com/m57/hermescontrol/ui/shell/FundedCompanyContent.kt
+com/m57/hermescontrol/ui/shell/HealthMorePreviews.kt
+com/m57/hermescontrol/ui/shell/HealthMoreRules.kt
 com/m57/hermescontrol/ui/shell/HealthTodayContent.kt
+com/m57/hermescontrol/ui/shell/HealthTrainingFoodContent.kt
 com/m57/hermescontrol/ui/shell/HomeMatchContent.kt
 com/m57/hermescontrol/ui/shell/HomeMatchRules.kt
 com/m57/hermescontrol/ui/shell/InvestmentCheckContent.kt
@@ -48,5 +51,7 @@ com/m57/hermescontrol/ui/shell/ProjectsRules.kt
 com/m57/hermescontrol/ui/shell/ProspectsContent.kt
 com/m57/hermescontrol/ui/shell/StatusPagesContent.kt
 com/m57/hermescontrol/ui/shell/StatusPagesRules.kt
+com/m57/hermescontrol/ui/shell/TripPageContent.kt
+com/m57/hermescontrol/ui/shell/TripPageRules.kt
 com/m57/hermescontrol/ui/shell/TripPlanContent.kt
 com/m57/hermescontrol/ui/shell/TripPlanRules.kt

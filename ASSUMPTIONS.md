@@ -695,3 +695,24 @@ Still **not compiled**, and with no reference picture to hold them to.
 - **A full type bar stands for 6 workouts**, as in the prototype, passed in as `fullBar`. What it should be for his real month is not decided.
 - **"Edit" and "Log meal", "Log workout" hand the tap back.** The sheets they open are not drawn here.
 - **A recent class opens only when it has a plan**, as in the prototype, where only the F45 class does.
+
+## Trip page draft
+Written Dec 24: `TripPageRules.kt` and `TripPageContent.kt`, against picture 33 and the prototype's markup. It is **not compiled**: never built, run or seen on a phone.
+
+**Where it knowingly does not look like picture 33.** The design is frozen and the aim is to match it; these three are held back by the rules of this build, not by taste. Each is for Taylor to decide.
+- **No options, no prices and no "Open Delta" or "Open Marriott" button.** The picture lists two flights and two hotels with prices and a filled button that opens the airline's or hotel's site. `REVIEW.md` records prices and links out as not built, no module here reads a price, and nothing in this build books or buys. So a Flight or Hotel card holds its heading, "Not booked" or "Booked", and "I booked it" alone. If Taylor wants the buttons as plain links that only open a site, that is a small addition; prices need a source he has not chosen.
+- **No "Open times" line under "People to see".** The picture reads "Open times: Tue 3:00 PM, Wed 11:30 AM, Thu 9:00 AM. Check work, since this copy may be missing invites." No module gives open times for a trip's days. `calendar_week.py` could, for days within its two weeks.
+- **The dim line does not say where the trip came from.** The picture reads "From your weekly work copy. Punch is helping with this one." A saved trip in `trip_plan.py` does not record its source, so the line is "Punch is helping with this one." alone.
+
+**Guesses**
+- **What the page reads.** No one function returns a trip page. It takes the trip as a `TripSummary` (see "Calendar day and family drafts") and, for a work trip, the reply of `trip_people.people_to_see()`. People handed in for a personal trip refuse the page.
+- **"Meetings set up" has no card.** The prototype has cards for the flight and the hotel only; "People to see" stands for the third step of a work trip. Ticking that step off is not on this page.
+- **Colleagues in that office are not listed.** `people_to_see()` returns them, and the prototype mentions a colleague only inside the plan card of a trip that is still an idea. The reply's colleagues are checked and then not drawn.
+- **A person with a draft already started** shows the last-contact line and no "Draft" button, because `people_to_see()` offers a draft only where no message exists. The prototype shows "Draft" on every row.
+- **"You wrote today"** when the message went out today, **"Hasn’t replied to you"** on any later day, as the prototype words the two cases. A reply ends both, since `people_to_see()` then reports no message.
+- **"2 more not shown."** when there are more people than the five the reply carries. Not in the prototype.
+- **The order of people** is the reply's: prospects first, one never contacted before the rest, then quiet contacts. The picture's order (Priya, Jonah, Ana) differs; the preview follows the reply.
+- **"After the trip"** shows for a trip with dates and not for an idea, as in the prototype. "Preview the trip debrief" hands the tap back; what it opens is Punch's to wire. The real debrief is asked on the trip's last day (`trip_plan.debrief_due()`).
+- **A personal trip always has a Hotel card.** The prototype shows "Staying with family. No hotel needed." for Wisconsin. `trip_plan.py` has no way to say a hotel is not needed, so in the preview that trip's hotel reads "Booked". "While you’re there", which lists family near a personal trip, is not drawn: nothing links a person to a place.
+- **This trip is unavailable right now.** The quiet line for a trip that is refused. Not in the prototype.
+- **The dates behind the preview's people** ("Last contact Oct 2", a message sent three days ago) are made up to fit the prototype's lines. A reading check holds the preview rows to what `trip_people.py` returns for them.

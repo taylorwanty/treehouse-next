@@ -218,3 +218,11 @@ The queue item the personal pass left for later. Written from the prototype's ma
 One switch and one class card now serve all three views: `HealthViews` and `HealthNudgeCard` in `HealthTodayContent.kt`. `HealthTodayContent` changed to match: its two callbacks for Training and Food became one, `onChooseView`, which hands back the view tapped; the caller shows it.
 
 Every colour and size comes from `TreehouseTokens.kt` or the pieces in `DealsLook.kt`. The one number worked out on the page is a bar's height from a count of calories.
+
+## Trip page (Dec 24)
+`TripPageRules.kt` and `TripPageContent.kt`, written to picture 33 as new files. **Not compiled**, and the JUnit test has never been run.
+
+- It takes a trip as a `TripSummary` and, for a work trip only, the reply of `trip_people.people_to_see()`. A trip for the other side, or people handed in for a personal trip, refuses the page.
+- "I booked it" hands the tap back with the trip and the step; `trip_plan.mark_step()` records his word. Nothing is booked, and nothing on the page opens a site.
+- It does not look like the picture in three places, on purpose: no options, prices or "Open Delta" / "Open Marriott" buttons, no "Open times" line, and no "From your weekly work copy". Each is a question for Taylor in `ASSUMPTIONS.md` under "Trip page draft".
+- Three previews. `test_trip_page.py` holds the words to the prototype, the people to the work side, and the preview to what `trip_people.py` and `trip_plan.py` give.
