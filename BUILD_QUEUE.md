@@ -65,6 +65,9 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] `suggestions.py`: one suggestion format (what, why, source and date, one action, Review later, Skip), about three a day; one side at a time
 
 ## Documents
-- [ ] Build spec per screen with a test for "done"
-- [ ] Recovery kit for the Mac
-- [ ] Canopy roadmap update (after the Treehouse design is frozen)
+- [ ] Build spec, part 1 (`spec/work.md`): Home, Briefing, funded company and Best way in, Act, meeting prep and recap, Pipeline and Portfolio, portfolio news, colleagues. For each screen: what it shows, the rules (name the module), and a test Taylor can do on his Pixel to call it done
+- [ ] Build spec, part 2 (`spec/personal_and_shared.md`): Calendar, trips, family, Health, Money and points, Chat and attachments, quick add, Projects, status pages, offline. Same format
+- [ ] `HANDOFF_FOR_PUNCH.md`: how to bring these pieces into the real app, in order, smallest first; what to run; what each assumption in ASSUMPTIONS.md needs checked against 2.4.40
+- [ ] Android compile: if `./gradlew` can download everything, compile the Kotlin drafts against the Dec 18 reference branch with `-PunsignedPreview`, fix what fails, and record the result. If any download is refused, write the refused host under Blocked and stop
+- [x] Recovery kit for the Mac (not for build sessions: written in the Treehouse HQ chat, which has the outage notes)
+- [x] Canopy roadmap update (not for build sessions: written in the Treehouse HQ chat after the design is frozen)
