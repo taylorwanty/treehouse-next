@@ -119,13 +119,13 @@ Tried the way Taylor allowed above (his option 2), inside its limits. The Kotlin
 
 What worked: Gradle 9.9.1 and the Android SDK (platform 37.0, build tools 37.0.0, platform tools) downloaded again. No host was refused.
 
-What happened: one plain run of `./gradlew :app:compileDebugKotlin -PunsignedPreview` failed as before, while fetching the build tools' own libraries, this time with 37 of them not found (a different set from the 27 above, which fits a fault that comes and goes). The fetch then asked for the first missing file at its own address on `repo.maven.apache.org`, one try at a time:
+What happened: one plain run of `./gradlew :app:compileDebugKotlin -PunsignedPreview` failed as before, while fetching the build tools' own libraries, this time with 33 of them not found (a different set from the 27 above, which fits a fault that comes and goes). The fetch then asked for the first missing file at its own address on `repo.maven.apache.org`, one try at a time:
 
 - `com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom`: not found (404) five times in a row, about a second apart.
 
 That is the limit, so the attempt stopped there, as the rule says. No other missing file was asked for, and the compile was not run again.
 
-What this adds to the first attempt: the "not found" answers are not evenly random. The same address can miss many times running (another file missed three of three, a third answered found, found, not found), so five quick tries per file is not enough to get through some 40 files, let alone the app's own libraries after them.
+What this adds to the first attempt: the "not found" answers are not evenly random. The same address can miss many times running (another file missed three of three, a third answered found, found, not found), so five quick tries per file is not enough to get through 33 libraries (a few files each), let alone the app's own libraries after them.
 
 For Taylor to decide (none was tried):
 1. **Wait for the Mac.** Punch compiles the drafts there. Nothing to allow. Still the sure way.
