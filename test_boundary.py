@@ -281,6 +281,15 @@ def habit_calls(marks):
             lambda: m.log_workout(kind='Yoga', **readers)], ('week', 'checkin', 'workout')
 
 
+def whoop_calls(marks):
+    import whoop_csv as m
+    text = ('Cycle start time,Wake onset,Recovery score %,Day Strain,Heart rate variability (ms),'
+            'Asleep duration (min)\n2026-12-23 22:40:00,2026-12-24 06:30:00,74,9.6,68,425\n')
+    file = with_mark(dict(side='personal', name='physiological_cycles.csv', text=text, downloaded_on=TODAY),
+                     marks, 'file')
+    return [lambda: m.read_whoop_file(authorize=YES, read_file=lambda: file, today=TODAY)], ('file',)
+
+
 def pipeline_move_calls(marks):
     import pipeline_move as m
     items = [with_mark(dict(id='i1', company_id='c2', kind='deal', title='Venture loan', move='passed',
@@ -316,6 +325,7 @@ ONE_SIDE = dict(
     family_notes=(family_calls, 'personal'), investment_plan=(plan_calls, 'personal'),
     investor_page=(investor_calls, 'work'),
     points_perks=(points_calls, 'personal'), daily_habits=(habit_calls, 'personal'),
+    whoop_csv=(whoop_calls, 'personal'),
 )
 OTHER = dict(work=PERSONAL, personal=WORK)
 MINE = dict(work=WORK, personal=PERSONAL)
@@ -401,8 +411,11 @@ class OneSideModulesRefuseTheOtherSide(TestCase):
                     self.assertNotIn(word, seen, (name, n))
 
     def test_a_missing_side_is_not_enough_where_the_record_must_say_it(self):
-        """Four modules demand the mark itself, because their records are saved with one."""
-        import daily_habits, family_notes, meeting_prep, outreach_followup
+        """Five modules demand the mark itself, because their records are saved with one."""
+        import daily_habits, family_notes, meeting_prep, outreach_followup, whoop_csv
+        with self.assertRaises(ValueError):
+            whoop_csv.read_whoop_file(authorize=YES, today=TODAY, read_file=lambda: dict(
+                name='a.csv', text='Cycle start time,Day Strain\n', downloaded_on=TODAY))
         with self.assertRaises(ValueError):
             daily_habits.habits_today(authorize=YES, today=TODAY,
                                       read_checkins=lambda first, last: dict(checkins=[], workouts=[]))

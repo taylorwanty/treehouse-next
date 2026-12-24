@@ -365,3 +365,17 @@ The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`
 - **The new item has no id and no action.** The caller gives it an id on saving. Whether an item should also get an action ("Call Omar") is Punch's to decide; `client_items.py` shows an item with none.
 - **Nothing reaches the client or the investor.** An item is Taylor's own to-do. "3 weeks late" is `weeks_late`, rounded down.
 - **A date on record that is after today is refused**, as a mistake in the record, not treated as a call that happened.
+
+## whoop_csv.py
+- **The headings were written without sight of a real file.** They are what Whoop's data export (`physiological_cycles.csv`) is believed to use: "Cycle start time", "Wake onset", "Recovery score %", "Day Strain", "Heart rate variability (ms)", "Resting heart rate (bpm)", "Asleep duration (min)", "Sleep performance %", "Sleep need (min)", "Sleep debt (min)". Check them against the first file Taylor downloads. A file without "Cycle start time", or with none of the four readings, is refused whole; a reading whose column is missing is "not known" for every day and listed in `columns_missing`.
+- **Nothing in the Dec 18 dashboard reads this file.** `habits_shadow.py` only names `whoop` as a source of a habit check-in. So all of this piece is new. The Whoop sign-in service on the Mac (`com.caesar.whoop-callback`) is not used: this piece makes no connection.
+- **A day is the morning he woke.** A Whoop cycle runs from one sleep to the next, so the row's day is the date of "Wake onset". With no wake time on the row, it is the date the cycle started. Guessed.
+- **Times are taken as written.** The export's times are believed to be his local time, with the zone in its own column. Nothing is converted, and the zone column is not read. If the export turns out to be in UTC, a late-evening wake would land on the wrong day; for Punch or Caesar to check on a real file.
+- **"Sleep" is minutes asleep** ("Asleep duration (min)"), with the export's sleep percentage, sleep need and sleep debt beside it when the file has them. "Strain" is kept as `load`, out of 21 (`load_of`), so the Health page's names fit another band.
+- **Ranges are guesses**, chosen wide: recovery and sleep percent 0 to 100, load 0 to 21, heart-rate variability 1 to 500 ms, resting heart rate 20 to 250, minutes 0 to 1,440. A reading outside its range drops the whole row with a report; it is never pulled back in.
+- **One bad cell drops the whole row.** Guessed that a row he cannot trust in one place is better left out than half shown.
+- **Two different rows for one day are both left out** and reported; the same row twice is one row and no report (`repeats`).
+- **A report holds the line, the reason and the column heading only**, never the cell, so a log of bad rows has no health reading in it.
+- **A later file replaces a day's row.** Whoop's export is believed to hold his whole history each time, so the same day comes again in every file. Nothing here remembers an earlier file; the caller keeps one row per day, the newest file's. Guessed.
+- **Keeping the rows is new health storage** and waits on Taylor's approval (Dec 23 Health plan). Nothing is saved here.
+- **His plan ends in March and he may change bands.** Another band needs its own small reader that hands back the same row; nothing else should have to change.

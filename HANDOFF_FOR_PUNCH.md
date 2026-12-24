@@ -81,6 +81,7 @@ You mount the code with made-up data; Caesar owns the readers and the real recor
 | 27 | `family_notes.py` | 263 | Where Caesar keeps a record per person | Caesar's storage for people |
 | 28 | `points_perks.py` | 181 | Nothing exists in the app | Money's separate protected storage (build plan, last stage) |
 | 29 | `investment_plan.py` | 187 | Nothing exists in the app | Money's storage; Taylor confirming the six questions' wording. Do not mount before both |
+| 30 | `whoop_csv.py` | 223 | Nothing reads a Whoop file in the Dec 18 app (`habits_shadow.py` only names `whoop` as a source of a check-in). The headings were written without sight of a real export: try it on made-up rows shaped like the file Taylor downloads before anything else | **Gate:** keeping the rows is new health storage, for Taylor to approve. Health readings stay with Caesar; you mount this with made-up rows only |
 
 ### E. Android drafts
 The Kotlin under `android/` is a set of drafts. Read `android/README.md` and the "Android" sections of `ASSUMPTIONS.md` first, and the notes on the "Android compile" line in `BUILD_QUEUE.md` for how far a build got. Until a file has compiled and its JUnit test has run, treat it as unread code. Bring a screen in only after the Python piece behind it is deployed, and check every new name against 2.4.40: they were compared with one Dec 18 branch only.

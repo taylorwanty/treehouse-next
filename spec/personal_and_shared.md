@@ -127,12 +127,14 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - The week starts on Monday: `daily_habits.week_start()`.
 - When check-ins could not be read, a row says "Not known right now". It is neither done nor not done: `daily_habits.habits_today()`.
 - It reads yes or no check-ins and workout kinds only, never a journal entry.
+- The file Taylor downloads from Whoop becomes one row per day: recovery, sleep, load and heart-rate variability. A bad row is reported with its line and left out, never guessed; an empty cell is "not known", never zero. Nothing is connected and nothing is saved: `whoop_csv.read_whoop_file()`.
 
 ### Still to supply
 - Caesar: a reader for today's check-ins and the week's workouts, and the saving of each tap.
 - Taylor: the weekly workout target (the prototype says 3, the older ledger says 4).
 - The Android screen. There is no Kotlin draft.
-- Not in this repository (the existing app, or a later stage of the build plan): meal logging and groceries, workout suggestions from recovery, the Whoop file import.
+- Not in this repository (the existing app, or a later stage of the build plan): meal logging and groceries, workout suggestions from recovery.
+- Taylor: his approval before the rows from a Whoop file are kept anywhere (new health storage), and a first real file to check the headings against.
 
 ### Done when (on the Pixel)
 1. Open Health, or tap the habits line on Home. *All five habits are listed in the order above, with today's state.*
