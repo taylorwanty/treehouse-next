@@ -113,3 +113,16 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Two relationship managers for one company** is reported as a conflict and neither is kept. Guessed; a company may really have two.
 - **"One time"** is read as: no connection, and the same file is not imported twice (by fingerprint). A newer export can be imported. Where fingerprints are kept is not decided.
 - **No office column.** The plan lists names only, so colleagues' offices still come from Taylor's notes.
+
+## tools/headline_check.py
+- **It does not fetch.** It is given one reader per outlet and decides from what the reader returns. How the three front pages are actually read (the newsletters Punch already receives, an RSS feed, something else) is not decided here and would be a new connection for Taylor to approve.
+- **Who runs it.** Guessed: a scheduled routine, not an owner route, so it takes no `authorize` callback. Which agent's schedule it sits on is not decided. It touches public news only.
+- **Check times** 7 AM and 1 PM are from the prototype's Routines list. A missed check runs once when next asked, not twice.
+- **What a reader returns** is made up: title, link, time, place on the front page (`rank`, 1 leads) and kind (news, opinion, analysis, live). The live feeds may not give a rank or a kind; without them the high bar cannot be applied as written.
+- **The high bar**, all guessed from "very high bar" and "second-source confirmation": leads one outlet; a second outlet has it in its top 5; under 12 hours old; news only; no forecast, rumor, question or explainer wording. The word list for that last test is short and will need tuning on real headlines.
+- **Same story** is judged by shared words (at least 3, and half of the shorter headline). Two outlets wording one event very differently will be missed, so some real headlines will not show. That is the chosen direction of error.
+- **Runs out at the next check.** Guessed; this is what keeps it to one headline at a time. The test fixture in `home_select` used 8 PM.
+- **Side** defaults to personal because the prototype hides the strip in Work. Taylor may want it in both.
+- **Links** are only passed on if they point to the outlet's own site.
+- **Not repeating** relies on the caller saving each headline shown (`id` and `title`). The live app has nowhere to save this yet.
+- **`tools/__init__.py`** is an empty file so `python3 -m unittest` finds the tests in `tools/`.
