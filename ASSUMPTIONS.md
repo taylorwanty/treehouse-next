@@ -61,3 +61,15 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Home** shows an action when it is due today or overdue. Guessed; the review only says items that need him also show on Home and in Act.
 - **"Need you" count** counts items, so a client with two items waiting on Taylor counts twice. The prototype counted companies. Taylor to confirm.
 - **Completing** returns the change only. Where the live app stores a done time is unknown.
+
+## trip_plan.py
+- **Where it runs.** Guessed: called once per side, with Punch's readers for work trips and Caesar's for personal trips. Where trips and lessons are stored in the live app is unknown; the Dec 23 note says a trip page comes "from the travel sheet".
+- **It proposes only.** No flight or hotel options are looked up here; Punch or Caesar fills each step. Nothing is booked, sent or saved.
+- **Spotting a trip in a reminder** is a short word list (trip, fly, flight, travel, visit and their forms). Guessed. The agent, not this piece, works out the place and dates.
+- **Same trip** means the same place name (case and spacing ignored) and overlapping dates; when the reminder or the trip has no dates yet, the same place is enough. "SF" and "San Francisco" do not match: the reader must use one name per place.
+- **"Week of"** covers seven days from the date given.
+- **Checklist.** Work: flights, hotel, meetings set up (Taylor, Dec 24). Personal: flights and hotel only. Guessed; he gave one checklist and did not say it differs.
+- **Dates from a reminder are always tentative**, even exact ones, until he sets them.
+- **Lessons.** Only ones he confirmed. The newest lesson for a step replaces older ones for that step; three at most per plan (guessed). A lesson applies to any place unless marked for that place only; who marks it is not decided.
+- **Debrief prompt.** Asked on the trip's last day only. "Around the flight home" needs the flight time, which this piece does not have. If the day passes unasked, it is not asked later. Guessed.
+- **Lesson ids** are made from the trip id, kind and position. The live id format is unknown.
