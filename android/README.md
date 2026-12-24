@@ -69,7 +69,7 @@ Kotlin for the nine screens in the queue is under `android/app/src/main/java/com
 | Deal page | `DealPageRules.kt` | `DealPageContent.kt` | `deal_stage.py` (`propose_stage`); page shape is new |
 | Meeting page | `MeetingPageRules.kt` | `MeetingPageContent.kt` | `meeting_prep.py` (`prepare`) |
 | Funded company, "Best way in" | `BestWayInRules.kt` | `BestWayInContent.kt` (one card) | `intro_paths.py` (`rank_paths`) |
-| Colleague page | `ColleaguePageRules.kt` | `ColleaguePageContent.kt` | page shape is new |
+| Colleague page | `ColleaguePageRules.kt` | `ColleaguePageContent.kt` | `colleagues.py` (`colleague_page`) |
 | Calendar week | `CalendarWeekRules.kt` | `CalendarWeekContent.kt` | `calendar_week.py` (`calendar_week`) |
 | Trip plan | `TripPlanRules.kt` | `TripPlanContent.kt` | `trip_plan.py` (`start_plan`) |
 | Projects | `ProjectsRules.kt` | `ProjectsContent.kt` | `projects.py` (all three functions) |

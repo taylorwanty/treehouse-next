@@ -38,17 +38,19 @@ internal fun ColleaguePageContent(
             if (view.companies.isEmpty()) Text("None on the firm’s list.", style = MaterialTheme.typography.bodySmall)
             for (company in view.companies) {
                 TextButton(onClick = { onOpenCompany(company.id) }) { Text(company.name) }
-                if (company.headline.isNotBlank()) Text(company.headline, style = MaterialTheme.typography.bodySmall)
             }
         }
         CommandCard(view.knowsTitle) {
             view.knowsEmpty?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            for (investor in view.knows) {
-                TextButton(onClick = { onOpenInvestor(investor.id) }) { Text(investor.name) }
-                Text(colleagueInvestorLine(investor), style = MaterialTheme.typography.bodySmall)
+            for (knows in view.knows) {
+                TextButton(onClick = { onOpenInvestor(knows.investorId) }) { Text(knows.investor) }
+                Text(colleagueKnowsLine(knows), style = MaterialTheme.typography.bodySmall)
             }
-            Text(view.knowsHint, style = MaterialTheme.typography.bodySmall)
+            Text(view.addMore, style = MaterialTheme.typography.bodySmall)
         }
-        if (view.notes.isNotEmpty()) CommandCard("Your notes") { for (note in view.notes) Text(note) }
+        CommandCard("Your notes") {
+            view.notesEmpty?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            for (note in view.notes) Text("${note.on}: ${note.text}")
+        }
     }
 }
