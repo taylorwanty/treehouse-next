@@ -43,7 +43,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] Screens as new files: Pipeline and Portfolio, deal page, meeting page, funded company "Best way in", colleague page, calendar week, trip plan, projects, chat box with attachments (in progress since 2026-12-24 15:51 UTC)
 
 ## More server side (Python), added 07:55 PT Dec 24
-- [ ] `capture_route.py`: quick add and chat routing to Punch or Caesar; ambiguous items need a pick before anything reaches an agent; work content never goes to Caesar to be classified (in progress since 2026-12-24 15:54 UTC)
+- [x] `capture_route.py`: quick add and chat routing to Punch or Caesar; ambiguous items need a pick before anything reaches an agent; work content never goes to Caesar to be classified (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [x] `attachments.py`: photo, file or call recording added in chat; a call recording offers the existing post-meeting recap; destination chosen before upload (written and logic-tested, Dec 24; decides only, uploads nothing; guesses in `ASSUMPTIONS.md`)
 - [ ] `outreach_followup.py`: drafts, sent, waiting for a reply; comes back after a week without a reply; one collapsed "waiting" count (in progress since 2026-12-24 15:56 UTC)
 - [ ] `prospects_auto.py`: automatic Prospects from pre-seed through Series D, mainly West Coast; shows who added it; removable

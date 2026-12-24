@@ -105,6 +105,18 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Source not readable.** The row says "Not known right now" and counts as neither done nor missed. Guessed, from the review's "no record does not mean nothing happened".
 - **No streaks or history.** Not asked for.
 
+## capture_route.py
+- **Where it runs.** Guessed: on the phone or in the display layer behind quick add and the All-scope chat box, before either agent is called. It takes no reader and no sender, so no agent classifies anything. The Dec 18 app has `CaptureRouting.kt`; whether the live rule sits on the phone or the server is unknown, and this may duplicate it. Punch to say which one stays.
+- **Word lists** are the prototype's, minus its made-up company names, plus client, loan, diligence and term sheet. "Portfolio" was moved from personal to work, because the personal page was renamed "Investment check". The lists are short and will misjudge real notes; the direction of error chosen is "ask him to pick".
+- **Known names.** Guessed: the phone can pass company names it already holds for Work and family names it holds for Personal, so "Anything on Kestrel" routes without a keyword. Each list comes from its own side and is given to nobody here. If the phone does not hold such lists, leave them empty.
+- **Order of rules.** His tap or the chat he is already in, then a quick add kind that belongs to one agent, then a name said first, then the words, then the scope switch. Guessed from the prototype, which lets words beat the scope in quick add.
+- **Words from both sides need a pick in every scope**, even Work or Personal. The prototype falls back to the scope here; this is stricter so that a mixed note is never sent by default.
+- **Saying a name first** ("Punch, ...", "Caesar ...", also "Cesar") decides it, as in the prototype. A sentence that merely starts with the word "punch" would be read as the name.
+- **"Looks like work" note.** When he names or picks Caesar for text with work words (or Punch for personal words), the part carries a `check` for the screen to show. It does not block: his choice stands. Taylor to say whether Caesar should be blocked outright for work-looking text.
+- **Splitting.** Only the prototype's case: exactly two halves joined by "and", each clearly on a different side. Anything else stays one item.
+- **Quick add kinds** are the prototype's "+" sheet: remind, task, note and ask go either way; post-meeting download and company or person are Punch's; meal and workout are Caesar's. The review wants this sheet cut to six choices; which six is not decided.
+- **Nothing is sent here.** `for_agent` returns the texts one agent may be given. The caller sends them after he confirms, and how a send is confirmed or retried is `offline_states.py`'s subject, not this one.
+
 ## tools/firm_list_import.py
 - **Gate, Taylor decides.** The firm-wide list is internal company data. The tool refuses to run unless the caller passes his confirmation that work allows it to leave the internal platform. That confirmation has not been given as of Dec 24. Tests use made-up names only.
 - **The file.** Guessed: comma separated text with a heading line and three columns (company, investor, relationship manager), several investors in one cell separated by ";". The real export's format is unknown. The tool takes the text, not a path; Punch reads the file.
