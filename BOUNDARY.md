@@ -61,3 +61,6 @@ No module imports another, so no Caesar module can reach a Punch one through cod
 
 ## For new modules
 `test_boundary.py` reads the first line of each module: "Unmounted Punch ..." is work, "Unmounted Caesar ..." is personal, anything else that starts "Unmounted" serves both. A new Punch or Caesar module fails `test_every_one_side_module_is_checked_here` until its sample calls are added to `ONE_SIDE` in that file; the crossing tests then run on it by themselves.
+
+## Added after the review
+- `trip_people.py` (Punch only): in `ONE_SIDE` with five kinds of record (trip, contact, prospect, colleague, outreach). It is the one place where something is meant to cross: `for_caesar()` hands over a work trip's city and dates and nothing else, and refuses a personal trip. `test_trip_people.py` (`Crossing`) holds that to four fields. Who calls it, and whether Taylor wants a work trip shown on the personal side at all, is not decided.

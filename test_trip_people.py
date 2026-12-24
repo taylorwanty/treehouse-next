@@ -304,10 +304,11 @@ class Crossing(TestCase):
         self.assertEqual(for_caesar(dict(SF, end=None))['end'], None)
         self.assertEqual(for_caesar(dict(SEA, place=' Seattle  '))['place'], 'Seattle')
 
-    def test_finished_cancelled_and_personal_trips_give_nothing(self):
-        for change in (dict(status='over'), dict(status='cancelled'), dict(status=None), dict(side='personal'),
-                       dict(side=None)):
+    def test_finished_and_cancelled_trips_give_nothing_and_personal_trips_are_refused(self):
+        for change in (dict(status='over'), dict(status='cancelled'), dict(status=None)):
             self.assertIsNone(for_caesar(dict(SF, **change)), change)
+        for side in ('personal', None, 'all'):  # not this module's to read, so refused rather than passed on
+            with self.assertRaises(ValueError): for_caesar(dict(SF, side=side))
 
     def test_a_bad_trip_is_refused(self):
         with self.assertRaises(ValueError): for_caesar(dict(SF, place=' '))

@@ -203,8 +203,10 @@ def people_to_see(*, authorize, read_contacts, read_prospects, read_colleagues, 
 def for_caesar(trip):
     """The only part of a work trip that may cross to the personal side: the city and the dates.
     Returns {'place', 'start', 'end', 'week_of'} and nothing else. A cancelled or finished trip
-    gives None, and so does a personal trip (Caesar already has his own)."""
-    if trip.get('side') != 'work' or trip.get('status') not in OPEN_STATES:
+    gives None. A personal trip is refused: it is not this module's to read."""
+    if trip.get('side') != 'work':
+        raise ValueError('work trips only')
+    if trip.get('status') not in OPEN_STATES:
         return None
     _, place_shown, _ = _trip(trip)
     return dict(place=place_shown, start=trip.get('start'), end=trip.get('end') if trip.get('start') else None,

@@ -234,11 +234,27 @@ def points_calls(marks):
             compare], ('balance', 'credit', 'option')
 
 
+def trip_people_calls(marks):
+    import trip_people as m
+    trip = with_mark(dict(id='sea', side='work', place='Seattle', status='idea', start=None, end=None,
+                          week_of='2027-02-08'), marks, 'trip')
+    contacts = [with_mark(dict(id='tess', name='Tess Nakamura', city='Seattle', company_id='pinecrest', role=None,
+                               last_contact=None, source='funding list'), marks, 'contact')]
+    prospects = [with_mark(dict(company_id='pinecrest', added_by='punch', added_on=TODAY), marks, 'prospect')]
+    team = [with_mark(dict(name='Raj Mehta', office='Seattle office'), marks, 'colleague')]
+    out = [with_mark(dict(id='o1', side='work', person='tess', channel='email', state='sent', drafted_by=None,
+                          sent_on='2026-12-21'), marks, 'outreach')]
+    return [lambda: m.people_to_see(authorize=YES, read_contacts=lambda: list(contacts),
+                                    read_prospects=lambda: list(prospects), read_colleagues=lambda: list(team),
+                                    read_outreach=lambda: list(out), trip=trip, today=TODAY),
+            lambda: m.for_caesar(trip)], ('trip', 'contact', 'prospect', 'colleague', 'outreach')
+
+
 ONE_SIDE = dict(
     client_items=(client_calls, 'work'), intro_paths=(intro_calls, 'work'), deal_stage=(deal_calls, 'work'),
     portfolio_news=(news_calls, 'work'), prospects_auto=(prospect_calls, 'work'),
     colleagues=(colleague_calls, 'work'), work_rhythm=(rhythm_calls, 'work'), meeting_prep=(prep_calls, 'work'),
-    outreach_followup=(outreach_calls, 'work'),
+    outreach_followup=(outreach_calls, 'work'), trip_people=(trip_people_calls, 'work'),
     family_notes=(family_calls, 'personal'), investment_plan=(plan_calls, 'personal'),
     points_perks=(points_calls, 'personal'),
 )
