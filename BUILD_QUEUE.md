@@ -42,6 +42,22 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] Read the Dec 18 branches for names and patterns; write `ASSUMPTIONS.md` (written, Dec 24: read-only notes in `android/README.md`, guesses in `ASSUMPTIONS.md` under \"Android\"; no Kotlin yet, not compiled)
 - [ ] Screens as new files: Pipeline and Portfolio, deal page, meeting page, funded company "Best way in", colleague page, calendar week, trip plan, projects, chat box with attachments (in progress since 2026-12-24 15:51 UTC)
 
+## More server side (Python), added 07:55 PT Dec 24
+- [ ] `capture_route.py`: quick add and chat routing to Punch or Caesar; ambiguous items need a pick before anything reaches an agent; work content never goes to Caesar to be classified
+- [ ] `attachments.py`: photo, file or call recording added in chat; a call recording offers the existing post-meeting recap; destination chosen before upload
+- [ ] `outreach_followup.py`: drafts, sent, waiting for a reply; comes back after a week without a reply; one collapsed "waiting" count
+- [ ] `prospects_auto.py`: automatic Prospects from pre-seed through Series D, mainly West Coast; shows who added it; removable
+- [ ] `colleagues.py`: colleague pages: their companies, investors they know, Taylor's notes; relationship manager on each portfolio company
+- [ ] `investment_plan.py`: Caesar's six planning questions; no comparison shown until Taylor's own plan exists; opinions kept apart from decisions
+- [ ] `status_pages.py`: Connections (working or not, last worked), Routines (ran or missed), Usage (per agent; "reported by you" when it cannot be read)
+- [ ] `offline_states.py`: saved on phone, sent, done, needs attention; last refresh time; nothing external replayed after reconnecting
+- [ ] `family_notes.py`: birthdays, gift ideas, past gifts and notes, Caesar only
+
+## Review (do these with fresh eyes; change code only where a test proves the problem)
+- [ ] Consistency review: read every module and check that shared things (company, deal, person, colleague, investor, meeting, trip) use the same field names and date formats; write `DATA_SHAPES.md`; fix mismatches with tests
+- [ ] Design review: compare each module with `design/prototype.html` and the decisions in this file; list gaps in `REVIEW.md`; fix small ones, queue large ones
+- [ ] Boundary review: confirm no work-side module can be called with personal data and the reverse; confirm nothing sends, books, buys or trades; add tests that prove it
+
 ## Documents
 - [ ] Build spec per screen with a test for "done"
 - [ ] Recovery kit for the Mac
