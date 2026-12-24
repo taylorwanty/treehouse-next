@@ -65,3 +65,4 @@ No module imports another, so no Caesar module can reach a Punch one through cod
 
 ## Added after the review
 - `trip_people.py` (Punch only): in `ONE_SIDE` with five kinds of record (trip, contact, prospect, colleague, outreach). It is the one place where something is meant to cross: `for_caesar()` hands over a work trip's city and dates and nothing else, and refuses a personal trip. `test_trip_people.py` (`Crossing`) holds that to four fields. Who calls it, and whether Taylor wants a work trip shown on the personal side at all, is not decided.
+- `suggestions.py` (both sides, one side per call): the reader is given that side, a suggestion of the other side is refused even when it would never be shown, and an action can only open, draft, add a task, remind or ask. Checked in `test_suggestions.py` (`Owner`, `OneAction`), not in `test_boundary.py`'s both-side class.

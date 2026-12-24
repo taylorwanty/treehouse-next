@@ -318,3 +318,15 @@ Files are listed in `android/README.md`. Punch to confirm or correct each guess.
 - **The investor's `about` and `note` lines come from Punch** and are shown as given. Nothing here counts deals to write "Three hardware deals since October".
 - **A new fund (`kind: 'fund'`) is not a deal** and is left off this page. A round dated after today is left off and not counted.
 - **"Ask Punch for a way in" is only a flag** (`way_in`, `needs_taylor: True`). The phone opens the chat; nothing is asked from here.
+
+## suggestions.py
+- **Where it runs.** Guessed: called once per side, with Punch's reader for work and Caesar's for personal. The agents write suggestions in their existing scheduled runs; where they are stored in the live app is unknown.
+- **Whether Punch's follow-ups use it.** The prototype's Suggested tab shows "follow-ups to review" for work and "Ideas from Caesar" for personal, and says only Caesar stops at three. The build plan says one format and about three a day, so the limit is applied to each side. Taylor to confirm that Punch's follow-ups should be held to three as well.
+- **Three is a ceiling per side per day.** A lower number can be passed; a higher one is refused. What he saw today counts whatever he answered. Guessed.
+- **Order.** Newest first by the day the agent made it; the agents' own ranking is not used, because none is known.
+- **Incomplete suggestions** (no what, why, source, date or action) are held back and listed for the agent, not shown with gaps. Guessed: Mo or the agent reads that list.
+- **One action, five kinds**: open, draft, add a task, set a reminder, ask the agent. Guessed from the prototype's buttons. Any other kind is refused, so a suggestion can never carry "send", "book", "buy" or "trade". "Do it" only hands the action back to be opened.
+- **Review later** moves it to Act and it stays there, oldest first, until he acts or skips, as the prototype's "In Act" tag shows. It does not return on a date.
+- **Shown but never answered** on an earlier day is offered again like a new one and counts toward that day's three. Guessed.
+- **Expiry** is optional (`expires_on`); an expired one is dropped without a note. No age limit is guessed for the rest.
+- **Home.** `resurface.py` brings back a personal suggestion in the evening when read but not acted on; this piece does not change that, and work suggestions have no such rule yet.
