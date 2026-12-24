@@ -18,6 +18,9 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `intro_paths.py`: ranked introduction paths, confirmed and possible
 - [x] `deal_stage.py`: stages, stage proposals, whose move, stalled and passed
 
+## Design frozen
+Taylor froze the design on Dec 24, 2026 at 11:16 PT: "I'm good on the prototype for now. Let's move forward with it." `design/prototype.html` as of that time, plus the decisions below, is what gets built. Build sessions add no new features and change no behavior the prototype shows. New ideas go under a "Later ideas" heading in this file for Taylor, not into code.
+
 ## Decisions to honor
 - Prospects are added automatically from pre-seed through Series D, mainly West Coast.
 - Taylor's usual trip checklist: flights, hotel, meetings set up.
