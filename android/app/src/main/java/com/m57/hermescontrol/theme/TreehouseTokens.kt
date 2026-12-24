@@ -1,7 +1,7 @@
 package com.m57.hermescontrol.theme
 
 // Draft, not compiled. Written Dec 24, 2026 from the CSS of design/prototype.html in treehouse-next,
-// without the Android build tools. Nothing uses it yet. design/TOKENS.md lists every value here with
+// without the Android build tools. The Home and Briefing match pass drafts use it. design/TOKENS.md lists every value here with
 // the prototype's own, and where the Dec 18 reference theme differs.
 // The design is frozen: these are the prototype's values, with the lighter green Taylor chose.
 

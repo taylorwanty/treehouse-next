@@ -528,3 +528,21 @@ Guesses, for Punch:
 - **The plate drawing's ten colours are left out of the tokens** as belonging to one picture.
 
 One older test changed to match: `test_android_names.py` counted every Kotlin file under `android/` as one of the 27 drafts. It now counts the 27 in `ui/shell` and expects this one file beside them.
+
+## Home and Briefing match pass (Kotlin, written Dec 24, not compiled)
+`HomeMatchRules.kt`, `HomeMatchContent.kt`, `BriefingMatchRules.kt`, `BriefingMatchContent.kt` and their two tests. They have **not compiled** here and have **not been seen** on a phone or in Android Studio's preview pane; "matches the prototype" means the values and words were read from `design/prototype.html` and the pictures, and `test_home_match.py` holds them to it.
+
+- **There was no Home or Briefing draft to fix.** The queue says "compare the drafts", but the nine earlier drafts did not include Home or the Briefing, so these were written new, to the pictures. The app's own `TodayScreenContent.kt` and `DynamicHomeRules.kt` (Dec 18) were not changed and are not used; whether these replace them or sit beside them is Punch's call.
+- **Which side a card is on** is read from the prototype's Home, not from a rule Taylor stated: Briefing, deals, people and the recap card are work; the headline, the class nudge, reading and habits are personal; the rest hold both. A reply that puts a personal card under the Work switch (or the reverse) is refused whole.
+- **The headline is treated as personal** because the prototype hides it under Work. `home_select.py` takes the headline's side from its record instead. If a work headline is ever wanted, the Kotlin refuses it under Work today.
+- **Colours, sizes and text styles all come from `TreehouseTokens.kt`** (the design tokens, written the same day), not the app's theme; these files write no number of their own. The earlier drafts use the theme. `PrototypeText` in `HomeMatchContent.kt` only pairs each text style with the colour the prototype draws it in. If Punch puts the tokens somewhere other than the `theme` package, the one import line in each file changes.
+- **A few small gaps are the nearest spacing step**, read from the prototype's inline styles (4, 6, 8 and 12): the tokens hold those steps, but which step a given gap takes was matched by eye to the pictures.
+- **Buttons are the app's `ExpressiveButton` and `ExpressiveTextButton`.** Guessed: that they can be made to look like the prototype's three kinds (filled green, outlined, plain green text). The drafts do not set their colours or the 12 dp corner; that needs the buttons' real arguments.
+- **The chevron and the tick are text characters** ("›", "✓"), standing in for the app's icons. The search, "+" and person icons, the scope switch, the time-of-day preview strip and the bottom bar are the shell's and are not drawn here.
+- **Guessed singular wording**, which the prototype never shows: "1 deal or client needs you", "1 thing to raise".
+- **"Home is unavailable right now."**, "The Briefing is unavailable right now." and "This note is unavailable right now." are this draft's words for a refused reply, in the manner of the earlier drafts. The prototype has no such state.
+- **The class nudge's words in the preview are the prototype's** ("you haven’t done upper body in 9 days"). The live card takes its words from `class_suggestion.py`, which says it differently (see `design/NOTES.md`).
+- **The Briefing card's "Portfolio news" line** ("2 on your companies · 1 big change at Dana’s") is handed in by the caller. No module here writes that sentence yet.
+- **The heads-up note leaves two things out on purpose.** The prototype's sheet has a second button, "Send to my work email", and a microphone beside the box. Neither is drawn: a build session writes nothing that sends, and `test_android_sources.py` refuses a button worded that way. The sheet has Copy, the "Nothing goes to Dana from here" line and Close. For Taylor to say whether mailing a draft to himself is wanted; if so it is Punch's to add on the Mac.
+- **The story sheet (picture 05) is not drawn here.** It is in the News match pass. Only its filled button's words are here (`storyNoteButton`).
+- **Not checked:** dark and light system themes, large font settings, TalkBack labels, and how the sheet's rounded top sits inside the app's own bottom sheet.

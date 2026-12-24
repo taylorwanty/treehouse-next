@@ -20,6 +20,8 @@ APP_IMPORTS = {
     'com.m57.hermescontrol.ui.common.ExpressiveButton',        # ui/common/ExpressiveButtons.kt: (onClick, ..., content)
     'com.m57.hermescontrol.ui.common.ExpressiveTextButton',    # the same file and shape
     'com.m57.hermescontrol.ui.chat.MAX_CHAT_ATTACHMENT_BYTES',  # ui/chat/AttachmentBase64Encoder.kt: internal const, 10 MB
+    # Not the app's: the draft tokens file in this repository (design tokens, Dec 24), used by the match passes.
+    'com.m57.hermescontrol.theme.TreehouseTokens',
 }
 SAME_PACKAGE = {
     'AgentRoute': {'PUNCH', 'CAESAR'},            # ui/shell/PunchShell.kt: enum (label, profileId, detail)
@@ -42,10 +44,10 @@ def code(path):
 
 
 class Names(TestCase):
-    def test_there_are_the_27_drafts(self):
+    def test_there_are_the_33_drafts(self):
         """And, since the design tokens (Dec 24), one file beside them in the theme package."""
         shell = [p for p in MAIN if p.parent.name == 'shell']
-        self.assertEqual((len(shell), len(TESTS)), (18, 9))
+        self.assertEqual((len(shell), len(TESTS)), (22, 11))
         self.assertEqual([p.name for p in MAIN if p not in shell], ['TreehouseTokens.kt'])
 
     def test_the_only_app_code_imported_is_what_the_reference_branch_declares(self):

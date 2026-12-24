@@ -94,4 +94,16 @@ First thing for Punch: copy the files in, run `./gradlew :app:testDebugUnitTest 
 Every file here was read again against this page and the reference branch (f22d1c4). No name the drafts use is missing from that branch, no name they declare is already taken in `ui/shell`, and nothing needed fixing in the Kotlin. Two statements in the notes were corrected. What was checked, and what a name check cannot see, is in `ASSUMPTIONS.md` under "Android drafts, second pass". `test_android_names.py` holds the drafts to the app names written down from that reading. Still **not compiled**.
 
 ## Design tokens (Dec 24)
-`app/src/main/java/com/m57/hermescontrol/theme/TreehouseTokens.kt` is one new file in the app's `theme` package: the prototype's colours, text styles, corners, spacing steps and sizes as plain values, under one object. **Not compiled.** No draft uses it yet; the match passes in `BUILD_QUEUE.md` are where they start to. `design/TOKENS.md` in this repository lists every value beside the prototype's own and beside the Dec 18 theme, with what differs. Guesses are in `ASSUMPTIONS.md` under "Design tokens".
+`app/src/main/java/com/m57/hermescontrol/theme/TreehouseTokens.kt` is one new file in the app's `theme` package: the prototype's colours, text styles, corners, spacing steps and sizes as plain values, under one object. **Not compiled.** The Home and Briefing match pass is the first to use it; the other match passes in `BUILD_QUEUE.md` follow. `design/TOKENS.md` in this repository lists every value beside the prototype's own and beside the Dec 18 theme, with what differs. Guesses are in `ASSUMPTIONS.md` under "Design tokens".
+## Home and Briefing match pass (Dec 24)
+The queue's "look just like the prototype" pass for pictures 01 to 06, 41 and 42. There was no Home or Briefing draft before, so these are new files, still **not compiled**:
+
+| Screen | Rules (pure, tested) | Screen (thin, untested) | Reads the reply of |
+|---|---|---|---|
+| Home | `HomeMatchRules.kt` | `HomeMatchContent.kt` | `home_select.py` (`select_home`) for which cards and in what order; the cards' contents are handed in |
+| Morning Briefing sheet, heads-up note | `BriefingMatchRules.kt` | `BriefingMatchContent.kt` | `briefing_sections.py` (`briefing`) |
+
+- Every colour, size and text style comes from `TreehouseTokens.kt`; the files write no number of their own. `HomeMatchContent.kt` holds the shared pieces `PrototypeCard`, `PrototypeCardHead`, `PrototypeRow`, `PrototypeTag` and `PrototypeText`. The later match passes should use these, not new ones.
+- Seven `@Preview`s with the prototype's made-up data: Home morning, midday with headline, evening, work only, personal only; the Briefing sheet; the heads-up note. Open the file in Android Studio to see them beside the pictures in `design/screens/`.
+- The app's `TodayScreenContent.kt` and `DynamicHomeRules.kt` are untouched and unused. Home is Punch's to swap.
+- `test_home_match.py` holds the Kotlin's order, labels and words to `home_select.py`, `briefing_sections.py` and `design/prototype.html`, and its colours and sizes to the tokens. Guesses are in `ASSUMPTIONS.md` under "Home and Briefing match pass".

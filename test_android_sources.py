@@ -11,8 +11,8 @@ MAIN = ROOT / 'main' / 'java' / 'com' / 'm57' / 'hermescontrol' / 'ui' / 'shell'
 TEST = ROOT / 'test' / 'java' / 'com' / 'm57' / 'hermescontrol' / 'ui' / 'shell'
 PACKAGE = 'package com.m57.hermescontrol.ui.shell'
 SCREENS = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'ColleaguePage',
-           'CalendarWeek', 'TripPlan', 'Projects', 'ChatAttach')
-PUNCH_ONLY = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'ColleaguePage')
+           'CalendarWeek', 'TripPlan', 'Projects', 'ChatAttach', 'HomeMatch', 'BriefingMatch')
+PUNCH_ONLY = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'ColleaguePage', 'BriefingMatch')
 PAIRS = {'(': ')', '[': ']', '{': '}'}
 
 
