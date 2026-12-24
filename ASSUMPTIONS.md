@@ -11,3 +11,14 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **What gives way.** When a headline or a returning card would make seven, the lowest card in the order is dropped (usually habits). Guessed; the review only says a returning item "replaces something".
 - **Returning items in the morning** have no reserved place and sit last, so they are the first to give way.
 - **Times** are text like `2026-01-05T11:30` in phone local time, compared as text.
+
+## resurface.py
+- **Where it runs.** Guessed: called once per side, with Punch's reader for work and Caesar's for personal, and its `returning` list is passed straight to `home_select.select_home`. It sees ids, types and yes/no states only.
+- **Item types** are made up from the prototype, not the live app: briefing, client_news, funded_company, outreach_draft, sent_message, news (work); suggestion, reading (personal). Live names unknown.
+- **What returns when.** From the prototype: an unread Briefing at midday inside "Still to do"; unread client news and a read-but-not-acted funded company in the evening. Guessed: an untouched outreach draft at midday or evening inside the people card; a personal suggestion read but not acted on in the evening; general news and reading never return.
+- **An unread funded company does not return by itself.** Guessed: the unread Briefing row already covers it.
+- **"Returns once"** is read as: one part of one day. The caller must save the `mark` for each returned id; the item stays until that part of the day ends. The live app has nowhere to save this yet.
+- **Yesterday's items lapse** from Home and live on in Act and News. Guessed; Taylor only described same-day returns.
+- **Sent messages.** One count while waiting, then each returns once after seven days without a reply (Taylor's "return after a week"), in any part of the day, then goes back into the count. How a reply is detected is Punch's reader's job and is not known.
+- **Limit of three** returning items at a time, from "about three a day" in the build plan; the rest are listed as `held`. Guessed.
+- **Dismiss** is forever; **snooze** to a later day means the item lapses (except sent messages, which stay in the count).
