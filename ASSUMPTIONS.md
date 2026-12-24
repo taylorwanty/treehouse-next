@@ -32,3 +32,11 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Topics**: two at most, newest first; each must end as a question, carry a source, a date and Punch's reason it fits. Older than seven days is dropped (guessed).
 - **Awkward openers.** The review names only layoffs. Guessed list of tags: layoffs, lawsuit, investigation, death, departure, down_round, missed_payment; plus a small word check on untagged questions. Taylor to confirm the list.
 - **Bring-up ticks** (`done`) are passed through; where the tick is saved in the live app is unknown.
+
+## portfolio_news.py
+- **Source.** Guessed: Punch's reader turns the Google News alert emails it already receives into rows with a company id, headline, outlet, link and time. How Punch matches an alert to a portfolio company today is unknown; an alert whose company is not in the portfolio list is counted and never shown.
+- **Whose company.** `manager` is None for Taylor's companies and the relationship manager's name for a colleague's. The live vault field name is unknown.
+- **Big change** is decided from the headline only, by keywords, for the six kinds Taylor accepted. It will miss unusual wording and can be fooled by a headline about another company. When a headline fits two kinds, the more serious one is used: shutdown, acquisition, layoffs, leadership exit, lawsuit, funding. That order is a guess.
+- **Duplicates.** Same company plus the same link, the same headline (outlet name cut from the end), or the same kind of big change on the same day. Two different leadership exits at one company on one day would show as one story. Guessed.
+- **Coverage.** Taylor's alerts cover West Coast companies only today, so colleagues' sections stay thin until new alerts exist. Nothing here creates alerts.
+- **Heads-up.** The story only says a draft may be offered to the manager. Nothing is drafted or sent here.
