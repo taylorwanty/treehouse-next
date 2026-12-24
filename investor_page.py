@@ -21,6 +21,10 @@ Rules (Dec 24 prototype, "Investor" page, and the design review):
 import re
 from datetime import date
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 RECENT_DAYS = 180   # a round older than this is counted, not shown; guessed, see ASSUMPTIONS.md
 MAX_DEALS = 5
 ROLES = ('lead', 'participant')
@@ -54,7 +58,10 @@ def _text(value):
 def _key(name):  # the same key tools/firm_list_import.py, colleagues.py and portfolio_news.py make
     if not isinstance(name, str) or not name.strip():
         raise ValueError('a name is needed')
-    return re.sub(r'[^a-z0-9]+', '-', name.casefold()).strip('-')
+    key = re.sub(r'[\W_]+', '-', name.casefold()).strip('-')  # letters and digits of any alphabet
+    if not key:
+        raise ValueError('a name is needed')
+    return key
 
 
 def _know(read_contacts, investor_id, now):
@@ -67,8 +74,14 @@ def _know(read_contacts, investor_id, now):
         name = _text(c.get('name'))
         if not name:
             raise ValueError('a contact needs a name')
-        ident = c.get('id', _key(name))
-        if ident in seen:
+        ident = c.get('id')
+        if ident is None:
+            # No id on record: two people with one name are both kept, the second as 'name-2'.
+            ident, n = _key(name), 1
+            while ident in seen:
+                n += 1
+                ident = '%s-%d' % (_key(name), n)
+        elif ident in seen:
             raise ValueError('duplicate contact')
         seen.add(ident)
         last = c.get('last_contact')
@@ -204,32 +217,35 @@ def investor_page(*, authorize, read_investor, read_contacts, read_colleagues, r
      'older_deals': count left off (older than recent_days, or beyond `limit`),
      'sections': the sections to draw, in order}.
     """
-    if authorize() is not True:
-        raise PermissionError('owner required')
-    now = _day(today)
-    for value, name in ((recent_days, 'recent_days'), (limit, 'limit')):
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError(name + ' must be 0 or more')
-    if investor_id is None:
-        raise ValueError('investor required')
-    inv = read_investor(investor_id)
-    if inv is None:
-        return None
-    _work(inv)
-    if inv.get('id') != investor_id:
-        raise ValueError('reader returned a different investor')
-    if not _text(inv.get('name')):
-        raise ValueError('an investor needs a name')
+    try:
+        if authorize() is not True:
+            raise PermissionError('owner required')
+        now = _day(today)
+        for value, name in ((recent_days, 'recent_days'), (limit, 'limit')):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(name + ' must be 0 or more')
+        if investor_id is None:
+            raise ValueError('investor required')
+        inv = read_investor(investor_id)
+        if inv is None:
+            return None
+        _work(inv)
+        if inv.get('id') != investor_id:
+            raise ValueError('reader returned a different investor')
+        if not _text(inv.get('name')):
+            raise ValueError('an investor needs a name')
 
-    know, never = _know(read_contacts, investor_id, now)
-    offices, mates = _colleagues(read_colleagues, investor_id, today)
-    portfolio = _portfolio(read_portfolio, investor_id, offices)
-    deals, older = _deals(read_fundings, investor_id, now, recent_days, limit)
-    parts = dict(know=True, portfolio=bool(portfolio), colleagues=bool(mates), recent_deals=True)
-    return dict(id=investor_id, name=_text(inv['name']), side='work', agent='punch',
-                about=_text(inv.get('about')) or None, note=_text(inv.get('note')) or None,
-                know=know, know_note=None if know else NO_ONE,
-                way_in=None if know else dict(label=WAY_IN, needs_taylor=True), not_contacted=never,
-                portfolio=portfolio, colleagues=mates,
-                recent_deals=deals, deals_note=None if deals else NO_DEALS % recent_days, older_deals=older,
-                sections=[name for name in ORDER if parts[name]])
+        know, never = _know(read_contacts, investor_id, now)
+        offices, mates = _colleagues(read_colleagues, investor_id, today)
+        portfolio = _portfolio(read_portfolio, investor_id, offices)
+        deals, older = _deals(read_fundings, investor_id, now, recent_days, limit)
+        parts = dict(know=True, portfolio=bool(portfolio), colleagues=bool(mates), recent_deals=True)
+        return dict(id=investor_id, name=_text(inv['name']), side='work', agent='punch',
+                    about=_text(inv.get('about')) or None, note=_text(inv.get('note')) or None,
+                    know=know, know_note=None if know else NO_ONE,
+                    way_in=None if know else dict(label=WAY_IN, needs_taylor=True), not_contacted=never,
+                    portfolio=portfolio, colleagues=mates,
+                    recent_deals=deals, deals_note=None if deals else NO_DEALS % recent_days, older_deals=older,
+                    sections=[name for name in ORDER if parts[name]])
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

@@ -15,6 +15,10 @@ Rules (Taylor's round one feedback and the Dec 24 design review):
 """
 from datetime import date, timedelta
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 WAIT_DAYS = 7  # the same week as resurface.WAIT_DAYS
 STATES = ('draft', 'sent', 'replied', 'closed')
 CHANNELS = ('text', 'email', 'linkedin')
@@ -24,6 +28,8 @@ NOTE = ('Treehouse can\u2019t see your texts, LinkedIn or work email, '
 
 
 def _day(value):
+    if not isinstance(value, str):
+        raise ValueError('a date is needed')
     day = date.fromisoformat(value)
     if day.isoformat() != value:
         raise ValueError('invalid date')
@@ -56,7 +62,7 @@ def _records(authorize, read_outreach, today):
                 raise ValueError('unknown writer')
             if r.get('sent_on') is not None:
                 raise ValueError('a draft has no sent date')
-        elif r['state'] == 'sent' and _day(r['sent_on']) > today:
+        elif r['state'] in ('sent', 'replied') and _day(r.get('sent_on')) > today:
             raise ValueError('sent date is in the future')
         out[r['id']] = r
     return out, today
@@ -92,34 +98,37 @@ def outreach_list(*, authorize, read_outreach, today):
                          'rows': [{'id', 'person', 'channel', 'line', 'sent_on', 'comes_back_on'}]},
              'sent_today': count, 'note'}.
     """
-    records, today = _records(authorize, read_outreach, today)
-    drafts = [r for r in records.values() if r['state'] == 'draft']
-    nudges = {r['nudge_of']: r['id'] for r in drafts if r.get('nudge_of')}
-    late, waiting = [], []
-    for r in _live_sent(records):
-        days = (today - _day(r['sent_on'])).days
-        same = dict(id=r['id'], person=r['person'], channel=r['channel'], sent_on=r['sent_on'])
-        if days >= WAIT_DAYS:
-            late.append(dict(same, line='No reply. Send a nudge?', days=days, nudge_draft=nudges.get(r['id'])))
-        else:
-            back = _day(r['sent_on']) + timedelta(days=WAIT_DAYS)
-            when = 'today' if days == 0 else _days(days) + ' ago'
-            waiting.append(dict(same, comes_back_on=back.isoformat(),
-                                line='Sent %s \u00b7 Comes back in %s' % (when, _days(WAIT_DAYS - days))))
-    waiting.sort(key=lambda w: (w['comes_back_on'], w['id']))
-    n = len(waiting)
-    return dict(
-        no_reply=late,
-        drafts=[dict(id=r['id'], person=r['person'], channel=r['channel'], drafted_by=r['drafted_by'],
-                     nudge_of=r.get('nudge_of'),
-                     line='%s %s message' % ('Punch drafted a' if r['drafted_by'] == 'punch' else 'Your',
-                                             'LinkedIn' if r['channel'] == 'linkedin' else r['channel']))
-                for r in drafts],
-        waiting=dict(count=n, collapsed=True, rows=waiting,
-                     label=None if n == 0 else 'Waiting on 1 reply' if n == 1 else 'Waiting on %d replies' % n),
-        sent_today=sum(1 for r in records.values()
-                       if r['state'] in ('sent', 'replied') and r['sent_on'] == today.isoformat()),
-        note=NOTE)
+    try:
+        records, today = _records(authorize, read_outreach, today)
+        drafts = [r for r in records.values() if r['state'] == 'draft']
+        nudges = {r['nudge_of']: r['id'] for r in drafts if r.get('nudge_of')}
+        late, waiting = [], []
+        for r in _live_sent(records):
+            days = (today - _day(r['sent_on'])).days
+            same = dict(id=r['id'], person=r['person'], channel=r['channel'], sent_on=r['sent_on'])
+            if days >= WAIT_DAYS:
+                late.append(dict(same, line='No reply. Send a nudge?', days=days, nudge_draft=nudges.get(r['id'])))
+            else:
+                back = _day(r['sent_on']) + timedelta(days=WAIT_DAYS)
+                when = 'today' if days == 0 else _days(days) + ' ago'
+                waiting.append(dict(same, comes_back_on=back.isoformat(),
+                                    line='Sent %s \u00b7 Comes back in %s' % (when, _days(WAIT_DAYS - days))))
+        waiting.sort(key=lambda w: (w['comes_back_on'], w['id']))
+        n = len(waiting)
+        return dict(
+            no_reply=late,
+            drafts=[dict(id=r['id'], person=r['person'], channel=r['channel'], drafted_by=r['drafted_by'],
+                         nudge_of=r.get('nudge_of'),
+                         line='%s %s message' % ('Punch drafted a' if r['drafted_by'] == 'punch' else 'Your',
+                                                 'LinkedIn' if r['channel'] == 'linkedin' else r['channel']))
+                    for r in drafts],
+            waiting=dict(count=n, collapsed=True, rows=waiting,
+                         label=None if n == 0 else 'Waiting on 1 reply' if n == 1 else 'Waiting on %d replies' % n),
+            sent_today=sum(1 for r in records.values()
+                           if r['state'] in ('sent', 'replied') and r['sent_on'] == today.isoformat()),
+            note=NOTE)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def mark_sent(*, authorize, read_outreach, id, today):
@@ -127,27 +136,36 @@ def mark_sent(*, authorize, read_outreach, id, today):
     Returns {'id', 'state': 'sent', 'sent_on', 'comes_back_on', 'closes': [ids], 'toast'}.
     'closes' lists earlier sent messages to the same person that this one replaces; a nudge
     also closes the message it follows, so the week starts again."""
-    records, today = _records(authorize, read_outreach, today)
-    r = _one(records, id, ('draft',))
-    closes = sorted(x['id'] for x in records.values() if x['state'] == 'sent' and x['person'] == r['person'])
-    return dict(id=id, state='sent', sent_on=today.isoformat(),
-                comes_back_on=(today + timedelta(days=WAIT_DAYS)).isoformat(), closes=closes,
-                toast='Tracked. Comes back in a week.')
+    try:
+        records, today = _records(authorize, read_outreach, today)
+        r = _one(records, id, ('draft',))
+        closes = sorted(x['id'] for x in records.values() if x['state'] == 'sent' and x['person'] == r['person'])
+        return dict(id=id, state='sent', sent_on=today.isoformat(),
+                    comes_back_on=(today + timedelta(days=WAIT_DAYS)).isoformat(), closes=closes,
+                    toast='Tracked. Comes back in a week.')
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def mark_replied(*, authorize, read_outreach, id, today):
     """Taylor says they replied. Returns {'id', 'state': 'replied', 'replied_on', 'closes': [ids]}.
     A nudge still in draft for this message is closed with it."""
-    records, today = _records(authorize, read_outreach, today)
-    _one(records, id, ('sent',))
-    return dict(id=id, state='replied', replied_on=today.isoformat(), closes=_nudges(records, id))
+    try:
+        records, today = _records(authorize, read_outreach, today)
+        _one(records, id, ('sent',))
+        return dict(id=id, state='replied', replied_on=today.isoformat(), closes=_nudges(records, id))
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def let_go(*, authorize, read_outreach, id, today):
     """"Let it go" on a draft or a sent message. Returns {'id', 'state': 'closed', 'closes': [ids]}."""
-    records, today = _records(authorize, read_outreach, today)
-    _one(records, id, ('draft', 'sent'))
-    return dict(id=id, state='closed', closes=_nudges(records, id))
+    try:
+        records, today = _records(authorize, read_outreach, today)
+        _one(records, id, ('draft', 'sent'))
+        return dict(id=id, state='closed', closes=_nudges(records, id))
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def _nudges(records, id):
@@ -159,9 +177,12 @@ def propose_nudge(*, authorize, read_outreach, id, today):
     to save; nothing is written or sent here.
     Returns {'side': 'work', 'person', 'channel', 'state': 'draft', 'drafted_by': 'punch',
              'sent_on': None, 'nudge_of': id}. One nudge at a time per message."""
-    records, today = _records(authorize, read_outreach, today)
-    r = _one(records, id, ('sent',))
-    if _nudges(records, id):
-        raise ValueError('a nudge is already drafted')
-    return dict(side='work', person=r['person'], channel=r['channel'], state='draft', drafted_by='punch',
-                sent_on=None, nudge_of=id)
+    try:
+        records, today = _records(authorize, read_outreach, today)
+        r = _one(records, id, ('sent',))
+        if _nudges(records, id):
+            raise ValueError('a nudge is already drafted')
+        return dict(side='work', person=r['person'], channel=r['channel'], state='draft', drafted_by='punch',
+                    sent_on=None, nudge_of=id)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

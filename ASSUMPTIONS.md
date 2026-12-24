@@ -159,7 +159,7 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **The file.** Guessed: comma separated text with a heading line and three columns (company, investor, relationship manager), several investors in one cell separated by ";". The real export's format is unknown. The tool takes the text, not a path; Punch reads the file.
 - **Names only.** Any other column refuses the whole file. A cell with an email, link, money sign or long number is skipped and reported by line number and reason, never by content.
 - **Investor ids** are made from the investor's name (lower case, dashes). The vault's real ids are unknown; Punch must map them before `intro_paths.py` can match on them.
-- **Two relationship managers for one company** is reported as a conflict and neither is kept. Guessed; a company may really have two.
+- **Two relationship managers for one company** is reported as a conflict and neither is kept. Since the break-it review (Dec 24) the company's lines are also left out of the rows handed on, because a row with no manager means "Taylor's own" downstream; see `HARDENING.md`. Guessed; a company may really have two.
 - **"One time"** is read as: no connection, and the same file is not imported twice (by fingerprint). A newer export can be imported. Where fingerprints are kept is not decided.
 - **No office column.** The plan lists names only, so colleagues' offices still come from Taylor's notes.
 

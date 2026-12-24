@@ -29,6 +29,10 @@ this", and the queue):
 """
 import re
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 STAGES = ('intro_call', 'diligence_list_sent', 'data_room_review', 'investor_call',
           'term_sheet_out', 'underwriting_and_loan_docs', 'closed')          # deal_stage.STAGES
 LABELS = dict(zip(STAGES, ('Intro call', 'Diligence list sent', 'Data room review', 'Investor call',
@@ -120,12 +124,15 @@ def stage_map(*, authorize, read_lists, pinned=None):
              'unmatched': [{'id', 'name'}] open lists that are no stage, for him to pin or leave,
              'ready': True when all seven stages have exactly one open list}.
     An archived list is not a stage, even when pinned."""
-    _owner(authorize)
-    board_id, stages, clash, unmatched = _map(read_lists, pinned)
-    return dict(board_id=board_id,
-                stages=[dict(stage=s, label=LABELS[s], list_id=stages[s], pinned=s in (pinned or {})) for s in STAGES],
-                missing=[s for s in STAGES if stages[s] is None and s not in clash], clash=clash,
-                unmatched=unmatched, ready=all(stages[s] for s in STAGES))
+    try:
+        _owner(authorize)
+        board_id, stages, clash, unmatched = _map(read_lists, pinned)
+        return dict(board_id=board_id,
+                    stages=[dict(stage=s, label=LABELS[s], list_id=stages[s], pinned=s in (pinned or {})) for s in STAGES],
+                    missing=[s for s in STAGES if stages[s] is None and s not in clash], clash=clash,
+                    unmatched=unmatched, ready=all(stages[s] for s in STAGES))
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def _cards(read_cards, board_id):
@@ -154,21 +161,24 @@ def board_deals(*, authorize, read_lists, read_cards, pinned=None):
     Returns {'board_id', 'ready': bool,
              'deals': [{'card_id', 'title', 'stage', 'label', 'revision'}] in stage order, then by title,
              'elsewhere': open cards on lists that are no stage, 'archived': archived cards left out}."""
-    _owner(authorize)
-    board_id, stages, _, _ = _map(read_lists, pinned)
-    where = {list_id: stage for stage, list_id in stages.items() if list_id}
-    deals, elsewhere, archived = [], 0, 0
-    for card in _cards(read_cards, board_id).values():
-        if card['closed']:
-            archived += 1
-        elif card['list_id'] not in where:
-            elsewhere += 1
-        else:
-            stage = where[card['list_id']]
-            deals.append(dict(card_id=card['card_id'], title=card['title'], stage=stage, label=LABELS[stage],
-                              revision=card['revision']))
-    deals.sort(key=lambda d: (STAGES.index(d['stage']), d['title'].casefold(), d['card_id']))
-    return dict(board_id=board_id, ready=all(stages.values()), deals=deals, elsewhere=elsewhere, archived=archived)
+    try:
+        _owner(authorize)
+        board_id, stages, _, _ = _map(read_lists, pinned)
+        where = {list_id: stage for stage, list_id in stages.items() if list_id}
+        deals, elsewhere, archived = [], 0, 0
+        for card in _cards(read_cards, board_id).values():
+            if card['closed']:
+                archived += 1
+            elif card['list_id'] not in where:
+                elsewhere += 1
+            else:
+                stage = where[card['list_id']]
+                deals.append(dict(card_id=card['card_id'], title=card['title'], stage=stage, label=LABELS[stage],
+                                  revision=card['revision']))
+        deals.sort(key=lambda d: (STAGES.index(d['stage']), d['title'].casefold(), d['card_id']))
+        return dict(board_id=board_id, ready=all(stages.values()), deals=deals, elsewhere=elsewhere, archived=archived)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def _key(card_id, to_list, revision):
@@ -182,30 +192,33 @@ def propose_card_move(*, authorize, read_lists, read_cards, card_id, to_stage, t
     or None when the card is already on that stage's list. Nothing moves.
     Raises ValueError for a card that is not on a stage list, an archived card, or a stage with no
     single list on the board."""
-    _owner(authorize)
-    if to_stage not in STAGES:
-        raise ValueError('unknown stage')
-    if not isinstance(today, str) or not _DAY.fullmatch(today):
-        raise ValueError('today must be YYYY-MM-DD')
-    board_id, stages, _, _ = _map(read_lists, pinned)
-    card = _cards(read_cards, board_id).get(_id(card_id, 'card id'))
-    if card is None:
-        raise ValueError('unknown card')
-    if card['closed']:
-        raise ValueError('an archived card is not moved')
-    where = {list_id: stage for stage, list_id in stages.items() if list_id}
-    if card['list_id'] not in where:
-        raise ValueError('the card is not on a stage list')
-    if stages[to_stage] is None:
-        raise ValueError('the board has no single list for that stage')
-    if where[card['list_id']] == to_stage:
-        return None
-    return {'action_key': _key(card['card_id'], stages[to_stage], card['revision']),
-            'card_id': card['card_id'], 'board_id': board_id, 'title': card['title'],
-            'from': where[card['list_id']], 'to': to_stage, 'from_list': card['list_id'],
-            'to_list': stages[to_stage], 'revision': card['revision'],
-            'label': 'Move %s to %s' % (card['title'], LABELS[to_stage]),
-            'proposed_on': today, 'needs_confirmation': True}
+    try:
+        _owner(authorize)
+        if to_stage not in STAGES:
+            raise ValueError('unknown stage')
+        if not isinstance(today, str) or not _DAY.fullmatch(today):
+            raise ValueError('today must be YYYY-MM-DD')
+        board_id, stages, _, _ = _map(read_lists, pinned)
+        card = _cards(read_cards, board_id).get(_id(card_id, 'card id'))
+        if card is None:
+            raise ValueError('unknown card')
+        if card['closed']:
+            raise ValueError('an archived card is not moved')
+        where = {list_id: stage for stage, list_id in stages.items() if list_id}
+        if card['list_id'] not in where:
+            raise ValueError('the card is not on a stage list')
+        if stages[to_stage] is None:
+            raise ValueError('the board has no single list for that stage')
+        if where[card['list_id']] == to_stage:
+            return None
+        return {'action_key': _key(card['card_id'], stages[to_stage], card['revision']),
+                'card_id': card['card_id'], 'board_id': board_id, 'title': card['title'],
+                'from': where[card['list_id']], 'to': to_stage, 'from_list': card['list_id'],
+                'to_list': stages[to_stage], 'revision': card['revision'],
+                'label': 'Move %s to %s' % (card['title'], LABELS[to_stage]),
+                'proposed_on': today, 'needs_confirmation': True}
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def confirm_card_move(*, authorize, read_lists, read_cards, proposal, confirmed, done_keys=(), pinned=None):
@@ -215,27 +228,30 @@ def confirm_card_move(*, authorize, read_lists, read_cards, proposal, confirmed,
     done_keys), or when the card is already on that list.
     Raises ValueError when the board no longer matches the proposal (the card changed, was
     archived, or the list is no longer that stage): propose again from the board as it is."""
-    _owner(authorize)
-    _work(proposal)
-    if proposal.get('needs_confirmation') is not True or proposal.get('to') not in STAGES:
-        raise ValueError('not a card move proposal')
-    if confirmed is not True:
-        return None
-    board_id, stages, _, _ = _map(read_lists, pinned)
-    card = _cards(read_cards, board_id).get(_id(proposal.get('card_id'), 'card id'))
-    key = proposal.get('action_key')
-    if card is None or proposal.get('board_id') != board_id:
-        raise ValueError('the card is not on this board')
-    if key in tuple(done_keys):
-        return None
-    if card['list_id'] == proposal.get('to_list') and stages[proposal['to']] == card['list_id']:
-        return None
-    if (card['closed'] or card['revision'] != proposal.get('revision') or card['list_id'] != proposal.get('from_list')
-            or stages[proposal['to']] != proposal.get('to_list')
-            or key != _key(card['card_id'], proposal.get('to_list'), card['revision'])):
-        raise ValueError('the board changed since this was proposed')
-    return dict(change='move_card', action_key=key, card_id=card['card_id'], board_id=board_id,
-                to_list=proposal['to_list'], expect_revision=card['revision'])
+    try:
+        _owner(authorize)
+        _work(proposal)
+        if proposal.get('needs_confirmation') is not True or proposal.get('to') not in STAGES:
+            raise ValueError('not a card move proposal')
+        if confirmed is not True:
+            return None
+        board_id, stages, _, _ = _map(read_lists, pinned)
+        card = _cards(read_cards, board_id).get(_id(proposal.get('card_id'), 'card id'))
+        key = proposal.get('action_key')
+        if card is None or proposal.get('board_id') != board_id:
+            raise ValueError('the card is not on this board')
+        if key in tuple(done_keys):
+            return None
+        if card['list_id'] == proposal.get('to_list') and stages[proposal['to']] == card['list_id']:
+            return None
+        if (card['closed'] or card['revision'] != proposal.get('revision') or card['list_id'] != proposal.get('from_list')
+                or stages[proposal['to']] != proposal.get('to_list')
+                or key != _key(card['card_id'], proposal.get('to_list'), card['revision'])):
+            raise ValueError('the board changed since this was proposed')
+        return dict(change='move_card', action_key=key, card_id=card['card_id'], board_id=board_id,
+                    to_list=proposal['to_list'], expect_revision=card['revision'])
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def out_of_step(*, authorize, read_lists, read_cards, read_deals, pinned=None):
@@ -244,25 +260,28 @@ def out_of_step(*, authorize, read_lists, read_cards, read_deals, pinned=None):
     Returns [{'deal', 'card_id', 'here': stage, 'board': stage or None,
               'why': 'stage_differs' | 'not_on_a_stage_list' | 'card_archived' | 'card_missing' | 'no_card'}]
     in the order the deals were read. A deal in step is left out."""
-    _owner(authorize)
-    board_id, stages, _, _ = _map(read_lists, pinned)
-    where = {list_id: stage for stage, list_id in stages.items() if list_id}
-    cards = _cards(read_cards, board_id)
-    out, seen = [], set()
-    for deal in read_deals():
-        _work(deal)
-        if deal['stage'] not in STAGES:
-            raise ValueError('unknown stage')
-        if deal['id'] in seen:
-            raise ValueError('duplicate deal')
-        seen.add(deal['id'])
-        card_id = deal.get('card_id')
-        card = cards.get(_id(card_id, 'card id')) if card_id is not None else None
-        on_board = where.get(card['list_id']) if card else None
-        why = ('no_card' if card_id is None else 'card_missing' if card is None
-               else 'card_archived' if card['closed'] else 'not_on_a_stage_list' if on_board is None
-               else 'stage_differs' if on_board != deal['stage'] else None)
-        if why:
-            out.append(dict(deal=deal['id'], card_id=card_id, here=deal['stage'],
-                            board=on_board if why == 'stage_differs' else None, why=why))
-    return out
+    try:
+        _owner(authorize)
+        board_id, stages, _, _ = _map(read_lists, pinned)
+        where = {list_id: stage for stage, list_id in stages.items() if list_id}
+        cards = _cards(read_cards, board_id)
+        out, seen = [], set()
+        for deal in read_deals():
+            _work(deal)
+            if deal['stage'] not in STAGES:
+                raise ValueError('unknown stage')
+            if deal['id'] in seen:
+                raise ValueError('duplicate deal')
+            seen.add(deal['id'])
+            card_id = deal.get('card_id')
+            card = cards.get(_id(card_id, 'card id')) if card_id is not None else None
+            on_board = where.get(card['list_id']) if card else None
+            why = ('no_card' if card_id is None else 'card_missing' if card is None
+                   else 'card_archived' if card['closed'] else 'not_on_a_stage_list' if on_board is None
+                   else 'stage_differs' if on_board != deal['stage'] else None)
+            if why:
+                out.append(dict(deal=deal['id'], card_id=card_id, here=deal['stage'],
+                                board=on_board if why == 'stage_differs' else None, why=why))
+        return out
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

@@ -165,5 +165,6 @@ class Split(TestCase):
     def test_empty(self):
         r = news([])
         self.assertEqual(r, dict(yours=[], colleagues_big=[], colleagues_routine=[], routine_count=0, not_in_portfolio=0,
+                                 unreadable=0,  # added by the break-it review, Dec 24
                                  summary=dict(yours=0, big_at_colleagues=0, managers=[])))
         self.assertEqual(news(self.ALERTS, port=[])['not_in_portfolio'], 6)

@@ -22,6 +22,10 @@ Rules (prototype trip page, "People to see"; design review, Dec 24):
 import re
 from datetime import date
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 QUIET_DAYS = 90  # "not seen in months"; guessed
 MAX_PEOPLE = 5  # prospects and contacts shown; guessed (the prototype shows three)
 KINDS = ('prospect', 'quiet_contact', 'colleague')
@@ -33,6 +37,8 @@ NOBODY = 'No one on record there yet.'
 
 
 def _day(value):
+    if not isinstance(value, str):
+        raise ValueError('a date is needed')
     day = date.fromisoformat(value)
     if day.isoformat() != value:
         raise ValueError('invalid date')
@@ -129,85 +135,91 @@ def people_to_see(*, authorize, read_contacts, read_prospects, read_colleagues, 
     Prospects first (never contacted, then longest quiet), then quiet contacts, longest quiet first.
     "Quiet" is measured on the trip's first day when it has one, else today.
     """
-    if authorize() is not True:
-        raise PermissionError('owner required')
-    today = _day(today)
-    want, place_shown, first_day = _trip(trip)
-    measure = date.fromisoformat(max(first_day, today) if first_day else today)
+    try:
+        if authorize() is not True:
+            raise PermissionError('owner required')
+        today = _day(today)
+        want, place_shown, first_day = _trip(trip)
+        measure = date.fromisoformat(max(first_day, today) if first_day else today)
 
-    prospects = set()
-    for p in read_prospects():
-        if _work(p)['company_id'] in prospects:
-            raise ValueError('company is in Prospects twice')
-        prospects.add(p['company_id'])
-    wrote = _outreach(read_outreach)
+        prospects = set()
+        for p in read_prospects():
+            if _work(p)['company_id'] in prospects:
+                raise ValueError('company is in Prospects twice')
+            prospects.add(p['company_id'])
+        wrote = _outreach(read_outreach)
 
-    rows, seen, left_out = [], set(), dict.fromkeys(LEFT_OUT, 0)
-    for c in read_contacts():
-        _work(c)
-        if c['id'] in seen:
-            raise ValueError('duplicate contact id')
-        seen.add(c['id'])
-        if not isinstance(c.get('name'), str) or not c['name'].strip():
-            raise ValueError('a name is needed')
-        last = c.get('last_contact')
-        if last is not None and _day(last) > today:
-            raise ValueError('last contact is in the future')
-        is_prospect = c.get('company_id') is not None and c.get('company_id') in prospects
-        city = _city(c.get('city'))
-        if city is None:
-            if is_prospect or last is not None:
-                left_out['no_city'] += 1
-            continue
-        if city != want:
-            continue
-        quiet = (measure - date.fromisoformat(last)).days if last is not None else None
-        if not is_prospect:
-            if last is None:
-                left_out['no_date'] += 1
+        rows, seen, left_out = [], set(), dict.fromkeys(LEFT_OUT, 0)
+        for c in read_contacts():
+            _work(c)
+            if c['id'] in seen:
+                raise ValueError('duplicate contact id')
+            seen.add(c['id'])
+            if not isinstance(c.get('name'), str) or not c['name'].strip():
+                raise ValueError('a name is needed')
+            last = c.get('last_contact')
+            if last is not None and _day(last) > today:
+                raise ValueError('last contact is in the future')
+            is_prospect = c.get('company_id') is not None and c.get('company_id') in prospects
+            city = _city(c.get('city'))
+            if city is None:
+                if is_prospect or last is not None:
+                    left_out['no_city'] += 1
                 continue
-            if quiet < QUIET_DAYS:
-                left_out['seen_lately'] += 1
+            if city != want:
                 continue
-        out = wrote.get(c['id'])
-        offer = out is None
-        rows.append(dict(kind='prospect' if is_prospect else 'quiet_contact', id=c['id'], name=c['name'].strip(),
-                         role=c.get('role') or None, company_id=c.get('company_id'), last_contact=last,
-                         days_quiet=quiet, source=c.get('source') or None,
-                         outreach=out['state'] if out else None, sent_on=out['sent_on'] if out else None,
-                         action='draft' if offer else None, needs_confirmation=offer))
-    rows.sort(key=lambda r: str(r['id']))
-    rows.sort(key=lambda r: (KINDS.index(r['kind']), 0 if r['days_quiet'] is None else 1, -(r['days_quiet'] or 0)))
+            quiet = (measure - date.fromisoformat(last)).days if last is not None else None
+            if not is_prospect:
+                if last is None:
+                    left_out['no_date'] += 1
+                    continue
+                if quiet < QUIET_DAYS:
+                    left_out['seen_lately'] += 1
+                    continue
+            out = wrote.get(c['id'])
+            offer = out is None
+            rows.append(dict(kind='prospect' if is_prospect else 'quiet_contact', id=c['id'], name=c['name'].strip(),
+                             role=c.get('role') or None, company_id=c.get('company_id'), last_contact=last,
+                             days_quiet=quiet, source=c.get('source') or None,
+                             outreach=out['state'] if out else None, sent_on=out['sent_on'] if out else None,
+                             action='draft' if offer else None, needs_confirmation=offer))
+        rows.sort(key=lambda r: str(r['id']))
+        rows.sort(key=lambda r: (KINDS.index(r['kind']), 0 if r['days_quiet'] is None else 1, -(r['days_quiet'] or 0)))
 
-    team, names = [], set()
-    for col in read_colleagues():
-        _work(col)
-        if not isinstance(col.get('name'), str) or not col['name'].strip():
-            raise ValueError('a name is needed')
-        key = re.sub(r'[^a-z0-9]+', '-', col['name'].casefold()).strip('-')  # the firm-list key, as colleagues.py
-        if key in names:
-            raise ValueError('duplicate colleague')
-        names.add(key)
-        if _office_city(col.get('office')) == want:
-            team.append(dict(kind='colleague', id=key, name=col['name'].strip(),
-                             office=col['office'], action='heads_up', needs_taylor=True))
-    team.sort(key=lambda r: r['id'])
+        team, names = [], set()
+        for col in read_colleagues():
+            _work(col)
+            if not isinstance(col.get('name'), str) or not col['name'].strip():
+                raise ValueError('a name is needed')
+            key = re.sub(r'[\W_]+', '-', col['name'].casefold()).strip('-')  # the firm-list key, as colleagues.py
+            if key in names:
+                raise ValueError('duplicate colleague')
+            names.add(key)
+            if _office_city(col.get('office')) == want:
+                team.append(dict(kind='colleague', id=key, name=col['name'].strip(),
+                                 office=col['office'], action='heads_up', needs_taylor=True))
+        team.sort(key=lambda r: r['id'])
 
-    shown = rows[:MAX_PEOPLE]
-    counts = {k: sum(1 for r in rows if r['kind'] == k) for k in KINDS[:2]}
-    counts['colleague'] = len(team)
-    return dict(trip=trip['id'], place=place_shown, people=shown, colleagues=team, more=len(rows) - len(shown),
-                counts=counts, left_out=left_out, note=NOTE, nobody=None if rows or team else NOBODY)
+        shown = rows[:MAX_PEOPLE]
+        counts = {k: sum(1 for r in rows if r['kind'] == k) for k in KINDS[:2]}
+        counts['colleague'] = len(team)
+        return dict(trip=trip['id'], place=place_shown, people=shown, colleagues=team, more=len(rows) - len(shown),
+                    counts=counts, left_out=left_out, note=NOTE, nobody=None if rows or team else NOBODY)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def for_caesar(trip):
     """The only part of a work trip that may cross to the personal side: the city and the dates.
     Returns {'place', 'start', 'end', 'week_of'} and nothing else. A cancelled or finished trip
     gives None. A personal trip is refused: it is not this module's to read."""
-    if trip.get('side') != 'work':
-        raise ValueError('work trips only')
-    if trip.get('status') not in OPEN_STATES:
-        return None
-    _, place_shown, _ = _trip(trip)
-    return dict(place=place_shown, start=trip.get('start'), end=trip.get('end') if trip.get('start') else None,
-                week_of=trip.get('week_of') if not trip.get('start') else None)
+    try:
+        if trip.get('side') != 'work':
+            raise ValueError('work trips only')
+        if trip.get('status') not in OPEN_STATES:
+            return None
+        _, place_shown, _ = _trip(trip)
+        return dict(place=place_shown, start=trip.get('start'), end=trip.get('end') if trip.get('start') else None,
+                    week_of=trip.get('week_of') if not trip.get('start') else None)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

@@ -17,6 +17,10 @@ neither done nor missed: no record does not mean nothing happened.
 """
 from datetime import date
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 NOTE = 'Tracked for you from what you do. Nothing to tick off.'
 UNKNOWN = 'Not known right now'
 ROWS = ('briefing', 'reach_out', 'recaps', 'moves')
@@ -27,6 +31,8 @@ WHOSE = ('you', 'them')
 
 
 def _day(value):
+    if not isinstance(value, str):
+        raise ValueError('a date is needed')
     day = date.fromisoformat(value)
     if day.isoformat() != value:
         raise ValueError('invalid date')
@@ -63,50 +69,53 @@ def work_rhythm(*, authorize, read_activity, day):
                                       'detail', 'opens', 'can_tick': False}],
              'done': rows done, 'of': rows that could be judged}.
     """
-    if authorize() is not True:
-        raise PermissionError('owner required')
-    day = _day(day)
-    a = read_activity(day)
-    if not isinstance(a, dict):
-        raise ValueError('activity must be a dictionary')
-    if a.get('side', 'work') != 'work':
-        raise ValueError('work records only')
-    rows = []
+    try:
+        if authorize() is not True:
+            raise PermissionError('owner required')
+        day = _day(day)
+        a = read_activity(day)
+        if not isinstance(a, dict):
+            raise ValueError('activity must be a dictionary')
+        if a.get('side', 'work') != 'work':
+            raise ValueError('work records only')
+        rows = []
 
-    b = a.get('briefing')
-    if b is None:
-        rows.append(_row('briefing', None, UNKNOWN))
-    else:
-        _records([dict(b, id='briefing')])
-        if b.get('published') is True:
-            read = b.get('read') is True
-            rows.append(_row('briefing', read, 'Read' if read else 'Not yet'))
+        b = a.get('briefing')
+        if b is None:
+            rows.append(_row('briefing', None, UNKNOWN))
+        else:
+            _records([dict(b, id='briefing')])
+            if b.get('published') is True:
+                read = b.get('read') is True
+                rows.append(_row('briefing', read, 'Read' if read else 'Not yet'))
 
-    r = a.get('reach_outs')
-    if r is None:
-        rows.append(_row('reach_out', None, UNKNOWN))
-    else:
-        sent = sum(1 for x in _records(r) if x.get('sent') is True and _day(x['sent_on']) == day)
-        rows.append(_row('reach_out', sent > 0, '%d sent today' % sent))
+        r = a.get('reach_outs')
+        if r is None:
+            rows.append(_row('reach_out', None, UNKNOWN))
+        else:
+            sent = sum(1 for x in _records(r) if x.get('sent') is True and _day(x['sent_on']) == day)
+            rows.append(_row('reach_out', sent > 0, '%d sent today' % sent))
 
-    m = a.get('meetings')
-    if m is None:
-        rows.append(_row('recaps', None, UNKNOWN))
-    else:
-        held = [x for x in _records(m) if _day(x['on']) == day and x.get('held') is True]
-        if held:
-            recapped = sum(1 for x in held if x.get('recapped') is True)
-            rows.append(_row('recaps', recapped == len(held), '%d of %d recapped' % (recapped, len(held))))
+        m = a.get('meetings')
+        if m is None:
+            rows.append(_row('recaps', None, UNKNOWN))
+        else:
+            held = [x for x in _records(m) if _day(x['on']) == day and x.get('held') is True]
+            if held:
+                recapped = sum(1 for x in held if x.get('recapped') is True)
+                rows.append(_row('recaps', recapped == len(held), '%d of %d recapped' % (recapped, len(held))))
 
-    v = a.get('moves')
-    if v is None:
-        rows.append(_row('moves', None, UNKNOWN))
-    else:
-        for x in _records(v):
-            if x['whose'] not in WHOSE:
-                raise ValueError('unknown move owner')
-        left = sum(1 for x in v if x['whose'] == 'you' and x.get('cleared') is not True)
-        rows.append(_row('moves', left == 0, '%d left' % left if left else 'All clear'))
+        v = a.get('moves')
+        if v is None:
+            rows.append(_row('moves', None, UNKNOWN))
+        else:
+            for x in _records(v):
+                if x['whose'] not in WHOSE:
+                    raise ValueError('unknown move owner')
+            left = sum(1 for x in v if x['whose'] == 'you' and x.get('cleared') is not True)
+            rows.append(_row('moves', left == 0, '%d left' % left if left else 'All clear'))
 
-    judged = [x for x in rows if x['done'] is not None]
-    return dict(day=day, note=NOTE, rows=rows, done=sum(1 for x in judged if x['done']), of=len(judged))
+        judged = [x for x in rows if x['done'] is not None]
+        return dict(day=day, note=NOTE, rows=rows, done=sum(1 for x in judged if x['done']), of=len(judged))
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

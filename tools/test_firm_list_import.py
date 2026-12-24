@@ -105,7 +105,9 @@ class Rows(TestCase):
         r = run('Company,Investor,Manager\nMarlow Systems,Tidewater Ventures,Dana Example\n'
                 'Marlow Systems,Longshore Capital,Raj Example\nKestrel Optics,Longshore Capital,Raj Example\n')
         self.assertEqual(r['conflicts'], [dict(name='Marlow Systems', managers=['Dana Example', 'Raj Example'])])
-        self.assertEqual([x['manager'] for x in r['rows']], [None, None, 'Raj Example'])
+        # Changed by the break-it review, Dec 24: the company's lines used to be handed on with no manager,
+        # which everything downstream reads as "Taylor's own". They are now left out until it is settled.
+        self.assertEqual([(x['name'], x['manager']) for x in r['rows']], [('Kestrel Optics', 'Raj Example')])
         self.assertEqual(r['managers'], ['Raj Example'])
 
     def test_quoted_names_with_commas_and_blank_lines(self):

@@ -26,6 +26,10 @@ Rules (Dec 24 prototype, "Morning Briefing"; spec/work.md, section 2):
 import re
 from datetime import date, datetime
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 SECTIONS = ('funded', 'portfolio', 'other')
 LABELS = {'funded': 'Funded companies', 'portfolio': 'Your portfolio', 'other': 'Other stories'}
 WHY = ('same_company', 'round_shown_above', 'story_shown_above', 'portfolio_rules')
@@ -243,8 +247,11 @@ def briefing(*, authorize, read_briefing, day):
     other row: {'id', 'title', 'company_id', 'kind', 'source', 'sources'}
     'published' and 'read' are what work_rhythm.py's reader is asked for.
     """
-    _owner(authorize)
-    return _page(read_briefing, day)
+    try:
+        _owner(authorize)
+        return _page(read_briefing, day)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def open_briefing(*, authorize, read_briefing, day, now):
@@ -253,12 +260,15 @@ def open_briefing(*, authorize, read_briefing, day, now):
              'change': {'mark': 'read', 'day', 'read_at': now, 'side': 'work', 'agent': 'punch'}
                        for the caller to save, or None when it was already read or none ran}.
     The first time he opened it stays: opening it again changes nothing."""
-    _owner(authorize)
-    _time(now)
-    page = _page(read_briefing, day)
-    if not page['ran'] or page['read']:
-        return dict(page=page, change=None)
-    if now < page['published_at']:
-        raise ValueError('opened before it was published')
-    page.update(read=True, read_at=now, unread_line=None, line='Read')
-    return dict(page=page, change=dict(mark='read', day=day, read_at=now, side='work', agent='punch'))
+    try:
+        _owner(authorize)
+        _time(now)
+        page = _page(read_briefing, day)
+        if not page['ran'] or page['read']:
+            return dict(page=page, change=None)
+        if now < page['published_at']:
+            raise ValueError('opened before it was published')
+        page.update(read=True, read_at=now, unread_line=None, line='Read')
+        return dict(page=page, change=dict(mark='read', day=day, read_at=now, side='work', agent='punch'))
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

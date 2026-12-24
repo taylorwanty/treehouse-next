@@ -16,6 +16,10 @@ Rules (Dec 24 prototype; queued from the build spec's gaps):
 import re
 from datetime import date
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 FIRST_STAGE = 'intro_call'          # deal_stage.STAGES[0]; tested to agree
 OPEN_MOVES = ('you', 'them', 'stalled')
 MOVES = OPEN_MOVES + ('done', 'passed')
@@ -41,6 +45,11 @@ def _day(value, name):
     return value
 
 
+def _id(value):
+    """A company id as it is compared: a stray space around it does not make a second company."""
+    return value.strip() if isinstance(value, str) else value
+
+
 def _text(value, name):
     if not isinstance(value, str) or not value.strip():
         raise ValueError(name + ' required')
@@ -57,7 +66,7 @@ def _deals(read_items, company_id):
         seen.add(i['id'])
         if i['move'] not in MOVES:
             raise ValueError('unknown move')
-        if i['kind'] != 'deal' or i['company_id'] != company_id:
+        if i['kind'] != 'deal' or _id(i['company_id']) != company_id:
             continue
         if i['move'] in OPEN_MOVES:
             open_ids.append(i['id'])
@@ -78,13 +87,16 @@ def move_state(*, authorize, read_items, company_id):
     Returns {'company_id', 'state': 'none' | 'open' | 'passed', 'label', 'deal': the open deal's id or None,
              'can_propose': bool, 'needs_his_say': bool}
     """
-    if authorize() is not True:
-        raise PermissionError('owner required')
-    company_id = _text(company_id, 'company_id')
-    open_ids, passed_ids = _deals(read_items, company_id)
-    state = _state(open_ids, passed_ids)
-    return dict(company_id=company_id, state=state, label=BUTTONS[state], deal=open_ids[0] if open_ids else None,
-                can_propose=state != 'open', needs_his_say=state == 'passed')
+    try:
+        if authorize() is not True:
+            raise PermissionError('owner required')
+        company_id = _text(company_id, 'company_id')
+        open_ids, passed_ids = _deals(read_items, company_id)
+        state = _state(open_ids, passed_ids)
+        return dict(company_id=company_id, state=state, label=BUTTONS[state], deal=open_ids[0] if open_ids else None,
+                    can_propose=state != 'open', needs_his_say=state == 'passed')
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def propose_move(*, authorize, read_items, company, today, again=False):
@@ -95,21 +107,24 @@ def propose_move(*, authorize, read_items, company, today, again=False):
     Otherwise {'company_id', 'name', 'move': 'to_pipeline', 'stage', 'label', 'again': bool,
                'proposed_on', 'needs_confirmation': True}. Nothing is created.
     """
-    if authorize() is not True:
-        raise PermissionError('owner required')
-    if not isinstance(company, dict):
-        raise ValueError('company required')
-    _work(company)
-    company_id, name = _text(company.get('company_id'), 'company_id'), _text(company.get('name'), 'name')
-    today = _day(today, 'today')
-    if again is not True and again is not False:
-        raise ValueError('again must be True or False')
-    state = _state(*_deals(read_items, company_id))
-    if state == 'open' or (state == 'passed' and again is not True):
-        return None
-    return dict(company_id=company_id, name=name, move='to_pipeline', stage=FIRST_STAGE,
-                label='Move %s to pipeline' % name, again=state == 'passed', proposed_on=today,
-                needs_confirmation=True)
+    try:
+        if authorize() is not True:
+            raise PermissionError('owner required')
+        if not isinstance(company, dict):
+            raise ValueError('company required')
+        _work(company)
+        company_id, name = _text(company.get('company_id'), 'company_id'), _text(company.get('name'), 'name')
+        today = _day(today, 'today')
+        if again is not True and again is not False:
+            raise ValueError('again must be True or False')
+        state = _state(*_deals(read_items, company_id))
+        if state == 'open' or (state == 'passed' and again is not True):
+            return None
+        return dict(company_id=company_id, name=name, move='to_pipeline', stage=FIRST_STAGE,
+                    label='Move %s to pipeline' % name, again=state == 'passed', proposed_on=today,
+                    needs_confirmation=True)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def confirm_move(*, authorize, read_items, proposal, confirmed, today):
@@ -120,20 +135,23 @@ def confirm_move(*, authorize, read_items, proposal, confirmed, today):
     for the caller to save, with no id (the caller gives it one):
     {'company_id', 'kind': 'deal', 'title', 'stage', 'flag': 'active', 'move': 'you', 'opened_on', 'added_by': 'you'}
     """
-    if authorize() is not True:
-        raise PermissionError('owner required')
-    if not isinstance(proposal, dict) or proposal.get('move') != 'to_pipeline' \
-            or proposal.get('needs_confirmation') is not True or proposal.get('stage') != FIRST_STAGE:
-        raise ValueError('not a move-to-pipeline proposal')
-    _work(proposal)
-    company_id = _text(proposal.get('company_id'), 'company_id')
-    today = _day(today, 'today')
-    if confirmed is not True:
-        return None
-    state = _state(*_deals(read_items, company_id))
-    if state == 'open':
-        return None
-    if state == 'passed' and proposal.get('again') is not True:
-        return None  # he passed on it after the proposal was made
-    return dict(company_id=company_id, kind='deal', title=TITLE, stage=FIRST_STAGE, flag='active', move='you',
-                opened_on=today, added_by='you')
+    try:
+        if authorize() is not True:
+            raise PermissionError('owner required')
+        if not isinstance(proposal, dict) or proposal.get('move') != 'to_pipeline' \
+                or proposal.get('needs_confirmation') is not True or proposal.get('stage') != FIRST_STAGE:
+            raise ValueError('not a move-to-pipeline proposal')
+        _work(proposal)
+        company_id = _text(proposal.get('company_id'), 'company_id')
+        today = _day(today, 'today')
+        if confirmed is not True:
+            return None
+        state = _state(*_deals(read_items, company_id))
+        if state == 'open':
+            return None
+        if state == 'passed' and proposal.get('again') is not True:
+            return None  # he passed on it after the proposal was made
+        return dict(company_id=company_id, kind='deal', title=TITLE, stage=FIRST_STAGE, flag='active', move='you',
+                    opened_on=today, added_by='you')
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

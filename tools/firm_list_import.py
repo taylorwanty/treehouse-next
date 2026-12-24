@@ -45,7 +45,7 @@ def _clean(cell):
 
 
 def _key(name):
-    return re.sub(r'[^a-z0-9]+', '-', name.casefold()).strip('-')
+    return re.sub(r'[\W_]+', '-', name.casefold()).strip('-')  # letters and digits of any alphabet
 
 
 def _bad(name):
@@ -70,7 +70,8 @@ def import_firm_list(*, authorize, work_allows, text, source, as_of, today, seen
                        'manager': name or None, 'source', 'as_of', 'line'}],
              'companies': count, 'investors': count, 'managers': [names],
              'skipped': [{'line', 'reason'}],   never the cell's contents
-             'conflicts': [{'name': company, 'managers': [names]}]}   two managers on file; none is kept
+             'conflicts': [{'name': company, 'managers': [names]}]}   two managers on file: the company's
+                                                                    lines are left out of 'rows' until that is settled
     """
     if authorize() is not True:
         raise PermissionError('owner required')
@@ -146,6 +147,9 @@ def import_firm_list(*, authorize, work_allows, text, source, as_of, today, seen
         if r['investor'] is None and ck in with_investor:
             continue  # a blank investor row adds nothing once the company has one
         m = managers.get(ck, {})
+        if len(m) > 1:
+            continue  # two managers on file: listed under 'conflicts' and not handed on, because a
+            # row with no manager means "Taylor's own" to everything that reads these rows
         r['manager'] = next(iter(m.values())) if len(m) == 1 else None
         kept.append(r)
     return dict(held_by='punch', needs_confirmation=True, source=source, as_of=as_of, digest=digest, rows=kept,

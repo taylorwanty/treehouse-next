@@ -17,6 +17,10 @@ up by themselves when they're due"; queued from the build spec's gaps):
 import re
 from datetime import date, timedelta
 
+# What a record of the wrong shape (a missing field, text where a list belongs) would raise.
+# Every public function turns these into a ValueError, so a bad record is refused, never a crash.
+_SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
+
 KINDS = ('quarterly_call', 'investor_check_in')  # two of client_items.KINDS; tested to agree
 TITLES = dict(quarterly_call='Quarterly call', investor_check_in='Investor check-in')
 LAST = dict(quarterly_call='last_call', investor_check_in='last_investor_check_in')
@@ -46,6 +50,11 @@ def _day(value, name):
         raise ValueError(name + ' must be a real date, YYYY-MM-DD') from None
 
 
+def _id(value):
+    """A company id as it is compared: a stray space around it does not make a second company."""
+    return value.strip() if isinstance(value, str) else value
+
+
 def _text(value, name):
     if not isinstance(value, str) or not value.strip():
         raise ValueError(name + ' required')
@@ -55,17 +64,23 @@ def _text(value, name):
 def add_months(day, months):
     """The same day of the month, that many months on; the month's last day when it has no such day
     (Nov 30 and three months is Feb 28). day: 'YYYY-MM-DD'. Returns 'YYYY-MM-DD'."""
-    d = _day(day, 'day')
-    if isinstance(months, bool) or not isinstance(months, int) or months < 1:
-        raise ValueError('months must be a whole number, 1 or more')
-    year, month = divmod(d.year * 12 + d.month - 1 + months, 12)
-    first_of_next = date(year + (month == 11), (month + 1) % 12 + 1, 1)
-    return date(year, month + 1, min(d.day, (first_of_next - timedelta(days=1)).day)).isoformat()
+    try:
+        d = _day(day, 'day')
+        if isinstance(months, bool) or not isinstance(months, int) or months < 1:
+            raise ValueError('months must be a whole number, 1 or more')
+        year, month = divmod(d.year * 12 + d.month - 1 + months, 12)
+        first_of_next = date(year + (month == 11), (month + 1) % 12 + 1, 1)
+        return date(year, month + 1, min(d.day, (first_of_next - timedelta(days=1)).day)).isoformat()
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def key_for(company_id, kind, due_by):
     """What makes a raised item the same one: the client, the kind and the date it was due by."""
-    return '%s:%s:%s' % (company_id, kind, due_by)
+    try:
+        return '%s:%s:%s' % (company_id, kind, due_by)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
 
 
 def _row(client, kind, today, open_ids):
@@ -103,43 +118,46 @@ def cadence(*, authorize, read_clients, read_items, today):
           'weeks_late', 'open_item': the id of the open item of that kind, or None}
     Clients: the one furthest behind first. new_items have no id; the caller gives each one when saving.
     """
-    if authorize() is not True:
-        raise PermissionError('owner required')
-    day = _day(today, 'today')
-    open_ids, raised = {}, set()
-    seen = set()
-    for i in read_items():
-        _work(i)
-        if i['id'] in seen:
-            raise ValueError('duplicate item id')
-        seen.add(i['id'])
-        if i['move'] not in MOVES:
-            raise ValueError('unknown move')
-        if i['kind'] not in KINDS:
-            continue
-        if i.get('key'):
-            raised.add(i['key'])
-        if i['move'] in OPEN_MOVES:
-            open_ids.setdefault((i['company_id'], i['kind']), []).append(i['id'])
-    clients, new_items, counts = [], [], dict(late=0, due=0, due_soon=0)
-    names = set()
-    for c in read_clients():
-        _work(c)
-        company_id, name = _text(c.get('company_id'), 'company_id'), _text(c.get('name'), 'name')
-        if company_id in names:
-            raise ValueError('duplicate client')
-        names.add(company_id)
-        out = dict(company_id=company_id, name=name)
-        for kind in KINDS:
-            row = out[kind] = _row(c, kind, day, open_ids.get((company_id, kind), []))
-            if row['status'] in counts:
-                counts[row['status']] += 1
-            key = key_for(company_id, kind, row['due_by'])
-            if row['status'] in COMES_UP and row['open_item'] is None and key not in raised:
-                new_items.append(dict(company_id=company_id, kind=kind, title=TITLES[kind], move='you',
-                                      due=row['due_by'], key=key, raised_on=today))
-        clients.append(out)
-    clients.sort(key=lambda c: (min(_ORDER[c[k]['status']] for k in KINDS),
-                                -max(c[k]['days_late'] for k in KINDS), c['name'].lower(), c['company_id']))
-    new_items.sort(key=lambda i: (i['due'], i['company_id'], KINDS.index(i['kind'])))
-    return dict(today=today, clients=clients, new_items=new_items, counts=counts)
+    try:
+        if authorize() is not True:
+            raise PermissionError('owner required')
+        day = _day(today, 'today')
+        open_ids, raised = {}, set()
+        seen = set()
+        for i in read_items():
+            _work(i)
+            if i['id'] in seen:
+                raise ValueError('duplicate item id')
+            seen.add(i['id'])
+            if i['move'] not in MOVES:
+                raise ValueError('unknown move')
+            if i['kind'] not in KINDS:
+                continue
+            if i.get('key'):
+                raised.add(i['key'])
+            if i['move'] in OPEN_MOVES:
+                open_ids.setdefault((_id(i['company_id']), i['kind']), []).append(i['id'])
+        clients, new_items, counts = [], [], dict(late=0, due=0, due_soon=0)
+        names = set()
+        for c in read_clients():
+            _work(c)
+            company_id, name = _text(c.get('company_id'), 'company_id'), _text(c.get('name'), 'name')
+            if company_id in names:
+                raise ValueError('duplicate client')
+            names.add(company_id)
+            out = dict(company_id=company_id, name=name)
+            for kind in KINDS:
+                row = out[kind] = _row(c, kind, day, open_ids.get((company_id, kind), []))
+                if row['status'] in counts:
+                    counts[row['status']] += 1
+                key = key_for(company_id, kind, row['due_by'])
+                if row['status'] in COMES_UP and row['open_item'] is None and key not in raised:
+                    new_items.append(dict(company_id=company_id, kind=kind, title=TITLES[kind], move='you',
+                                          due=row['due_by'], key=key, raised_on=today))
+            clients.append(out)
+        clients.sort(key=lambda c: (min(_ORDER[c[k]['status']] for k in KINDS),
+                                    -max(c[k]['days_late'] for k in KINDS), c['name'].lower(), c['company_id']))
+        new_items.sort(key=lambda i: (i['due'], i['company_id'], KINDS.index(i['kind'])))
+        return dict(today=today, clients=clients, new_items=new_items, counts=counts)
+    except _SHAPE as error:
+        raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error
