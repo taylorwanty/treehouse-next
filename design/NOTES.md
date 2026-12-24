@@ -1,6 +1,6 @@
 # Notes on the prototype
 
-`prototype.html` is the design source and is left as Taylor last saw it. Where a later decision differs from what the prototype shows, it is listed here, and the modules follow the decision.
+`prototype.html` is the design source and is left as Taylor last saw it, except for the lighter green he chose on Dec 24 (below). Where a later decision differs from what the prototype shows, it is listed here, and the modules follow the decision.
 
 ## Taylor's four answers, Dec 24, 08:56 PT (as recorded in `BUILD_QUEUE.md`)
 | Decision | What the prototype shows | What the modules now do |
@@ -14,3 +14,17 @@
 - The prototype's chat shows five delivery steps; four states are built (`offline_states.py`).
 - The prototype's quick-add word lists include made-up company words; the module takes known names from the phone instead.
 - Flight and hotel prices with links out are not built.
+
+## Lighter green (Taylor, Dec 24, about 10:00 PT)
+Taylor compared the two and chose the lighter one. Only the green backgrounds changed, each one step lighter. Text, accents, layout and behavior are the same. `prototype.html` now carries these values.
+
+| Used for | Was | Now |
+|---|---|---|
+| Behind the phone, top strip | `#0a1813` | `#10241c` |
+| Page background; dark text on light buttons | `#10251e` | `#17342a` |
+| Rows, bars and wells inside cards | `#17332a` | `#1f4236` |
+| Cards | `#254236` | `#2e5142` |
+| Divider lines and borders | `#3a5a4b` | `#476b59` |
+
+For Punch: the Kotlin drafts take their colors from the app's own theme, so nothing under `android/` changes. Matching the real app to these values is a theme change on the Mac. It has been seen only in the prototype, on the Home screen, not on the Pixel.
+
