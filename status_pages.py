@@ -37,7 +37,7 @@ def _owner(authorize, now):
 
 def _time(text):
     t = datetime.fromisoformat(text)
-    if t.isoformat(timespec='minutes') != text:
+    if len(text) != 16 or t.isoformat(timespec='minutes') != text:
         raise ValueError('times are YYYY-MM-DDTHH:MM')
     return t
 

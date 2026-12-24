@@ -14,6 +14,7 @@ Rules (Taylor, Dec 24):
   for the caller to save.
 """
 import re
+from datetime import date
 
 AUTO_STAGES = ('pre_seed', 'seed', 'series_a', 'series_b', 'series_c', 'series_d')
 LATER_STAGES = ('series_e', 'series_f', 'series_g', 'series_h', 'growth', 'ipo')
@@ -35,6 +36,10 @@ def _owner(authorize):
 def _day(value, name):
     if not isinstance(value, str) or not _DAY.fullmatch(value[:10]):
         raise ValueError(name + ' must be YYYY-MM-DD')
+    try:
+        date.fromisoformat(value[:10])
+    except ValueError:
+        raise ValueError(name + ' must be a real date, YYYY-MM-DD') from None
     return value[:10]
 
 

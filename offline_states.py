@@ -34,7 +34,10 @@ def _time(value, name='time'):
     try:
         if not isinstance(value, str):
             raise ValueError
-        return datetime.fromisoformat(value)
+        moment = datetime.fromisoformat(value)
+        if len(value) != 16 or moment.isoformat(timespec='minutes') != value:
+            raise ValueError  # a date alone, seconds or a time zone: compared with plain times it would mislead or crash
+        return moment
     except ValueError:
         raise ValueError(name + ' must look like 2026-01-05T11:30') from None
 

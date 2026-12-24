@@ -24,7 +24,8 @@ _RULES = dict(
              r'|winds? down|winding down|bankruptcy|bankrupt|chapter (7|11)|insolven(t|cy))\b',
     acquisition=r'\b(acquires?|acquired|acquiring|acquisition|to buy|buys|bought by|merger|merges?|merging|takeover)\b',
     layoffs=r'\b(layoffs?|lays? off|laid off|laying off|job cuts|cuts? (\d[\d,]*|\w+) jobs|workforce reduction'
-            r'|cuts? (\d+%|\w+ percent) of (its )?(staff|workforce)|downsiz(es|ing))\b',
+            r'|cuts? (\d+%|\w+ percent|half|(a|one|two|three)[ -](half|third|quarter|fifth|sixth|tenth)s?) of (its |the )?'
+            r'(staff|workforce|team|employees)|downsiz(es|ing))\b',
     leadership_exit=r'\b%s\b.*\b%s\b|\b%s\b.*\b%s\b' % (_LEADER, _EXIT, _EXIT, _LEADER),
     lawsuit=r'\b(lawsuit|sues|sued|suing|class action|files suit|indicted|indictment)\b',
     funding=r'\b(rais(es?|ed|ing) \$|funding round|series [a-k]|seed round|secures? \$|lands? \$|closes \$'
@@ -82,8 +83,16 @@ def merge(alerts):
     return stories
 
 
+def _firm_key(name):  # the same key tools/firm_list_import.py and colleagues.py make
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError('a name is needed')
+    return re.sub(r'[^a-z0-9]+', '-', name.casefold()).strip('-')
+
+
 def portfolio_news(*, authorize, read_alerts, read_portfolio, show_routine=False):
     """read_portfolio() -> [{'id', 'name', 'manager': colleague's name, or None when it is Taylor's}]
+    A row with no 'id' (the firm list's own rows, one line per investor) gets the firm-list key made
+    from its name, and an alert's 'company_id' is then matched against that key.
     read_alerts() -> [{'id', 'company_id', 'title', 'source', 'url', 'at'}]
 
     Returns {'yours': [story], 'colleagues_big': [story], 'colleagues_routine': [story] (empty unless
@@ -96,11 +105,19 @@ def portfolio_news(*, authorize, read_alerts, read_portfolio, show_routine=False
         raise PermissionError('owner required')
     portfolio = {}
     for c in read_portfolio():
-        if c['id'] in portfolio:
-            raise ValueError('duplicate company')
         manager = c.get('manager')
         if manager is not None and (not isinstance(manager, str) or not manager.strip()):
             raise ValueError('manager must be a name or None')
+        if 'id' not in c:
+            # A row straight from the firm list: no id, and one line per investor.
+            key = _firm_key(c['name'])
+            if key in portfolio:
+                if portfolio[key].get('manager') != manager:
+                    raise ValueError('two relationship managers for one company')
+                continue
+            c = dict(c, id=key)
+        elif c['id'] in portfolio:
+            raise ValueError('duplicate company')
         portfolio[c['id']] = c
     alerts = list(read_alerts())
     known = [a for a in alerts if a['company_id'] in portfolio]

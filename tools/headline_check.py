@@ -48,7 +48,10 @@ _UNSURE = re.compile(
 def _time(text):
     if not isinstance(text, str) or len(text) != 16:
         raise ValueError('time must be YYYY-MM-DDTHH:MM')
-    return datetime.fromisoformat(text)
+    moment = datetime.fromisoformat(text)
+    if moment.isoformat(timespec='minutes') != text:
+        raise ValueError('time must be YYYY-MM-DDTHH:MM')
+    return moment
 
 
 def _text(moment):

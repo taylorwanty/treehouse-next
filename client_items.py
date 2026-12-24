@@ -15,7 +15,8 @@ Rules (Dec 24 design review):
 import re
 
 KINDS = ('deal', 'request', 'quarterly_call', 'investor_check_in')
-MOVES = ('you', 'them', 'done')
+MOVES = ('you', 'them', 'stalled', 'done')  # deal_stage.whose_move, without 'passed'
+PASSED = 'passed'                           # a deal he passed on: left out everywhere
 VIEWS = ('home', 'act', 'pipeline', 'portfolio', 'item', 'company')
 _ORDER = {m: n for n, m in enumerate(MOVES)}
 
@@ -26,17 +27,25 @@ def _plain(text):
 
 def _load(read_items, read_actions):
     items = {}
+    passed = set()
     for i in read_items():
-        if i['kind'] not in KINDS or i['move'] not in MOVES:
+        if i['kind'] not in KINDS or i['move'] not in MOVES + (PASSED,):
             raise ValueError('unknown item kind or move')
-        if i['id'] in items:
+        if i['id'] in items or i['id'] in passed:
             raise ValueError('duplicate item id')
+        if i['move'] == PASSED:
+            if i['kind'] != 'deal':
+                raise ValueError('only a deal can be passed on')
+            passed.add(i['id'])
+            continue
         items[i['id']] = i
     actions, seen, twins, first = [], set(), [], {}
     for a in read_actions():
         if a['id'] in seen:
             raise ValueError('duplicate action id')  # one record per action
         seen.add(a['id'])
+        if a['item_id'] in passed:
+            continue  # nothing is left to do on a deal he passed on
         item = items.get(a['item_id'])
         if item is None:
             raise ValueError('action has no item')
@@ -60,7 +69,8 @@ def client_items(*, authorize, read_items, read_actions, company_id):
 
     Returns {'company_id', 'items': [{'id', 'kind', 'title', 'stage', 'move', 'actions': [open action ids]}],
              'needs_you': int, 'in_pipeline': bool, 'possible_duplicates': [[kept id, hidden id]]}
-    Items: your move first, then waiting on them. An item that is done and has no open action is left out.
+    Items: your move first, then waiting on them, then stalled. A deal he passed on is left out with its
+    actions. An item that is done and has no open action is left out.
     """
     if authorize() is not True:
         raise PermissionError('owner required')
@@ -113,7 +123,7 @@ def needs_you(*, authorize, read_items):
     if authorize() is not True:
         raise PermissionError('owner required')
     rows = list(read_items())
-    if any(i['move'] not in MOVES for i in rows):
+    if any(i['move'] not in MOVES + (PASSED,) for i in rows):
         raise ValueError('unknown move')
     return sum(i['move'] == 'you' for i in rows)
 

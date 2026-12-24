@@ -13,6 +13,8 @@ Rules (Dec 24 design review):
 - A returning item goes inside a card that is already showing, or into one
   'returning' card. It never adds a seventh card: the lowest card gives way.
 """
+from datetime import datetime
+
 CEILING = 6
 SCOPES = ('all', 'work', 'personal')
 SIDES = ('work', 'personal', 'both')
@@ -45,9 +47,24 @@ def _visible(side, scope):
     return scope == 'all' or side == 'both' or side == scope
 
 
+def _time(text, name):
+    """Times are compared as text here, so each must be written the one way: 'YYYY-MM-DDTHH:MM'."""
+    try:
+        ok = isinstance(text, str) and len(text) == 16 and datetime.fromisoformat(text).isoformat(timespec='minutes') == text
+    except ValueError:
+        ok = False
+    if not ok:
+        raise ValueError(name + ' must be YYYY-MM-DDTHH:MM')
+    return text
+
+
 def pick_headline(headlines, *, now, scope):
     """headlines: [{'id', 'side', 'at', 'expires', 'read', 'confirmed'}], times as
     sortable 'YYYY-MM-DDTHH:MM' text. Returns the newest live one, or None."""
+    _time(now, 'now')
+    for h in headlines:
+        _time(h['at'], 'at')
+        _time(h['expires'], 'expires')
     live = [h for h in headlines
             if _visible(h['side'], scope) and not h.get('read') and h['at'] <= now < h['expires']]
     return max(live, key=lambda h: (h['at'], h['id'])) if live else None
@@ -92,6 +109,8 @@ def select_home(*, authorize, read_cards, hour, now, scope='all', headlines=(), 
         if r['id'] in seen:
             continue  # an item returns once
         seen.add(r['id'])
+        if r.get('snoozed_until'):
+            _time(r['snoozed_until'], 'snoozed_until')
         if r.get('dismissed') or (r.get('snoozed_until') and now < r['snoozed_until']):
             continue
         if not _visible(r['side'], scope) or r['side'] == 'both':

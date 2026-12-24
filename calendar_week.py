@@ -29,13 +29,19 @@ HIDDEN = ('scope', 'no_work_copy', 'work_copy_stale')
 def _date(text):
     if not isinstance(text, str) or len(text) != 10:
         raise ValueError('date must be YYYY-MM-DD')
-    return date.fromisoformat(text)
+    day = date.fromisoformat(text)
+    if day.isoformat() != text:
+        raise ValueError('date must be YYYY-MM-DD')
+    return day
 
 
 def _time(text):
     if not isinstance(text, str) or len(text) != 16:
         raise ValueError('time must be YYYY-MM-DDTHH:MM')
-    return datetime.fromisoformat(text)
+    moment = datetime.fromisoformat(text)
+    if moment.isoformat(timespec='minutes') != text:
+        raise ValueError('time must be YYYY-MM-DDTHH:MM')
+    return moment
 
 
 def _clock(minutes):

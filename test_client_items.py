@@ -85,7 +85,7 @@ class Client(TestCase):
         with self.assertRaises(ValueError): view(items=ITEMS + [dict(ITEMS[0])])
         with self.assertRaises(ValueError): view(actions=ACTIONS + [dict(ACTIONS[0])])
         with self.assertRaises(ValueError): view(items=[dict(ITEMS[0], kind='favor')], actions=[])
-        with self.assertRaises(ValueError): view(items=[dict(ITEMS[0], move='stalled')], actions=[])
+        with self.assertRaises(ValueError): view(items=[dict(ITEMS[0], move='later')], actions=[])
         with self.assertRaises(ValueError): view(actions=[dict(ACTIONS[0], item_id='gone')])
         with self.assertRaises(ValueError): view(actions=[dict(ACTIONS[0], company_id='orbit')])
 

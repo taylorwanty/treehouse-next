@@ -40,6 +40,17 @@ TYPES = tuple(RULES) + (SENT,)
 REASONS = ('not_read', 'read_not_acted', 'not_sent', 'no_reply')
 
 
+def _time(text, name):
+    """Times are compared as text here, so each must be written the one way: 'YYYY-MM-DDTHH:MM'."""
+    try:
+        ok = isinstance(text, str) and len(text) == 16 and datetime.fromisoformat(text).isoformat(timespec='minutes') == text
+    except ValueError:
+        ok = False
+    if not ok:
+        raise ValueError(name + ' must be YYYY-MM-DDTHH:MM')
+    return text
+
+
 def _day(text):
     return datetime.fromisoformat(text).date().isoformat()
 
@@ -69,6 +80,7 @@ def resurface(*, authorize, read_items, side, band, now, limit=LIMIT):
         raise ValueError('unknown band')
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
         raise ValueError('limit must be 0 or more')
+    _time(now, 'now')
     today, mark = _day(now), '%s/%s' % (_day(now), band)
     week_ago = (datetime.fromisoformat(now) - timedelta(days=WAIT_DAYS)).isoformat(timespec='minutes')
 
@@ -83,6 +95,9 @@ def resurface(*, authorize, read_items, side, band, now, limit=LIMIT):
         if item['id'] in seen:
             raise ValueError('duplicate item id')
         seen.add(item['id'])
+        _time(item['seen_at'], 'seen_at')
+        if item.get('snoozed_until'):
+            _time(item['snoozed_until'], 'snoozed_until')
         if item['seen_at'] > now:
             continue  # not shown yet
         back = item.get('returned')
