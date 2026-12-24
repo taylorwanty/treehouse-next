@@ -53,3 +53,11 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **How far the copy reaches** is unknown. If the reader gives `covers_through`, days after it offer no open times; if it does not, every day in the week is treated as covered.
 - **Daily copy instead of weekly** is still Taylor's decision; `STALE_AFTER_DAYS` would drop to 1 or 2.
 - **Times** are text like `2026-01-05T11:30` in phone local time. Time zones and travel days are not handled.
+
+## client_items.py
+- **Records.** Guessed shapes: an item (deal, request, quarterly call or investor check-in) belongs to one company; an action belongs to one item. Whether the live app or the Trello "Venture Deal Pipeline" board has anything like an item or an action id today is unknown.
+- **Whose move** comes from Punch's reader as `you`, `them` or `done` (for deals, from `deal_stage.whose_move`; stalled and passed deals are expected to be left out or sent as `done` by the reader). Not checked against the app.
+- **One record per action** is enforced by id: two actions with the same id are refused. Two open actions on the same item with the same wording are treated as one written twice: the first in the reader's order is shown, the pair is reported as a possible duplicate, and nothing is deleted.
+- **Home** shows an action when it is due today or overdue. Guessed; the review only says items that need him also show on Home and in Act.
+- **"Need you" count** counts items, so a client with two items waiting on Taylor counts twice. The prototype counted companies. Taylor to confirm.
+- **Completing** returns the change only. Where the live app stores a done time is unknown.

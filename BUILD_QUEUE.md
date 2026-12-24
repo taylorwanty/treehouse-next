@@ -29,7 +29,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `meeting_prep.py`: goal, open commitments, bring up, one or two topics as questions; omit when nothing fits (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [x] `calendar_week.py`: combined week, "looks open" times, work copy date shown (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [ ] `trip_plan.py`: plan from a reminder, existing-trip check, debrief lessons applied to the next plan (in progress since 2026-12-24T15:28Z)
-- [ ] `client_items.py`: a client with several open items; one record per action (in progress since 2026-12-24T15:28Z)
+- [x] `client_items.py`: a client with several open items; one record per action (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [ ] `projects.py`: project status, chats grouped per project (in progress since 2026-12-24T15:28Z)
 - [ ] `points_perks.py`: balances, credits with end dates, reminders before they end
 - [ ] `work_rhythm.py`: daily work rhythm tracked from activity (Briefing read, reach-outs sent, meetings recapped, moves cleared); no manual ticking
