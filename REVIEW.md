@@ -2,6 +2,8 @@
 
 Every module compared with `design/prototype.html`, the "Decisions to honor" in `BUILD_QUEUE.md`, and the two project documents (the Dec 24 design review and build plan). Done Dec 24, 2026. Checks that could be run are in `test_design_review.py`; they put the prototype's own made-up examples through the modules. Nothing here has run on the Mac or been seen on the Pixel.
 
+Rows marked "Tested" were checked by running the prototype's examples. The other rows were compared by reading each module's rules and its own tests against the prototype; that is a weaker check.
+
 ## Decisions to honor
 | Decision | Where | Result |
 |---|---|---|
