@@ -156,3 +156,19 @@ Pictures 11 to 15, 17 to 19 and 43. Still **not compiled**.
 - `ProjectsListContent` and `ProjectPageContent` each gained an `onClose` argument.
 - The "+" sheet shows Taylor's six choices, so it differs from picture 11 on purpose.
 - Fourteen `@Preview`s with the prototype's made-up data. `test_sheets_match.py` holds the words and choices to the modules and the prototype. Guesses are in `ASSUMPTIONS.md` under "Sheets and status match pass".
+
+## Match pass: Act, News and Chat (Dec 24)
+Six new files in `ui/shell` and three tests, **not compiled**, the JUnit tests never run:
+
+| Screen | Rules (pure, tested) | Screen and previews | Reads the reply of |
+|---|---|---|---|
+| Act: Commitments, Suggested, Daily | `ActRules.kt` | `ActContent.kt` (4 previews) | `work_rhythm.py` (`work_rhythm`), `daily_habits.py` (`habits_today`); the other cards take plain rows |
+| News, the Portfolio filter, story sheet | `NewsRules.kt` | `NewsContent.kt` (4 previews) | `news_feed.py` (`news_list`) |
+| Chat page, routing box, chat box, project chat | `ChatBoxRules.kt` | `ChatBoxContent.kt` (4 previews) | nothing yet; it words what the phone shows |
+| "Add to chat" sheet | `ChatAttachRules.kt` (unchanged) | `ChatAttachContent.kt` (laid out again, 3 previews) | nothing |
+
+- Colours, text styles, corners and gaps all come from `theme/TreehouseTokens.kt`; none of these files sets one of its own or uses `MaterialTheme`.
+- The prototype's building blocks (card, row, button, tick box, segments, page heading) are the `Anc...` functions at the bottom of `ActContent.kt`. `DealsLook.kt`, from the companies and deals pass, holds a second set written at the same time; they should become one.
+- To look at them on the Mac: copy the files in with `TreehouseTokens.kt`, open one in Android Studio and use the preview pane, or run `./gradlew :app:testDebugUnitTest --tests "*ActRulesTest" --tests "*NewsRulesTest" --tests "*ChatBoxRulesTest"` for the rules.
+- `test_match_act_news_chat.py` holds the words, the order of the cards and the token each piece uses to `design/prototype.html`. Guesses are in `ASSUMPTIONS.md` under "Match pass: Act, News and Chat".
+

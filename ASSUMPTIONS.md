@@ -606,3 +606,30 @@ Written Dec 24 for the queue item of that name. Three drafts were laid out again
 - **A closed project shows no "New chat" button.** Guessed; the prototype has no closed project.
 - **Project chat (picture 16)** is in the Chat match pass, not here.
 - **Buttons, icons and the sheet itself** carry the same guesses as the Home and Briefing pass: the app's buttons are not yet coloured to the prototype, the chevron is a text character, and how `PrototypeSheet` sits inside the app's own bottom sheet (scrim, drag, 88% height) is Punch's.
+
+## Match pass: Act, News and Chat (Dec 24)
+New Kotlin drafts `ActRules.kt`, `ActContent.kt`, `NewsRules.kt`, `NewsContent.kt`, `ChatBoxRules.kt`, `ChatBoxContent.kt` with three JUnit files, and `ChatAttachContent.kt` laid out again to the prototype. **Not compiled; the JUnit tests have never been run.** Matched by reading the prototype's markup and styles and three of the reference pictures (38, 23, 21), not by seeing the screens drawn.
+
+What the drafts show that the prototype does not, and why:
+- **"Approved."** for an approved grocery list. The prototype says "Approved. Not ordered in this prototype.", which is about the prototype.
+- **"Not known right now"** on a Work rhythm or Habits row that could not be read. Those are the Python modules' own words; the prototype always knows.
+- **"News is unavailable right now."** when the reply does not add up.
+- **"Message"** is only the screen reader's name for the text box, as in the prototype.
+- **"2 this week"** for workouts with no target set, since `daily_habits.py` invents none. With a target it is the prototype's "1 of 3 this week".
+
+Guesses, for Punch:
+- **The Dec 18 app already has Act, News and Chat screens of its own** (f22d1c4: `PunchFeedContent.kt`, `TodayScreenContent.kt` and others). These drafts are how the prototype draws them, not a replacement that is wired in. Whether to restyle the existing screens from these or swap them in is his call.
+- **Two sets of building blocks now exist.** The companies and deals pass wrote `DealsLook.kt` at the same time as this pass wrote the `Anc...` pieces at the bottom of `ActContent.kt` (card, row, button, tick box, segments). Both take their values from `TreehouseTokens`, so they should draw alike, but they are two copies and should become one. Not merged here because the other pass was still being written.
+- **News stories have no `summary` in `news_feed.py`.** The prototype shows two lines of text under each title; `NewsRow.summary` is there for it and stays empty until a reader sends one. The story sheet's source, body, "Why it matters", company and contact are likewise not in any Python reply here and come in as `NewsStoryDetail`.
+- **"Show routine news" only hands the tap back.** `news_feed.py` counts the routine stories it left out (`routine_hidden`) but has no argument to show them, so "Hide routine news" is not drafted. The Portfolio page's own rules are in `portfolio_news.py`.
+- **"Last checked 6:10 AM" needs a time from somewhere.** No Python reply here carries when the alerts were last read; without it the line ends after "by email."
+- **Act's tasks, "your move" rows, outreach rows, ideas, decisions, grocery count and meals arrive as plain rows** (`ActData`), not as reply shapes. Tasks, grocery and meals are already in the app; `client_items.py`, `deal_stage.py`, `outreach_followup.py`, `suggestions.py` and `class_suggestion.py` have the rest. Mapping each reply into `ActData` is Punch's, and is where the one-side-at-a-time rule has to hold: `ActContent` leaves out a card of the other side but trusts the rows it is given, except tasks, which it filters itself.
+- **A count of one reads "1 follow-ups to review" and "1 items, waiting for your review"**, as the prototype would. Left as the prototype has it because the design is frozen; a one-word fix when Taylor says so.
+- **The chevron is the character "›" and the tick "✓"**, drawn as text, where the prototype draws small line icons. The chat box uses the app's own icons (`Icons.Filled.Add`, `Icons.Outlined.Mic`, `Icons.Filled.ArrowUpward`, all imported somewhere on the reference branch). They will look close, not identical.
+- **A habit row shows "Done" or "Today" on the right**, as the prototype does; `daily_habits.py` sends that word as `detail`.
+- **The chat page's routing box shows what the server decided.** `ChatRoute.agent` and `why` are meant to come from `capture_route.py`; no reply shape is drafted for it.
+- **The starters on an empty Chat page are passed in.** The prototype's four name made-up companies, so they are only in the preview.
+- **The button that passes his message on reads "Send"**, the prototype's word. `test_android_sources.py` refuses a `Text("Send...")` in a draft so that nothing here sends anything to the outside; this one hands his own message back to the caller for Punch or Caesar, so the word is kept, as a constant (`CHAT_BOX_SEND`), and `test_match_act_news_chat.py` checks it is the only one.
+- **"Run the recap" is drawn filled green with dark words.** In the prototype's styles the two-choice grid gives every choice the card colour, which would leave this one with dark words on a dark card; that reads as a slip in the prototype, not a choice, and no reference picture shows that sheet. For Taylor to say if he wants it the other way.
+- **Previews are 412 wide, like the reference pictures,** and sit on the page colour or the sheet colour. The top bar, the switch and the five tabs are not in them: those belong to the shell, which the "sheets and status" pass covers.
+

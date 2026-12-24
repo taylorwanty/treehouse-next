@@ -18,6 +18,9 @@ PUNCH_ONLY = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'Coll
 MATCH_MAIN = ('DealsLook.kt', 'CompaniesDealsPreviews.kt', 'CompanyPagesRules.kt', 'FundedCompanyContent.kt',
               'InvestorPageContent.kt', 'ClientPageContent.kt', 'ProspectsContent.kt')
 MATCH_TEST = ('CompanyPagesRulesTest.kt',)
+# Added by the match pass on Act, News and Chat (Dec 24), each with rules, a screen and a test,
+# and held to the prototype by test_match_act_news_chat.py.
+SCREENS += ('Act', 'News', 'ChatBox')
 PAIRS = {'(': ')', '[': ']', '{': '}'}
 
 
