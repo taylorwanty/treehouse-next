@@ -88,7 +88,7 @@ Parts of the prototype with no module yet. Check the Dec 18 dashboard first: if 
 - [x] `class_suggestion.py`: a class that "may fit" from the calendar Treehouse can see, with the reason; "View class" only; never books; respects rest days and the weekly workout goal (written and logic-tested, Dec 24: suggests one class at most and only opens it; books nothing; nothing like it in the Dec 18 dashboard, so all of it is new; no source of class times exists yet, and without one it suggests nothing; `test_class_suggestion.py`; in `ONE_SIDE`, `spec/personal_and_shared.md` section 4 and `HANDOFF_FOR_PUNCH.md`; where it differs from the prototype is in `design/NOTES.md`; guesses in `ASSUMPTIONS.md`)
 - [ ] `news_feed.py`: News filters (All, Portfolio, Funding, Saved and the rest), saved stories, and the headline appearing in News once read (in progress since 2026-12-24 19:16 UTC)
 - [ ] `briefing_sections.py`: Morning Briefing sections in order: funded companies, Your portfolio, other stories; nothing listed twice (in progress since 2026-12-24 19:19 UTC)
-- [ ] `search_index.py`: one search across companies, investors, people, colleagues, deals, clients and trips, limited to the current scope
+- [ ] `search_index.py`: one search across companies, investors, people, colleagues, deals, clients and trips, limited to the current scope (in progress since 2026-12-24 19:20 UTC)
 - [ ] `trello_pipeline.py`: Taylor's seven stages mapped to board lists through a reader and a proposed-change writer callback; no credentials, no network; one record per action
 - [ ] `money_overview.py`: the later-idea Money page as rules only: every account read-only, each connection needs his OK, summaries only; no numbers invented
 
