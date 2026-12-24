@@ -81,11 +81,12 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 - Who added a prospect and when; Remove; a company he removed is not added again: `prospects_auto.propose_adds()`, `prospects_auto.add_by_hand()`, `prospects_auto.remove()`.
 - Whether Punch may add it by himself (pre-seed through Series D, West Coast): `prospects_auto.fit()`.
 - "Draft outreach" makes a draft under Act. Nothing is sent: section 4.
+- "Move to pipeline" proposes one new deal at the first stage, and the deal exists only after Taylor confirms: `pipeline_move.propose_move()`, `pipeline_move.confirm_move()`. What the button says: "Move to pipeline", "In pipeline" for a company with a deal already open (never proposed twice), or a question first for a company he passed on: `pipeline_move.move_state()`.
 
 ### Punch still has to supply
 - The company page itself is the existing funded-company screen. Only the "Best way in" card is new.
 - Readers for his contacts, colleagues and the firm list rows. The firm list comes in once through `tools.firm_list_import.import_firm_list()`, and only after Taylor confirms that work allows it.
-- "Move to pipeline" has no module behind it yet. See the gaps at the end.
+- For "Move to pipeline": the reader of deals (the one `client_items.py` uses, with deals he passed on left in), the Confirm step on the phone, the saving of the one deal `confirm_move()` hands back, and the deal's title (it comes back as "New deal").
 
 ### Done when (on the Pixel)
 1. Open a company funded by an investor where Taylor has a contact. "Best way in" lists that contact first, marked Confirmed, with a source and a date.
@@ -93,6 +94,8 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 3. Open a company with no link at all. The card says "No known way in yet." and nothing else.
 4. On a company Punch added, the page says "Added to Prospects by Punch". Tap Remove. It leaves Prospects, and the next morning it has not been added again.
 5. Tap Draft outreach. A draft appears under Act. Check the phone's messages and email: nothing was sent.
+6. On a company with no deal, tap Move to pipeline. It asks for a Confirm first. Before confirming, open Pipeline: the company is not there. Confirm: one deal appears under Your move at "Intro call". Go back to the company: the button now says "In pipeline", and tapping it opens that deal and makes no second one.
+7. Open a company he passed on. The button asks before bringing it back; nothing is proposed until he says so.
 
 ---
 
@@ -266,7 +269,6 @@ Not in the queue's list for this part; added because every funded company, deal 
 
 ## Gaps: in the prototype, with no module behind them
 Each needs a decision or a queue item before Punch builds it. None is covered by the tests above.
-- **"Move to pipeline"** on a funded company page. Nothing here creates a deal.
 - **Quarterly calls and investor check-ins that come up when due.** `client_items.py` shows them once they exist; nothing works out when one is due.
 - **The Pipeline, Portfolio and deal page replies.** The Kotlin drafts expect them (see `DATA_SHAPES.md`, "For the Kotlin drafts"); only the rules exist in Python.
 - **Staying in step with the Trello board.** The prototype says it would. Nothing here reads or writes Trello, and a new connection is Taylor's decision.

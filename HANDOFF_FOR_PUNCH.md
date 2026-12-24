@@ -36,7 +36,7 @@ The safest start. Each is a handful of functions over values the caller already 
 | # | Piece | Lines | Check against 2.4.40 first | Waits on |
 |---|---|---|---|---|
 | 1 | `deal_stage.py` | 76 | Whether the Trello "Venture Deal Pipeline" lists match the seven stages; where a deal's `flag` and `in_portfolio` would be kept | Nothing |
-| 2 | `intro_paths.py` | 67 | Investor ids: the firm list makes them from names; the vault's real ids are unknown, so your readers translate | Thin until the firm list is imported (22) |
+| 2 | `intro_paths.py` | 67 | Investor ids: the firm list makes them from names; the vault's real ids are unknown, so your readers translate | Thin until the firm list is imported (23) |
 | 3 | `capture_route.py` | 147 | The Dec 18 app has `CaptureRouting.kt`. Say whether the live rule sits on the phone or the server and which one stays; do not run two | Taylor: should Caesar be blocked outright for work-looking text? |
 
 ### B. Work-side readers over records you already hold
@@ -50,35 +50,36 @@ Read-only. Each needs readers but no new storage beyond what is noted.
 | 7 | `client_items.py` | 150 | `read_items`, `read_actions` | Whether anything like an item id or an action id exists in the app or on Trello; where a done time is saved | Taylor: does "need you" count items or companies? |
 | 8 | `outreach_followup.py` | 167 | `read_outreach` | Where drafts and sent marks are stored; how a reply is detected | Nothing. Settle the seven-day count with `resurface.py` (by the day here, by the minute there) |
 | 9 | `prospects_auto.py` | 196 | `read_fundings`, `read_prospects`, `read_removed`, `read_clients` | How Prospects are stored today (`ProfessionalProspectsContent`); the real funding field names; somewhere to keep three small lists | Taylor: which states count as "mainly West Coast" |
-| 10 | `colleagues.py` | 150 | `read_colleagues`, `read_portfolio` | Where colleague records and Taylor's notes about them live in the vault | Firm list (22) for anything beyond what Taylor told you |
-| 11 | `investor_page.py` | 235 | `read_investor`, `read_contacts`, `read_colleagues`, `read_portfolio`, `read_fundings` | Whether funding records hold their investors; without that "Recent deals" stays empty | Firm list (22) |
+| 10 | `colleagues.py` | 150 | `read_colleagues`, `read_portfolio` | Where colleague records and Taylor's notes about them live in the vault | Firm list (23) for anything beyond what Taylor told you |
+| 11 | `investor_page.py` | 235 | `read_investor`, `read_contacts`, `read_colleagues`, `read_portfolio`, `read_fundings` | Whether funding records hold their investors; without that "Recent deals" stays empty | Firm list (23) |
 | 12 | `trip_people.py` | 213 | `read_contacts`, `read_prospects`, `read_colleagues`, `read_outreach` | Whether a work contact has a city on record; contacts without one are left out and counted | Taylor: may a work trip's city and dates show on the personal side at all? Until he says yes, do not call `for_caesar()` |
+| 13 | `pipeline_move.py` | 139 | `read_items` | The same items as `client_items.py` (7), with deals he passed on still in the list; whether the funded-company screen knows the company id your deal records use; what a new deal's title should be | Where a new deal is saved (Trello card, vault record or both) is yours to design with Taylor |
 
 ### C. Pieces that need storage, a decision or a second look first
 
 | # | Piece | Lines | Check against 2.4.40 first | Waits on |
 |---|---|---|---|---|
-| 13 | `home_select.py` | 127 | `read_cards` gives kinds and sides only. The live Home card names, and where Home is assembled (per agent, or one display layer) | Taylor: band hours; whether a headline may show in the morning |
-| 14 | `resurface.py` | 133 | The live item types; there is nowhere yet to save that an item already came back | A place to save the `mark` for each returned item |
-| 15 | `suggestions.py` | 200 | Where the agents store suggestions from their scheduled runs | Taylor: are your follow-ups held to three a day as well? |
-| 16 | `status_pages.py` | 219 | Screens for routines and usage may already exist from the original fork. If they do, use those and keep only the wording rules | Which usage numbers each agent can actually read |
-| 17 | `projects.py` | 142 | Whether Hermes's own Projects feature can group chats by project. If it can, use that and keep only the list order and counts | That check |
-| 18 | `calendar_week.py` | 193 | How the phone gets Caesar's live personal calendar without passing it through you; whether the phone already holds both sets of titles | The work calendar copy existing at all; Taylor: daily or weekly copy |
-| 19 | `trip_plan.py` | 270 | Where trips and lessons are stored (the Dec 23 note says a trip page comes "from the travel sheet") | Storage for trips and lessons |
-| 20 | `attachments.py` | 148 | BUG-11: chat attachments are gated in the shared gateway. This piece only decides where a file may go | A specific gateway proposal to Taylor first. Settle 25 MB here against the phone's existing 10 MB |
-| 21 | `offline_states.py` | 178 | Whether 2.4.40 keeps any capture on the phone while offline; whether chat messages and notes have a replay guard like quick add's | This is a rule to copy into Kotlin on the phone, not something to mount |
-| 22 | `tools/firm_list_import.py` | 155 | The real export's columns and layout | **Gate, Taylor each time:** his confirmation that work allows the list to leave the internal platform, and the file he exports himself. No connection to the internal platform |
-| 23 | `tools/headline_check.py` | 179 | Whether the newsletters you already receive can supply a front-page rank and a kind | **Gate:** it does not fetch. Reading three front pages is a new connection for Taylor to approve |
+| 14 | `home_select.py` | 127 | `read_cards` gives kinds and sides only. The live Home card names, and where Home is assembled (per agent, or one display layer) | Taylor: band hours; whether a headline may show in the morning |
+| 15 | `resurface.py` | 133 | The live item types; there is nowhere yet to save that an item already came back | A place to save the `mark` for each returned item |
+| 16 | `suggestions.py` | 200 | Where the agents store suggestions from their scheduled runs | Taylor: are your follow-ups held to three a day as well? |
+| 17 | `status_pages.py` | 219 | Screens for routines and usage may already exist from the original fork. If they do, use those and keep only the wording rules | Which usage numbers each agent can actually read |
+| 18 | `projects.py` | 142 | Whether Hermes's own Projects feature can group chats by project. If it can, use that and keep only the list order and counts | That check |
+| 19 | `calendar_week.py` | 193 | How the phone gets Caesar's live personal calendar without passing it through you; whether the phone already holds both sets of titles | The work calendar copy existing at all; Taylor: daily or weekly copy |
+| 20 | `trip_plan.py` | 270 | Where trips and lessons are stored (the Dec 23 note says a trip page comes "from the travel sheet") | Storage for trips and lessons |
+| 21 | `attachments.py` | 148 | BUG-11: chat attachments are gated in the shared gateway. This piece only decides where a file may go | A specific gateway proposal to Taylor first. Settle 25 MB here against the phone's existing 10 MB |
+| 22 | `offline_states.py` | 178 | Whether 2.4.40 keeps any capture on the phone while offline; whether chat messages and notes have a replay guard like quick add's | This is a rule to copy into Kotlin on the phone, not something to mount |
+| 23 | `tools/firm_list_import.py` | 155 | The real export's columns and layout | **Gate, Taylor each time:** his confirmation that work allows the list to leave the internal platform, and the file he exports himself. No connection to the internal platform |
+| 24 | `tools/headline_check.py` | 179 | Whether the newsletters you already receive can supply a front-page rank and a kind | **Gate:** it does not fetch. Reading three front pages is a new connection for Taylor to approve |
 
 ### D. Caesar-side pieces
 You mount the code with made-up data; Caesar owns the readers and the real records.
 
 | # | Piece | Lines | Check against 2.4.40 first | Waits on |
 |---|---|---|---|---|
-| 24 | `daily_habits.py` | 187 | Habit ids against `habits_shadow.py` (`morning_walk` is new); workouts are a habit in the Dec 18 ledger and separate records here; on Dec 18 `api.py` mounts habits read-only and `habits_routes.write_checkin` is not mounted | Fix habit logging in 2.4.41 first. Taylor: three workouts a week or four? |
-| 25 | `family_notes.py` | 263 | Where Caesar keeps a record per person | Caesar's storage for people |
-| 26 | `points_perks.py` | 181 | Nothing exists in the app | Money's separate protected storage (build plan, last stage) |
-| 27 | `investment_plan.py` | 187 | Nothing exists in the app | Money's storage; Taylor confirming the six questions' wording. Do not mount before both |
+| 25 | `daily_habits.py` | 187 | Habit ids against `habits_shadow.py` (`morning_walk` is new); workouts are a habit in the Dec 18 ledger and separate records here; on Dec 18 `api.py` mounts habits read-only and `habits_routes.write_checkin` is not mounted | Fix habit logging in 2.4.41 first. Taylor: three workouts a week or four? |
+| 26 | `family_notes.py` | 263 | Where Caesar keeps a record per person | Caesar's storage for people |
+| 27 | `points_perks.py` | 181 | Nothing exists in the app | Money's separate protected storage (build plan, last stage) |
+| 28 | `investment_plan.py` | 187 | Nothing exists in the app | Money's storage; Taylor confirming the six questions' wording. Do not mount before both |
 
 ### E. Android drafts
 The Kotlin under `android/` is a set of drafts. Read `android/README.md` and the "Android" sections of `ASSUMPTIONS.md` first, and the notes on the "Android compile" line in `BUILD_QUEUE.md` for how far a build got. Until a file has compiled and its JUnit test has run, treat it as unread code. Bring a screen in only after the Python piece behind it is deployed, and check every new name against 2.4.40: they were compared with one Dec 18 branch only.

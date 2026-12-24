@@ -14,7 +14,7 @@ SCREENS = ('Home', 'Morning Briefing', 'Funded company and "Best way in"', 'Act'
 PARTS = ('What it shows', 'Rules', 'Punch still has to supply', 'Done when (on the Pixel)')
 WORK_MODULES = ('home_select', 'resurface', 'tools.headline_check', 'prospects_auto', 'portfolio_news', 'work_rhythm',
                 'intro_paths', 'tools.firm_list_import', 'client_items', 'outreach_followup', 'meeting_prep',
-                'deal_stage', 'colleagues', 'investor_page')
+                'deal_stage', 'colleagues', 'investor_page', 'pipeline_move')
 
 
 def sections():
@@ -79,5 +79,9 @@ class SpecCoversEveryScreen(TestCase):
 
     def test_the_gaps_are_listed(self):
         gaps = SPEC.split('## Gaps')[1]
-        for gap in ('Move to pipeline', 'Quarterly calls', 'Trello'):
+        for gap in ('Quarterly calls', 'Trello'):
             self.assertIn(gap, gaps)
+
+    def test_a_gap_that_now_has_a_module_has_left_the_list(self):
+        self.assertNotIn('Move to pipeline', SPEC.split('## Gaps')[1])
+        self.assertNotIn('"Move to pipeline" has no module', SPEC)

@@ -343,3 +343,12 @@ The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`
 - **"Task or reminder" is one kind, `task`.** A reminder is a task with a time; the time is not read here. `remind` and `company_or_person` are refused as unknown kinds. Search is not built in this repository.
 - **Order of the six** is the order he listed them.
 - **Trip plan from a reminder** (`trip_plan.py`) does not use the kind, so it is unaffected: it reads the words of a saved item.
+
+## pipeline_move.py
+- **The deal is one of `client_items.py`'s items** (`kind: 'deal'`), read with the same `read_items`. For this module the reader must leave in the deals he passed on (`move: 'passed'`); if Punch's reader drops them, a company he passed on would be proposed again without his say.
+- **"Already in the pipeline" means a deal whose move is `you`, `them` or `stalled`.** A closed deal (`done`) does not block a new one, because a client can have a second deal. A request, a quarterly call or an investor check-in is not a deal and blocks nothing.
+- **Companies are matched by `company_id`, exactly.** Guessed that the funded-company page and Punch's deal records use the same id. If they do not, his reader translates; nothing here matches by name.
+- **"Without his say" is `again=True`**, set only from Taylor's own tap on the question the page asks for a company he passed on. The prototype has no such question; its button only sets a flag. The wording in `BUTTONS` is a guess.
+- **The new deal's title is "New deal"**, its move is `you`, and it starts at `intro_call` with `flag: 'active'`. The real title (the kind of loan) is Punch's or Taylor's to give. `opened_on` is the day he confirmed and `added_by` is `'you'`; both field names are guesses.
+- **The record comes back with no id.** The caller gives it one when saving. What saving does on Trello or in the vault is Punch's to design; nothing here writes.
+- **Confirm reads the items again.** A second tap after the save, or a pass made after the proposal, hands back nothing. This relies on the caller saving the deal before the next read.

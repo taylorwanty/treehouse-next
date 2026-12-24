@@ -281,7 +281,23 @@ def habit_calls(marks):
             lambda: m.log_workout(kind='Yoga', **readers)], ('week', 'checkin', 'workout')
 
 
+def pipeline_move_calls(marks):
+    import pipeline_move as m
+    items = [with_mark(dict(id='i1', company_id='c2', kind='deal', title='Venture loan', move='passed',
+                            stage='intro_call'), marks, 'item')]
+    company = with_mark(dict(company_id='c1', name='Harbor Robotics'), marks, 'company')
+    proposal = with_mark(dict(company_id='c1', name='Harbor Robotics', move='to_pipeline', stage='intro_call',
+                              label='Move Harbor Robotics to pipeline', again=False, proposed_on=TODAY,
+                              needs_confirmation=True), marks, 'proposal')
+    readers = dict(authorize=YES, read_items=lambda: list(items))
+    return [lambda: m.move_state(company_id='c1', **readers),
+            lambda: m.propose_move(company=company, today=TODAY, **readers),
+            lambda: m.confirm_move(proposal=proposal, confirmed=True, today=TODAY, **readers)], \
+        ('item', 'company', 'proposal')
+
+
 ONE_SIDE = dict(
+    pipeline_move=(pipeline_move_calls, 'work'),
     client_items=(client_calls, 'work'), intro_paths=(intro_calls, 'work'), deal_stage=(deal_calls, 'work'),
     portfolio_news=(news_calls, 'work'), prospects_auto=(prospect_calls, 'work'),
     colleagues=(colleague_calls, 'work'), work_rhythm=(rhythm_calls, 'work'), meeting_prep=(prep_calls, 'work'),
@@ -666,6 +682,13 @@ class ProposalsWaitForTaylor(TestCase):
         import deal_stage
         got = deal_stage.propose_stage('Sent the term sheet this morning', 'investor_call')
         self.assertIs(got['needs_confirmation'], True)
+
+    def test_a_move_to_pipeline_is_only_proposed_and_saved_by_the_caller_after_his_confirm(self):
+        import pipeline_move as m
+        args = dict(authorize=YES, read_items=lambda: [])
+        got = m.propose_move(company=dict(company_id='c1', name='Harbor Robotics'), today=TODAY, **args)
+        self.assertIs(got['needs_confirmation'], True)
+        self.assertIsNone(m.confirm_move(proposal=got, confirmed=False, today=TODAY, **args))
 
     def test_logging_a_workout_books_no_class_and_a_tap_only_returns_the_change(self):
         calls = habit_calls({})[0]

@@ -44,6 +44,8 @@ Field name endings: `_on` is a date, `_at` is a time, `as_of` is the date a fact
 
 **Tested**: every move `deal_stage.py` can give is accepted by `client_items.py`.
 
+A deal made by "Move to pipeline" (`pipeline_move.confirm_move()`, added after the review) is a `client_items.py` item with `flag`, `opened_on` (a date) and `added_by: 'you'`; it has no id until the caller saves it. **Tested** in `test_pipeline_move.py`: `client_items.py` and `deal_stage.py` read it unchanged.
+
 ### Person (outside contact, family)
 `last_contact` is a date in `intro_paths.py` (contacts) and `family_notes.py`. Outreach to a person is in `outreach_followup.py` (`sent_on`, a date).
 
