@@ -38,8 +38,8 @@ def rank_paths(*, authorize, company, contacts, colleagues, portfolio):
     portfolio: [{'name', 'investor_id', 'manager': colleague name or None, 'source', 'as_of'}]
     Returns paths, best first. Empty list means no known way in.
     A contact with no 'last_contact' has never been contacted and is not a path. A portfolio line
-    with no 'as_of' is kept, with as_of None, after the dated ones. The same person for the same
-    investor is one path, with the newest date on record.
+    with no 'as_of' is not a path either: every path carries its date. The same person for the
+    same investor is one path, with the newest date on record.
     """
     try:
         if authorize() is not True:
@@ -72,14 +72,11 @@ def rank_paths(*, authorize, company, contacts, colleagues, portfolio):
             inv, manager = p['investor_id'], p.get('manager')
             # Taylor's own clients are not an introduction path, and a colleague who is
             # already confirmed for this investor is not listed a second time as 'possible'.
-            if inv in investors and manager and (_same(manager), inv) not in known:
+            if inv in investors and manager and p.get('as_of') is not None and (_same(manager), inv) not in known:
                 paths.append(dict(kind='shared_investor', confirmed=False, investor=investors[inv]['name'],
-                                  role=investors[inv]['role'], person=manager, via=p['name'], source=p['source'],
-                                  as_of=_day(p['as_of']) if p.get('as_of') is not None else None,
-                                  _lead=lead_first(inv)))
-        # Newest first; a path with no date sorts after every dated one of its kind.
-        paths.sort(key=lambda x: (not x['confirmed'], RANK[x['kind']], x['_lead'],
-                                  -int(x['as_of'].replace('-', '')) if x['as_of'] else 0))
+                                  role=investors[inv]['role'], person=manager, via=p['name'],
+                                  source=p['source'], as_of=_day(p['as_of']), _lead=lead_first(inv)))
+        paths.sort(key=lambda x: (not x['confirmed'], RANK[x['kind']], x['_lead'], -int(x['as_of'].replace('-', ''))))
         out, seen = [], set()
         for x in paths:
             del x['_lead']

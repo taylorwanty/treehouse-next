@@ -61,7 +61,7 @@ These branches are separate lines of work, not one merged app. No single branch 
 - **Trips:** a `TRAVEL` module under Caesar that shows a status page.
 
 ## Screens written on Dec 24 (drafts, not compiled)
-Kotlin for the nine screens in the queue is under `android/app/src/main/java/com/m57/hermescontrol/ui/shell/`, with JUnit tests under `android/app/src/test/java/com/m57/hermescontrol/ui/shell/`. The folders mirror the app so Punch can copy a file straight across. The build tools could not be downloaded here (Maven Central is not reachable), so **none of it has been compiled and none of the Kotlin tests have been run**.
+Kotlin for the nine screens in the queue is under `android/app/src/main/java/com/m57/hermescontrol/ui/shell/`, with JUnit tests under `android/app/src/test/java/com/m57/hermescontrol/ui/shell/`. The folders mirror the app so Punch can copy a file straight across. The build never got as far as the Kotlin here (Maven Central is allowed and reachable, but answers "not found" at random for files that exist; see "Blocked" in `BUILD_QUEUE.md`), so **none of it has been compiled and none of the Kotlin tests have been run**.
 
 | Screen | Rules (pure, tested) | Screen (thin, untested) | Reads the reply of |
 |---|---|---|---|
@@ -89,3 +89,7 @@ First thing for Punch: copy the files in, run `./gradlew :app:testDebugUnitTest 
 - **Deal page.** `DealPageRules.kt` gained `PortfolioProposal`, `portfolioOffer()` and `portfolioConfirmQuestion()` for a closed deal, with a test in `DealPageRulesTest.kt`. `DealPageContent.kt` was **not** changed: the button and confirm step are still to be wired. These lines have not been compiled.
 - **Calendar week.** No Kotlin change. The phone shows the open times the reply gives, so the 30-minute rule arrives with the reply.
 - **Points and the "+" sheet** have no Kotlin drafts here. When the "+" sheet is drafted it takes its six choices and their order from `capture_route.KINDS` and `LABELS`.
+
+## Second pass over the names (Dec 24)
+Every file here was read again against this page and the reference branch (f22d1c4). No name the drafts use is missing from that branch, no name they declare is already taken in `ui/shell`, and nothing needed fixing in the Kotlin. Two statements in the notes were corrected. What was checked, and what a name check cannot see, is in `ASSUMPTIONS.md` under "Android drafts, second pass". `test_android_names.py` holds the drafts to the app names written down from that reading. Still **not compiled**.
+

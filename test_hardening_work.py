@@ -183,13 +183,13 @@ class IntroPathsFixed(TestCase):
                                    dict(name='Sam Reyes', investor_id='v1', last_contact='2026-11-02', source='email')])
         self.assertEqual([p['person'] for p in got], ['Sam Reyes'])
 
-    def test_a_portfolio_line_with_no_date_is_kept_and_sorted_after_dated_ones(self):
+    def test_a_portfolio_line_with_no_date_is_not_a_path_and_does_not_stop_the_page(self):
         port = [dict(name='Orbit Labs', investor_id='v1', manager='Dana Whitfield', source='firm list', as_of=None),
                 dict(name='Kestrel Optics', investor_id='v1', manager='Raj Mehta', source='firm list',
                      as_of='2026-12-01')]
         got = self.paths(portfolio=port)
-        self.assertEqual([(p['person'], p['as_of']) for p in got], [('Raj Mehta', '2026-12-01'),
-                                                                   ('Dana Whitfield', None)])
+        self.assertEqual([(p['person'], p['as_of']) for p in got], [('Raj Mehta', '2026-12-01')])
+        self.assertTrue(all(p['as_of'] and p['source'] for p in got))   # every path still carries both
 
     def test_the_same_contact_listed_twice_is_one_path_with_the_newer_date(self):
         twice = [dict(name='Sam Reyes', investor_id='v1', last_contact='2026-09-01', source='email'),
