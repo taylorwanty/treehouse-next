@@ -9,7 +9,7 @@ How to bring the pieces in this repository into the real app. Written Dec 24, 20
 2. 2.4.41 (the agreed fixes plus News) ships before any of this. One stage at a time, each used for a week before the next goes live.
 3. Push the real 2.4.36 to 2.4.40 code to GitHub. Every "check against 2.4.40" below was written without seeing it.
 4. In this repository run `python3 -m unittest`. Every test must pass before you copy anything. If one fails here, stop and say so; do not copy from a failing tree.
-5. Read `DATA_SHAPES.md` (how shared records are written), `BOUNDARY.md` (what the side checks can and cannot see) and `REVIEW.md` (where the pieces differ from the prototype).
+5. Read `DATA_SHAPES.md` (how shared records are written), `BOUNDARY.md` (what the side checks can and cannot see), `REVIEW.md` (where the pieces differ from the prototype) and `MOUNTING.md` (where each piece would go in the Dec 18 `api.py`, with a proposed route, switch and readers; a proposal to check against the current file).
 
 ## Rules that do not change
 - Work-side pieces are called only from your routes with your readers. Personal-side pieces are called only from Caesar's routes with Caesar's readers. Nothing crosses. The one planned exception is a work trip's city and dates (`trip_people.for_caesar()`), and Taylor has not yet confirmed even that.

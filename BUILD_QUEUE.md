@@ -12,6 +12,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - Record every guess about the current app in `ASSUMPTIONS.md`.
 - A new Punch-only or Caesar-only module must be added to `ONE_SIDE` in `test_boundary.py`, or the tests fail on purpose; see "For new modules" in `BOUNDARY.md`. (Added by the boundary review, Dec 24.)
 - A new module needs a row in `HANDOFF_FOR_PUNCH.md`, in the group that fits, or `test_handoff.py` fails on purpose. (Added with the handoff, Dec 24.)
+- A new module, or a new public function in an old one, needs its place in `MOUNTING.md`, or `test_mounting.py` fails on purpose. (Added with the mounting guide, Dec 24.)
 - Status words: "written and logic-tested". Never "done" or "working" until it has run on the Mac and Taylor has seen it on his Pixel.
 
 ## Done (written and logic-tested)
@@ -95,7 +96,7 @@ Parts of the prototype with no module yet. Check the Dec 18 dashboard first: if 
 ## Hardening (fresh eyes; these find problems, they do not add features)
 - [ ] Break-it review, work side: for each work-side module, write tests for awkward inputs (empty lists, missing fields, duplicate names, dates in the wrong order, very long text, the same thing said two ways). Fix what breaks. List what you found in `HARDENING.md` (in progress since 2026-12-24 19:24 UTC)
 - [ ] Break-it review, personal side and shared: the same for the personal-side and shared modules (in progress since 2026-12-24 19:25 UTC)
-- [ ] Mounting guide (`MOUNTING.md`): for each module, the exact place in treehouse-dashboard's Dec 18 `api.py` it would mount, the route, the owner check, and the reader it needs, written as a proposed change Punch can read. Change nothing in treehouse-dashboard (in progress since 2026-12-24 19:27 UTC)
+- [x] Mounting guide (`MOUNTING.md`): for each module, the exact place in treehouse-dashboard's Dec 18 `api.py` it would mount, the route, the owner check, and the reader it needs, written as a proposed change Punch can read. Change nothing in treehouse-dashboard (written, Dec 24: `MOUNTING.md` has a row for each of the 37 modules: its place in the Dec 18 `api.py` (nine places, each quoted as one exact line of that file), a proposed route for every function that reads Taylor's data, the functions with no route, a proposed switch, and its readers and who writes them; three pieces are marked not mounted. Written and logic-tested applies only to the reading checks in `test_mounting.py`, which hold the guide to the code here; they cannot read treehouse-dashboard. A proposal: nothing was mounted, treehouse-dashboard was not changed, and it was written against commit `e20582c` without sight of 2.4.36 to 2.4.40)
 - [ ] Kotlin drafts second pass: read every file under `android/` against `android/README.md` and the reference branch for names that do not exist there; fix or list them in `ASSUMPTIONS.md`; still "not compiled"
 
 ## Documents
