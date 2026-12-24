@@ -51,6 +51,8 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 - Opening the Briefing counts as reading it.
 
 ### Rules
+- The three groups are always in that order, a group with nothing in it is left out, and nothing is listed twice: a company is one row under Funded companies however many newsletters carried its round, that round's story is not repeated lower down, and a portfolio story is not repeated under Other stories. A routine story at a colleague's company stays behind its one tap and does not come back under Other stories. A day with no Briefing has no page: `briefing_sections.briefing()`.
+- Opening the Briefing counts as reading it; the first time he opened it is kept: `briefing_sections.open_briefing()`.
 - Funded companies that fit become Prospects by themselves; every round stays visible in "All fundings": `prospects_auto.propose_adds()`, `prospects_auto.prospects_view()`.
 - Your portfolio: his companies show all news; colleagues' companies show big changes only, with the routine stories counted behind one tap: `portfolio_news.portfolio_news()`.
 - The same story from several outlets is shown once with every source: `portfolio_news.merge()`.
@@ -58,7 +60,8 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 
 ### Punch still has to supply
 - The Briefing itself. It is the existing 6:10 AM routine; nothing here writes or changes it.
-- Marking the Briefing as read when it is opened, and the time it was read.
+- The day's funded companies and stories as separate records. On Dec 18 the Briefing reaches the phone as one block of text; `briefing_sections.py` needs them apart.
+- Saving the read mark `briefing_sections.open_briefing()` hands back, with the time.
 
 ### Done when (on the Pixel)
 1. Open today's Briefing. It has the three groups in that order, and a group with nothing in it is not shown.

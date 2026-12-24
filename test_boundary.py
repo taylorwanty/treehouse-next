@@ -299,6 +299,24 @@ def health_calls(marks):
         ('reply', 'row')
 
 
+def briefing_calls(marks):
+    import briefing_sections as m
+    funded = [with_mark(dict(id='f1', company_id='harbor', name='Harbor Robotics', round='$18M Series A',
+                             lead='Tidewater Ventures', source='Newsletter', story_ids=['n1']), marks, 'funding')]
+    yours = [with_mark(dict(id='n7', company_id='kestrel', company='Kestrel Optics', manager=None,
+                            title='Kestrel Optics wins a contract', big=None, label=None,
+                            sources=[dict(source='Example Wire', url=None, at='2026-12-24T05:00')]),
+                       marks, 'portfolio_story')]
+    stories = [with_mark(dict(id='n5', title='Navy opens a call', kind='Defense', source='Newsletter',
+                              company_id=None), marks, 'story')]
+    edition = with_mark(dict(day=TODAY, published_at='2026-12-24T06:10', read_at=None, funded=funded,
+                             portfolio=dict(yours=yours, colleagues_big=[], routine_count=0),
+                             portfolio_ids=['kestrel'], stories=stories), marks, 'edition')
+    readers = dict(authorize=YES, read_briefing=lambda day: edition, day=TODAY)
+    return [lambda: m.briefing(**readers), lambda: m.open_briefing(now='2026-12-24T07:40', **readers)], \
+        ('edition', 'funding', 'portfolio_story', 'story')
+
+
 def pipeline_move_calls(marks):
     import pipeline_move as m
     items = [with_mark(dict(id='i1', company_id='c2', kind='deal', title='Venture loan', move='passed',
@@ -340,6 +358,7 @@ def class_calls(marks):
 
 
 ONE_SIDE = dict(
+    briefing_sections=(briefing_calls, 'work'),
     client_cadence=(cadence_calls, 'work'),
     pipeline_move=(pipeline_move_calls, 'work'),
     client_items=(client_calls, 'work'), intro_paths=(intro_calls, 'work'), deal_stage=(deal_calls, 'work'),

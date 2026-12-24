@@ -14,7 +14,8 @@ SCREENS = ('Home', 'Morning Briefing', 'Funded company and "Best way in"', 'Act'
 PARTS = ('What it shows', 'Rules', 'Punch still has to supply', 'Done when (on the Pixel)')
 WORK_MODULES = ('home_select', 'resurface', 'tools.headline_check', 'prospects_auto', 'portfolio_news', 'work_rhythm',
                 'intro_paths', 'tools.firm_list_import', 'client_items', 'outreach_followup', 'meeting_prep',
-                'deal_stage', 'colleagues', 'investor_page', 'pipeline_move', 'client_cadence')
+                'deal_stage', 'colleagues', 'investor_page', 'pipeline_move', 'client_cadence',
+                'briefing_sections')
 
 
 def sections():
