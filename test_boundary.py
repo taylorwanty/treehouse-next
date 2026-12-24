@@ -560,6 +560,26 @@ class BothSideModulesKeepThemApart(TestCase):
         with self.assertRaises(ValueError):  # meeting prep is a Punch page; a personal event cannot open it
             week('personal', home_events=(dict(home, meeting='m1'),))
 
+    def test_news_feed(self):
+        import news_feed as m
+        items = [dict(id='w1', side='work', kind='Funding', title='A round', at='2026-12-24T06:10'),
+                 dict(id='p1', side='personal', kind='Fundstrat', title='A note', at='2026-12-24T07:00')]
+        for scope, other in (('work', 'personal'), ('personal', 'work')):
+            calls = []
+            args = dict(authorize=YES, scope=scope, now=NOW,
+                        read_stories=lambda s: calls.append(s) or [i for i in items if i['side'] == s])
+            got = m.news_list(**args)
+            self.assertEqual(calls, [scope], 'the other side was read')
+            self.assertEqual({r['side'] for r in got['rows']}, {scope})
+            self.assertNotIn(other, [v for v in walk(got) if isinstance(v, str)])
+            mine = got['rows'][0]['id']
+            for fn in (m.open_story, m.toggle_saved):
+                self.assertEqual(fn(story_id=mine, **args)['change']['keep_with'], [scope])
+                with self.assertRaises(ValueError):
+                    fn(story_id='w1' if scope == 'personal' else 'p1', **args)
+            with self.assertRaises(ValueError):
+                m.news_list(**dict(args, read_stories=lambda s: [dict(items[0], side=other)]))
+
     def test_home(self):
         import home_select as m
         cards = [dict(kind='deals', side='work'), dict(kind='habits', side='personal'),

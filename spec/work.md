@@ -204,6 +204,7 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 - His companies: all news. Colleagues' companies: big changes only. Routine stories counted and behind one tap: `portfolio_news.portfolio_news()`.
 - A big change is layoffs, a leadership exit, funding, an acquisition, a lawsuit or a shutdown: `portfolio_news.classify()`.
 - One story from several outlets is shown once: `portfolio_news.merge()`.
+- The News list around it: filters in the order All, Portfolio, the other kinds that have a story, Saved; every row New or Read; colleagues' routine stories counted and not listed: `news_feed.news_list()`. Opening a story marks it read and tapping Save keeps or removes it; each hands back one change for the caller to keep: `news_feed.open_story()`, `news_feed.toggle_saved()`. A headline is in News only once he has read it or its time on Home has ended: `news_feed.on_home()`.
 - A big story at a colleague's company may offer a heads-up draft. Taylor writes and sends it himself. No colleague is alerted automatically.
 
 ### Punch still has to supply

@@ -36,3 +36,10 @@ The queue says "View class" only and never book. Where that differs from the pro
 | "View class" opens a sheet with "Confirm this class"; confirming signs him up (in the prototype only) and adds a prep task | The sheet shows the class and the calendar line. **No confirm button and no prep task**: signing up is his own step outside Treehouse |
 | On a low day the button reads "See yoga times" | The button always reads "View class" and opens the one gentle class that fits; with none, only the "take it easy" line shows |
 | "you haven’t done upper body in 9 days" | "No upper body logged in 9 days." |
+
+## News and the headline (`news_feed.py`, Dec 24)
+| What the prototype shows | What the module does |
+|---|---|
+| Home's headline strip says "It moves to News once you have" read it. The prototype's News list also shows the headline at midday and in the evening before it is read | `news_feed.py` follows the words on the strip and the queue item: **a headline is in News only once read, or once its time on Home has ended**. It is never in both places. For Taylor to say if he wants it in both |
+| Filter chips in the order the sample stories happen to be written, with Portfolio moved to second | Portfolio second, then the other kinds by their newest story. The prototype has no times to order by |
+| Saved lists saved stories from the same list All shows | The same. A saved routine story at a colleague's company is therefore not under Saved; raised under "Later ideas" in `BUILD_QUEUE.md` |

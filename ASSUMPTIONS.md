@@ -418,3 +418,18 @@ The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`
 - **Wording.** The card says "No upper body logged in 9 days" where the prototype says "you haven't done upper body in 9 days", because an unlogged workout is not a missed one. Each part of the reason is marked measured, logged or calendar.
 - **"Not today" lasts the day.** The caller saves `declined_on`; where is Caesar's to decide.
 - **One of Caesar's three.** The card has the fields `suggestions.py` checks. Guessed: Caesar's run saves it as a suggestion with `key` as its id and `expires_on` today, so it counts toward three a day. Nothing here saves it.
+
+## news_feed.py
+- **Saved already exists in the Dec 18 app and is not rebuilt.** `release/saved_items.py` is a private queue of saved items (channel, id, digest, a read mark on a saved item; 100 at most) with owner routes in `release/treehouse_channels.py` to list, save, mark read and remove. A `saved` or `not_saved` change from `toggle_saved()` is meant to be that queue's save or remove, not a second store. New here: the filters, New or Read on every story, and the headline rule.
+- **Written without sight of the app's News.** The handoff says 2.4.41 ships News before any of this. If that News already has filters and Read, Punch keeps it and takes only the rules from here.
+- **One story record per row**, with guessed field names: `id`, `side`, `kind` (the label on the chip), `title`, `at`, `read` and `saved` (yes or no, the shape the Saved queue and `home_select.py`'s headline already use); `headline: True` and `expires` for a headline; `manager` and `big` for portfolio news, as `portfolio_news.py` writes them.
+- **`kind` is the label shown** ("Funding", "The Economist"). Who decides a story's kind, and the full list of kinds, is Punch's and Caesar's; nothing here classifies.
+- **A headline is in News once read, or once its time on Home ends** (`expires`, which `tools/headline_check.py` sets to the next check). The prototype's own list shows it earlier; see `design/NOTES.md`. For Taylor to confirm.
+- **A headline cannot be saved before it is opened.** Guessed; Save is on the open story.
+- **A headline marked `both`** may come from both readers and is shown once, read if either side says so. Its marks are kept with each side that returned it (`keep_with`). Guessed; no such headline exists yet.
+- **Order is newest first**, by the story's own time, and chips follow that order after Portfolio. Guessed: the prototype has no times.
+- **"No stories right now."** is a guessed line for a list with nothing in it; the prototype only has the line for nothing saved.
+- **A read mark on a story that is not saved is new storage.** The Dec 18 queue marks read only what is saved. Where the rest is kept is Punch's to propose (work stories) and Caesar's (personal). A change carries the time of the tap (`at`) for whoever wants it; `resurface.py` reads a `seen_at` time, so Punch settles one name.
+- **The Dec 18 Saved queue is one queue for the owner, not one per side.** Here a mark names the side that holds the story (`keep_with`). Whether personal stories may sit in the same queue as work ones is for Taylor and Punch; nothing here decides it.
+- **In 'all' scope the list holds both sides' titles.** It is for the phone to show. Whether one server call may assemble it, or the phone merges two, is the same open question as Home's (`home_select.py`).
+- **Portfolio news must be work news**; a personal story of kind "Portfolio" is refused.
