@@ -169,7 +169,7 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 - A client with several open items appears in both views; each item keeps its own actions: `client_items.client_items()`.
 - "3 deals and clients need you": `client_items.needs_you()`.
 - Whose each portfolio company is: `colleagues.relationship_manager()`.
-- Decided Dec 24: when a deal closes, Punch proposes moving it to Portfolio and Taylor confirms, the same as a stage change. Being applied in its own queue item.
+- Decided Dec 24: when a deal closes, Punch proposes moving it to Portfolio and Taylor confirms, the same as a stage change: `deal_stage.propose_portfolio()`.
 
 ### Punch still has to supply
 - Where deals and clients are kept. The plan says: reuse the Trello "Venture Deal Pipeline" board and the vault's portfolio records, no new CRM. Still open for Taylor: whether deal status and notes may be kept here at all (proposed: stage, next step and short notes only).
@@ -183,6 +183,7 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 4. Tap "We passed". The deal leaves Pipeline, and its open actions leave Act and Home.
 5. Open a client that also has an open deal. The client page lists the deal under "Also open with this client", and the client appears in both views.
 6. Open a colleague's company. It says "Managed by" with the colleague's name and office, and offers no "Your move".
+7. Confirm a deal's move to Closed. Punch proposes moving it to Portfolio. It stays in Pipeline under Done until Confirm is tapped.
 
 ---
 
