@@ -40,7 +40,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 
 ## Android (Kotlin, not compiled here)
 - [x] Read the Dec 18 branches for names and patterns; write `ASSUMPTIONS.md` (written, Dec 24: read-only notes in `android/README.md`, guesses in `ASSUMPTIONS.md` under \"Android\"; no Kotlin yet, not compiled)
-- [ ] Screens as new files: Pipeline and Portfolio, deal page, meeting page, funded company "Best way in", colleague page, calendar week, trip plan, projects, chat box with attachments
+- [ ] Screens as new files: Pipeline and Portfolio, deal page, meeting page, funded company "Best way in", colleague page, calendar week, trip plan, projects, chat box with attachments (in progress since 2026-12-24 15:51 UTC)
 
 ## Documents
 - [ ] Build spec per screen with a test for "done"
