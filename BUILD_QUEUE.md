@@ -25,7 +25,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 ## Next, server side (Python)
 - [x] `home_select.py`: what Home shows by time of day; six-card ceiling; replacement rule; headline strip once; Briefing first in the morning (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [x] `resurface.py`: unread and read-but-unresolved items by type; dismiss and snooze respected (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
-- [ ] `portfolio_news.py`: yours (all) and colleagues' (big changes only); duplicate stories merged; big-change definition
+- [ ] `portfolio_news.py`: yours (all) and colleagues' (big changes only); duplicate stories merged; big-change definition (in progress since 2026-12-24T15:25Z)
 - [ ] `meeting_prep.py`: goal, open commitments, bring up, one or two topics as questions; omit when nothing fits
 - [ ] `calendar_week.py`: combined week, "looks open" times, work copy date shown
 - [ ] `trip_plan.py`: plan from a reminder, existing-trip check, debrief lessons applied to the next plan
