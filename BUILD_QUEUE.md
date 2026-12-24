@@ -81,7 +81,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 ## Next batch (added Dec 24, 11:15 PT from the Treehouse HQ chat)
 Parts of the prototype with no module yet. Check the Dec 18 dashboard first: if a piece already exists there, write only what is new and say so.
 - [ ] `whoop_csv.py`: read the CSV file Taylor downloads from Whoop into daily rows (recovery, sleep, strain, heart-rate variability); bad rows reported, never guessed; Caesar only; no connection (in progress since 2026-12-24 19:12 UTC)
-- [ ] `health_day.py`: the Health page's Today view from those rows: three readings, each compared with his usual, sleep debt, tonight's bedtime, every reading with its update time; nothing device-specific in the names so a new band fits
+- [ ] `health_day.py`: the Health page's Today view from those rows: three readings, each compared with his usual, sleep debt, tonight's bedtime, every reading with its update time; nothing device-specific in the names so a new band fits (in progress since 2026-12-24 19:13 UTC)
 - [ ] `class_suggestion.py`: a class that "may fit" from the calendar Treehouse can see, with the reason; "View class" only; never books; respects rest days and the weekly workout goal
 - [ ] `news_feed.py`: News filters (All, Portfolio, Funding, Saved and the rest), saved stories, and the headline appearing in News once read
 - [ ] `briefing_sections.py`: Morning Briefing sections in order: funded companies, Your portfolio, other stories; nothing listed twice
