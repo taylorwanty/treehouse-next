@@ -473,3 +473,19 @@ The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`
 - **Only name, list, last-changed time and archived are read from a card.** Description, labels, attachments and comments are not, to keep to Taylor's limit of stage, next step and short notes. The next step is therefore not read from Trello here.
 - **Cards on other lists** (a parking list, say) are counted, not shown as deals. "Stalled" and "We passed" are flags in Treehouse (`deal_stage.FLAGS`), not lists; whether the board has lists for them is not known, and none is assumed.
 - **Which wins when they differ** is not decided. `out_of_step()` only lists the differences for Taylor.
+
+## money_overview.py
+- **Nothing in the Dec 18 dashboard reads an account, a balance or spending**, so all of this is new, and it is a later idea: the prototype says so on the page. It is rules only. No connection, storage or program that adds accounts up exists, and each needs Taylor's approval first.
+- **Caesar only.** The reader's reply must say `side: 'personal'`; an account or spending row marked otherwise stops the page.
+- **Kinds of account** are guessed from the prototype's six rows: `cash` (Checking), `brokerage`, `retirement` (401(k), Roth IRA), `company_stock` (Employee stock), `credit_card`. Investments are the middle three, as the prototype adds them up.
+- **"Read-only" is a word on the record** (`access: 'read_only'`). This piece can refuse a record that says anything else; it cannot check what the real connection is able to do. That has to be true where the connection is made.
+- **His OK is a date on the account** (`approved_on`). Without it the account's name is listed as waiting and its balance is not read. Where that date is saved is not decided.
+- **A proposal is only a question.** `propose_connection()` and `confirm_connection()` record his yes for one account; neither connects anything. He sets up each connection himself on the Mac. Withdrawing an OK is not written here: guessed that removing the saved record is enough.
+- **"Summaries only" is held by refusing extra fields.** An account may carry `id`, `label`, `kind`, `balance_cents`, `as_of`, `access`, `approved_on`, `side` and nothing else; a spending row `category`, `cents`, `last_month_cents`, `side`. A label with four or more digits in a row is refused as a likely account number. At most 12 kinds of spending. All guessed.
+- **A total with a part missing is not shown.** The prototype always shows "Everything together"; here it is left out when any approved account has no balance, and the page names the account. Guessed from the Health plan's rule that a total must not look complete when it is not.
+- **A total's date is its oldest balance's date.** No "out of date" threshold is set; the date is shown and nothing more.
+- **Amounts are whole cents**, as `DATA_SHAPES.md` says. What is owed on a card is a negative balance. Text is written as the prototype writes it ("$8,200", "−$2,300"), with cents only when there are some.
+- **A share of the investments** is a whole percent, so the four may add to 101, as the prototype's do.
+- **What the model gets** is at most three sentences, the biggest changes first, for kinds of spending more than a tenth above or below last month. The tenth and the three are guessed. A kind with no last month gets no sentence. The prototype's example is "dining is up this month".
+- **Left out:** the subscription to review ("Streaming bundle, $24 a month"), Caesar's savings suggestion ("set aside $150 a week") and trade ideas. The first two are words an agent writes, and `suggestions.py` and `investment_plan.py` hold the rules for the last. Points and perks on the same page are `points_perks.py`.
+- **Company stock never gets a trade idea** (`trade_ideas: False` on its row), matching `investment_plan.py`, which leaves it out of the plan.

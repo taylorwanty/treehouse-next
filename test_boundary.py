@@ -341,6 +341,22 @@ def trello_calls(marks):
         ('board', 'list', 'card', 'deal', 'proposal')
 
 
+def money_calls(marks):
+    import money_overview as m
+    accounts = [with_mark(dict(id='a1', label='Checking', kind='cash', balance_cents=820000, as_of=TODAY,
+                               access='read_only', approved_on='2026-12-01'), marks, 'account')]
+    spending = [with_mark(dict(category='Dining', cents=62000, last_month_cents=40000), marks, 'spending')]
+    money = with_mark(dict(side='personal', accounts=accounts, spending=spending, spending_month='2026-12'),
+                      marks, 'money')
+    proposal = with_mark(dict(label='Savings', kind='cash', access='read_only', proposed_on=TODAY,
+                              needs_confirmation=True, needs_taylor=True), marks, 'proposal')
+    readers = dict(authorize=YES, read_money=lambda: money, today=TODAY)
+    return [lambda: m.money_overview(**readers), lambda: m.summary_for_model(**readers),
+            lambda: m.propose_connection(label='Savings', kind='cash', **readers),
+            lambda: m.confirm_connection(authorize=YES, proposal=proposal, confirmed=True, today=TODAY)], \
+        ('money', 'account', 'spending', 'proposal')
+
+
 def pipeline_move_calls(marks):
     import pipeline_move as m
     items = [with_mark(dict(id='i1', company_id='c2', kind='deal', title='Venture loan', move='passed',
@@ -382,6 +398,7 @@ def class_calls(marks):
 
 
 ONE_SIDE = dict(
+    money_overview=(money_calls, 'personal'),
     briefing_sections=(briefing_calls, 'work'),
     client_cadence=(cadence_calls, 'work'),
     pipeline_move=(pipeline_move_calls, 'work'), trello_pipeline=(trello_calls, 'work'),

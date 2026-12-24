@@ -161,6 +161,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - A reminder before an unused credit ends.
 - Investment plan: Caesar's six questions about what the money is for, then, later, two or three mixes to choose from.
 - Research opinions (a newsletter's list, a view on a kind of holding), kept apart from his own decisions.
+- Money, a later idea: every account he has said yes to with its balance and date, everything together, his investments with each one's share, spending this month by kind, and the accounts still waiting for his OK.
 
 ### Rules
 - Caesar only and read-only. Nothing is redeemed, booked, bought, sold or moved: `points_perks.points_perks()`, `investment_plan.plan_state()`.
@@ -172,12 +173,15 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - No comparison of what he owns against a target is shown until his own plan exists. Holdings are not even read before then: `investment_plan.plan_state()`.
 - Choosing a mix is his own tap and moves nothing: `investment_plan.choose_mix()`.
 - An opinion can be reviewed later or asked about. It never becomes a trade. Company stock is left out: `investment_plan.plan_state()`.
+- Money: every account is read-only, and one that says otherwise stops the page. An account without the day he said yes is not shown and not added up. A reader hands over one total per account and per kind of spending; a record carrying an account number, a transaction, a holding or a sign-in detail is refused whole. A total is given only when every part of it is known, with the date of its oldest part; nothing is estimated. Company stock is shown and never gets a trade idea: `money_overview.money_overview()`.
+- Caesar's AI model gets at most three short sentences, such as "Dining is up this month", with no amount, account or date: `money_overview.summary_for_model()`.
+- Connecting an account is asked one at a time and changes nothing; only his exact yes hands back a record of his OK, always read-only. He sets the connection up himself: `money_overview.propose_connection()`, `money_overview.confirm_connection()`.
 
 ### Still to supply
 - Caesar: readers for balances, credits, his answers, the offered mixes, his choice and research opinions; and the saving of each answer.
 - The mixes themselves, each saying what it gives up. No module here writes one.
 - The Android screens. There is no Kotlin draft.
-- Not built (build plan stage 5, after separate protected storage exists): accounts, holdings, spending and subscriptions.
+- Money has rules only (`money_overview.py`). Still needed before any of it shows a real number: separate protected storage (build plan stage 5), Taylor's OK for each account, and the program on the Mac that adds each account up. Not built at all: holdings, subscriptions to review, and Caesar's savings suggestions.
 
 ### Done when (on the Pixel)
 1. Open Points and perks. *Credits are listed with the one ending soonest first, each with an end date and what is left. Each balance shows where the number came from and its date, and no dollar value.*
