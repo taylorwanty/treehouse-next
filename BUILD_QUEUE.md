@@ -89,7 +89,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 
 ## Gaps from the build spec (queued Dec 24, about 09:40 PT; Taylor: "in favor of all of the above")
 These are prototype features with no code behind them, listed at the end of `spec/work.md`. Neither needs a new connection.
-- [ ] `pipeline_move.py`: "Move to pipeline" on a funded company page. Proposes one new deal at the first stage for a company that has none open; Taylor confirms and the caller saves it; a company already in the pipeline, or one he passed on, is not proposed again without his say. Punch only. Add it to `ONE_SIDE` in `test_boundary.py` and to `spec/work.md` (move it out of the gaps list).
+- [ ] `pipeline_move.py`: "Move to pipeline" on a funded company page. Proposes one new deal at the first stage for a company that has none open; Taylor confirms and the caller saves it; a company already in the pipeline, or one he passed on, is not proposed again without his say. Punch only. Add it to `ONE_SIDE` in `test_boundary.py` and to `spec/work.md` (move it out of the gaps list). (in progress since 2026-12-24 17:52 UTC)
 - [ ] `client_cadence.py`: quarterly calls and investor check-ins that come up by themselves when due. From each client's last call and last investor check-in dates, works out what is due, due soon or late, and hands back the items `client_items.py` already shows (`quarterly_call`, `investor_check_in`); one open item per client per kind, never a duplicate. Punch only. Record the guessed interval in `ASSUMPTIONS.md`. Add it to `ONE_SIDE` and to `spec/work.md`.
 
 ## Blocked
