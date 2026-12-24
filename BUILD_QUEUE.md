@@ -31,7 +31,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `trip_plan.py`: plan from a reminder, existing-trip check, debrief lessons applied to the next plan (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [x] `client_items.py`: a client with several open items; one record per action (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [x] `projects.py`: project status, chats grouped per project (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
-- [ ] `points_perks.py`: balances, credits with end dates, reminders before they end (in progress since 2026-12-24T15:29Z)
+- [x] `points_perks.py`: balances, credits with end dates, reminders before they end (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [ ] `work_rhythm.py`: daily work rhythm tracked from activity (Briefing read, reach-outs sent, meetings recapped, moves cleared); no manual ticking (in progress since 2026-12-24T15:30Z)
 
 ## Tools

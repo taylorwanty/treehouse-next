@@ -85,3 +85,12 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **What a new project chat knows:** name, status, next step and decisions. The prototype also says "files"; no file list exists yet, so none is passed.
 - **Saving.** `new_chat` returns the chat for the caller to save; where project chats are stored in the live app is unknown. A chat's `project` field is assumed to be how the grouping is kept.
 - **Chat contents** are never read here: a chat is an id, a title and a time.
+
+## points_perks.py
+- **Not in the live app.** Money has no storage yet; the build plan puts separate protected storage first. This file only shapes and sorts what Caesar's readers hand it. Where balances and credits will be kept is undecided.
+- **Source of numbers.** What Taylor tells Caesar or a screenshot, each with a date. Guessed: a balance older than 90 days is marked as possibly out of date.
+- **Amounts** are whole cents and points are whole numbers. A perk with no dollar value (a free night) has no amount.
+- **"Ends soon"** means 30 days or fewer. Guessed.
+- **Reminders** at 30, 7 and 1 days before a credit ends, one per step, and a step missed while the Mac was off is offered once when Caesar is back. Guessed; Taylor only said "before a credit expires". The caller must save the date each reminder was offered.
+- **Points or cash** shows cents per point after fees, whether the balance covers it and how old the balance is. It ranks and never chooses. The points price of a flight or room must be looked up by Caesar when asked; nothing here looks anything up.
+- **Card benefits.** The date Caesar last checked the card's own page is carried through and shown; the check itself is not here.

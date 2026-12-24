@@ -1,0 +1,148 @@
+"""Unmounted Caesar reader. Loyalty balances, card credits that end, and reminders.
+
+Personal side only: never call this from a Punch route.
+
+Rules (Taylor, Dec 24):
+- Read-only. Nothing is booked, redeemed, bought or moved. Every reminder and
+  comparison is a suggestion that waits for Taylor.
+- Balances come from what he tells Caesar or a screenshot, so each one shows
+  its source and date, and an old one is marked as possibly out of date.
+- A credit that is unused, or partly used, gets a reminder before it ends.
+- Comparing points with cash shows the numbers. It ranks; it does not choose.
+"""
+from datetime import date
+
+KINDS = ('card_points', 'hotel_points', 'airline_miles')
+SOURCES = ('told', 'screenshot')
+REMIND_AT = (30, 7, 1)   # days before a credit ends
+SOON_DAYS = 30
+STALE_DAYS = 90
+
+
+def _date(text):
+    day = date.fromisoformat(text)
+    if day.isoformat() != text:
+        raise ValueError('invalid date')
+    return day
+
+
+def _whole(value, name):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError('%s must be a whole number, 0 or more' % name)
+    return value
+
+
+def credit_state(credit, today):
+    """credit: {'amount_cents': int or None, 'used_cents': int, 'ends': 'YYYY-MM-DD', 'marked_used': bool}
+    amount_cents None is a perk with no dollar value, such as a free night.
+    Returns {'state': 'used' | 'ended' | 'ends_soon' | 'open', 'left_cents': int or None, 'days_left': int}."""
+    now, ends = _date(today), _date(credit['ends'])
+    amount = credit.get('amount_cents')
+    used = _whole(credit.get('used_cents', 0), 'used_cents')
+    left = None
+    if amount is not None:
+        if used > _whole(amount, 'amount_cents'):
+            raise ValueError('used more than the credit')
+        left = amount - used
+    days = (ends - now).days
+    if credit.get('marked_used') is True or left == 0:
+        state, left = 'used', (0 if left is not None else None)
+    elif days < 0:
+        state = 'ended'
+    else:
+        state = 'ends_soon' if days <= SOON_DAYS else 'open'
+    return dict(state=state, left_cents=left, days_left=days)
+
+
+def reminder_due(credit, today):
+    """True when a reminder should be offered today. One reminder per step (30, 7 and 1
+    days before the end). credit['last_reminded'] is the date of the last one, or None.
+    A step missed while Caesar was off is caught up once, not once per missed step."""
+    s = credit_state(credit, today)
+    if s['state'] in ('used', 'ended'):
+        return False
+    passed = [n for n in REMIND_AT if s['days_left'] <= n]
+    if not passed:
+        return False
+    last = credit.get('last_reminded')
+    if last is None:
+        return True
+    left_then = (_date(credit['ends']) - _date(last)).days
+    return left_then > min(passed)
+
+
+def points_perks(*, authorize, read_balances, read_credits, today):
+    """read_balances() -> [{'id', 'program', 'kind', 'balance': int, 'as_of': date, 'source': 'told' | 'screenshot'}]
+    read_credits() -> [{'id', 'name', 'card', 'amount_cents', 'used_cents', 'ends', 'marked_used',
+                        'last_reminded': date or None, 'benefit_checked': date the card's own page was checked, or None}]
+
+    Returns {'credits': [{'id', 'name', 'card', 'state', 'left_cents', 'days_left', 'ends', 'benefit_checked'}],
+             'ending_soon': count, 'reminders': [{'credit_id', 'days_left', 'ends', 'needs_taylor': True}],
+             'balances': [{'id', 'program', 'kind', 'balance', 'as_of', 'source', 'stale': bool}]}
+    Credits: ending soonest first, then used, then ended.
+    """
+    if authorize() is not True:
+        raise PermissionError('owner required')
+    now = _date(today)
+    credits, reminders, seen = [], [], set()
+    for c in read_credits():
+        if c['id'] in seen:
+            raise ValueError('duplicate credit')
+        seen.add(c['id'])
+        if c.get('benefit_checked'):
+            _date(c['benefit_checked'])
+        s = credit_state(c, today)
+        credits.append(dict(id=c['id'], name=c['name'], card=c['card'], ends=c['ends'],
+                            benefit_checked=c.get('benefit_checked'), **s))
+        if reminder_due(c, today):
+            reminders.append(dict(credit_id=c['id'], days_left=s['days_left'], ends=c['ends'], needs_taylor=True))
+    rank = {'ends_soon': 0, 'open': 0, 'used': 1, 'ended': 2}
+    credits.sort(key=lambda c: (rank[c['state']], c['ends'], str(c['id'])))
+    reminders.sort(key=lambda r: (r['days_left'], str(r['credit_id'])))
+
+    balances, seen = [], set()
+    for b in read_balances():
+        if b['id'] in seen:
+            raise ValueError('duplicate balance')
+        seen.add(b['id'])
+        if b['kind'] not in KINDS or b['source'] not in SOURCES:
+            raise ValueError('unknown balance kind or source')
+        age = (now - _date(b['as_of'])).days
+        if age < 0:
+            raise ValueError('balance dated in the future')
+        balances.append(dict(id=b['id'], program=b['program'], kind=b['kind'], balance=_whole(b['balance'], 'balance'),
+                             as_of=b['as_of'], source=b['source'], stale=age > STALE_DAYS))
+    balances.sort(key=lambda b: (KINDS.index(b['kind']), str(b['id'])))
+    return dict(credits=credits, ending_soon=sum(c['state'] == 'ends_soon' for c in credits),
+                reminders=reminders, balances=balances)
+
+
+def compare(cash_cents, options, balances):
+    """Points or cash for one trip cost. Shows the numbers; Taylor decides and books it himself.
+    options: [{'balance_id', 'points': int, 'fees_cents': int}]   what each program would charge
+    balances: the 'balances' list from points_perks()
+    Returns {'cash_cents', 'options': [{'balance_id', 'program', 'points', 'fees_cents',
+             'cents_per_point': to one decimal, 'enough': bool, 'short_by': int, 'as_of', 'stale'}],
+             'needs_taylor': True}, best value per point first. An option that saves nothing is left out.
+    """
+    cash = _whole(cash_cents, 'cash_cents')
+    have = {b['id']: b for b in balances}
+    rows = []
+    for o in options:
+        b = have.get(o['balance_id'])
+        if b is None:
+            raise ValueError('unknown balance')
+        points, fees = _whole(o['points'], 'points'), _whole(o.get('fees_cents', 0), 'fees_cents')
+        if points == 0:
+            raise ValueError('points must be more than 0')
+        saved = cash - fees
+        if saved <= 0:
+            continue
+        rows.append(dict(balance_id=b['id'], program=b['program'], points=points, fees_cents=fees,
+                         cents_per_point=round(saved / points, 1), enough=b['balance'] >= points,
+                         short_by=max(0, points - b['balance']), as_of=b['as_of'], stale=b['stale'],
+                         _value=saved / points))
+    rows.sort(key=lambda r: (-r['_value'], str(r['balance_id'])))
+    for r in rows:
+        del r['_value']
+    return dict(cash_cents=cash, options=rows, needs_taylor=True)
