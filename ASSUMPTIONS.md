@@ -22,3 +22,13 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Sent messages.** One count while waiting, then each returns once after seven days without a reply (Taylor's "return after a week"), in any part of the day, then goes back into the count. How a reply is detected is Punch's reader's job and is not known.
 - **Limit of three** returning items at a time, from "about three a day" in the build plan; the rest are listed as `held`. Guessed.
 - **Dismiss** is forever; **snooze** to a later day means the item lapses (except sent messages, which stay in the count).
+
+## meeting_prep.py
+- **Where it runs.** Guessed: beside the existing `release/meeting_prep_projection.py`, which today returns one verified brief as text. This piece needs the brief in parts (goal, commitments, bring up, topics, last time). Whether Punch's pre-meeting skill can supply parts, or only text, is not known. It does not replace the existing projection.
+- **It writes no words.** Punch's reader supplies the goal, the questions and the reason each topic fits. This piece only checks, trims and orders.
+- **Section order** is the prototype's meeting page: Goal, Still open from last time, Bring up, Worth mentioning, last time. Empty sections are left out; with nothing at all, no prep is shown.
+- **Commitments**: yours before theirs, oldest first. Guessed. Each must carry a source.
+- **One record per action.** A commitment or bring-up item that is also a task carries `task_id`. A bring-up item whose task is already an open commitment is not listed twice. The live task id format is unknown.
+- **Topics**: two at most, newest first; each must end as a question, carry a source, a date and Punch's reason it fits. Older than seven days is dropped (guessed).
+- **Awkward openers.** The review names only layoffs. Guessed list of tags: layoffs, lawsuit, investigation, death, departure, down_round, missed_payment; plus a small word check on untagged questions. Taylor to confirm the list.
+- **Bring-up ticks** (`done`) are passed through; where the tick is saved in the live app is unknown.
