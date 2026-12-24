@@ -648,3 +648,15 @@ Still **not compiled**. Guesses until the Kotlin is built on the Mac and Taylor 
 - **Health storage and Money are gated.** Nothing here stores a health row or a balance. Where health rows are kept still waits on Taylor's approval of health storage, and Money waits on him for storage and every connection.
 - **The habit rows now exist twice.** The Act match pass, running at the same time in another session, drew Act's Daily view with its own habit rows (`ActContent.kt`, reading `HabitRow` and `HabitsTodayResponse` in `ActRules.kt`). `DailyHabitsContent.kt` here draws the same rows from plain values (its row is named `DailyHabitLine` so the two do not clash), and adds the state for a habit that could not be read. Punch keeps one: most likely Act's, which already reads the reply, with the not-read state brought across. Two versions must not both ship.
 - **Not checked:** large font settings (the rings' numbers and the chart's labels have fixed room), TalkBack labels for the drawings, and a week with fewer than seven days of data (missing days leave a gap in the line).
+
+## Preview app (Dec 24)
+`android/preview/` and `android/PREVIEW_APP.md`. **Not compiled**, like the drafts it shows. Guesses, for Punch, most likely to matter first:
+- **Opening a preview by name.** The list starts the Compose tooling's `PreviewActivity` with the preview's full name under the key `composable`. That is how Android Studio runs a preview on a phone, and it is written from memory of the library, not read from the version the app uses. Whether it opens a `private` preview function is part of the same guess; every preview in the drafts is private.
+- **Adding the drafts to the build** with `sourceSets.getByName("main").java.directories.add(...)`, after the way `app/build.gradle.kts` adds a folder on the Dec 18 branch (f22d1c4). The drafts are copied by name from `:app` into the preview app's build folder first (`syncDrafts`), so only the files in `drafts.txt` come along.
+- **The stand-ins** (`AgentRoute`, `V83ShellMode`, `CommandCard`, `ExpressiveButton`, `ExpressiveTextButton`, `MAX_CHAT_ATTACHMENT_BYTES`) are written down from the Dec 18 branch. The two buttons draw the plain Material button, so a draft that still uses them will look a little different here from the real app. `V83ShellMode` carries only its three entries and `label`.
+- **The plugin and library names** are the Dec 18 branch's catalog names (`libs.plugins.android.application` and so on). If the catalog has changed by 2.4.40 the build file needs the new names.
+- **The Compose tooling library is in the app itself**, not only in debug builds as in the real app, because opening previews is all this app does. That library is why step 4 builds the debug kind.
+- **It is signed with the Mac's own debug key.** No signing settings are named in its build file, so it never reads Taylor's private key.
+- **No launcher picture.** It shows Android's default one.
+- **`android/preview/preview_list.py` is a build helper, not a Treehouse module**: it reads and writes files, which no module here may, so it sits outside `tools/` and has no row in `HANDOFF_FOR_PUNCH.md` or `MOUNTING.md`.
+

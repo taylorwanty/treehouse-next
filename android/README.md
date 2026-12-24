@@ -191,3 +191,7 @@ How they are built:
 - **Money is still a later idea.** The page is the look only. Storage, each connection and the program that adds accounts up all wait on Taylor; Health waits on his approval of health storage.
 
 Where a page differs from its picture, and why, is in `design/NOTES.md` under "Match pass, personal". Guesses are in `ASSUMPTIONS.md` under "Android match pass, personal".
+
+## Preview app (Dec 24)
+`preview/` is a separate small app, "Treehouse Preview", that lists every drafted screen and opens each draft's own `@Preview` with the prototype's made-up data. Own app id (`com.taylorwanty.treehouse.preview`), no network permission, none of the real app's code. **Not compiled.** What it is and exactly what to run: `PREVIEW_APP.md` in this folder.
+
