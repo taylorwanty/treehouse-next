@@ -660,3 +660,27 @@ Still **not compiled**. Guesses until the Kotlin is built on the Mac and Taylor 
 - **No launcher picture.** It shows Android's default one.
 - **`android/preview/preview_list.py` is a build helper, not a Treehouse module**: it reads and writes files, which no module here may, so it sits outside `tools/` and has no row in `HANDOFF_FOR_PUNCH.md` or `MOUNTING.md`.
 
+## Calendar day and family drafts
+Written Dec 24 for the queue item split off from the match pass on meetings, calendar and trips. Two screens that had no draft now have one: the calendar's "Today and next" (`CalendarDayRules.kt`, `CalendarDayContent.kt`, picture 31) and Family and friends with one person's page (`FamilyPageRules.kt`, `FamilyPageContent.kt`, picture 34). Both are **not compiled**: nothing here has been built, run or seen on a phone. The trip page (picture 33) is still not drafted; it waits on the question at the end of the section above.
+
+**Guesses**
+- **The reply for "Today and next" is a new shape.** No Python module here returns that page. `CalendarDayResponse` (a scope, a list of events with id, side, start, all-day and a meeting id, and the same work-copy and personal fields the week sends) is a guess for Punch and Caesar to agree, modelled on `calendar_week.py`. Like the week, it carries no titles: work and personal titles are handed in as two maps.
+- **A trip's row is a new shape too.** `TripSummary` is what `trip_plan.py` saves for a trip, with `left` (the steps `steps_left()` says are still to do) and, for a work trip, a count of people to see (from `trip_people.py`). No one function returns it. Work trips and personal trips are handed in as two lists so neither travels with the other.
+- **Ids are text.** `family_notes.py` allows an id to be text or a whole number. The Kotlin reads text; whether the shared reader takes a number for a text field was not checked.
+- **A meeting today** is drawn as on Home (time over the title, who and what to raise under it, an arrow, no side word). A meeting on a later day is a plain row with "Work" and still opens its page. The prototype has no later meeting to compare with.
+- **The line under a meeting** ("Sam Ortega, CFO · 2 things to raise") is handed in by the caller, by meeting id. Who the meeting is with is not in the prep reply.
+- **Rows are in time order**, whatever order the reply has them in, with an all-day event first in its day. The prototype's five rows are in that order.
+- **How far ahead "Next" looks** is the server's choice. The label says "Next 6 months" as the prototype does; the draft takes at most 20 rows and refuses more. Both numbers are guesses.
+- **The label "Calendar and trips · Next 6 months" is in the personal colour** in every view, because the prototype files the calendar under Personal.
+- **The "Trips" card is left out when there are no trips to show.** The prototype always has one.
+- **"No hotel yet"** and **"1 person to see"** follow the prototype's pattern; it shows only "No flight or hotel yet", "No flight yet" and "3 people to see". Meetings still to set up are not said on a row: the prototype says how many people there are to see instead.
+- **"Birthday on Sat, Jan 16"** when no year is on record, and **"Turns 8 today" / "Birthday today"** on the day. The prototype shows only "Turns 8 on Sat, Jan 16".
+- **"Last saw" and "Last wrote"** beside the prototype's "Last called"; **"Last contact Dec 6"** when how is not on record and **"Never contacted"**, both borrowed from the prototype's people rows. A date in another year gets its year.
+- **"1 gift idea saved"** and the label **"Family and friends · 1 gift idea"**; with none, the label is the title alone.
+- **Given before.** The prototype reads "Last birthday: building bricks" and "Christmas: dinosaur book". The reply says only birthday, holiday or other, with a date, so the draft reads "Birthday 2026: building bricks", "Holiday 2025: dinosaur book", and a date for anything else. This does not match the prototype's words; matching them would need the holiday's name in the record.
+- **Added to tasks** is shown, small and dim, in place of "Pick" on an idea already picked. The prototype has no picture of that; the words are the start of its toast ("Added to tasks. Nothing was bought.").
+- **A person with no birthday** shows the last-contact line under the name instead.
+- **"What you’ve noted" is always drawn**, as in the prototype, even with nothing under it. "Coming up" and "Keep in touch" are left out when empty.
+- **The quiet lines** "Your calendar is unavailable right now.", "Family and friends is unavailable right now." and "This page is unavailable right now." are not in the prototype.
+- **`CalendarPageHead`** (label, title and the "Today and next / This week" switch) is drawn by the page that holds both views, above this screen or `CalendarWeekContent`. That page, and remembering which view was open, is Punch's to wire.
+- **The arrow, the rows and the previews** follow the same choices as the match pass above: the app's right-arrow icon, rows drawn in each file for the last-row spacing, previews at the foot of each screen's file.

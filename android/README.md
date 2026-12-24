@@ -195,3 +195,16 @@ Where a page differs from its picture, and why, is in `design/NOTES.md` under "M
 ## Preview app (Dec 24)
 `preview/` is a separate small app, "Treehouse Preview", that lists every drafted screen and opens each draft's own `@Preview` with the prototype's made-up data. Own app id (`com.taylorwanty.treehouse.preview`), no network permission, none of the real app's code. **Not compiled.** What it is and exactly what to run: `PREVIEW_APP.md` in this folder.
 
+## Calendar day and family (Dec 24)
+Two screens that had no draft, written to the prototype as new files. **Not compiled**, and their JUnit tests have never been run.
+
+| Screen | Rules (pure, tested) | Screen (thin, untested) | Reads the reply of |
+|---|---|---|---|
+| Calendar, "Today and next" (picture 31) | `CalendarDayRules.kt` | `CalendarDayContent.kt`, with `CalendarPageHead` for the top of both calendar views | a new shape, `CalendarDayResponse`; trips as `TripSummary` rows (also new) |
+| Family and friends, and one person (picture 34) | `FamilyPageRules.kt` | `FamilyPageContent.kt`: `FamilyPageContent` and `FamilyPersonContent` | `family_notes.py` (`family_page`, `person_page`) |
+
+- Family is Caesar's: both rules refuse any other agent, and a work trip handed in with family refuses the page. "Pick" hands the tap back; `family_notes.pick_gift()` answers with a task for Taylor to confirm. Nothing is ordered or bought.
+- The calendar takes work titles, personal titles, work trips and personal trips as four separate values, so nothing from one side travels with the other. `tripRowView` makes a trip's row for both screens.
+- Every colour and size is a `TreehouseTokens` value and the cards are `PrototypeCard`. Three previews in each screen file.
+- `test_calendar_day_family.py` holds the words to the prototype, the family side to Caesar, and the previews to the prototype's data and to what `family_notes.py` and `trip_plan.py` give for it. Guesses are in `ASSUMPTIONS.md` under "Calendar day and family drafts".
+- Still no draft: the trip page (picture 33). Next item in `BUILD_QUEUE.md`.

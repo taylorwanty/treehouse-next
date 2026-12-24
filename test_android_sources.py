@@ -25,6 +25,8 @@ SCREENS += ('Act', 'News', 'ChatBox')
 MATCH_MAIN += ('PersonalPagesRules.kt', 'HealthTodayContent.kt', 'MoneyContent.kt', 'InvestmentCheckContent.kt',
                'DailyHabitsContent.kt', 'PersonalPreviews.kt')
 MATCH_TEST += ('PersonalPagesRulesTest.kt',)
+# The three screens that had no draft (Dec 24): calendar "Today and next" and Family and friends. The trip page is still to come.
+SCREENS += ('CalendarDay', 'FamilyPage')
 PAIRS = {'(': ')', '[': ']', '{': '}'}
 
 

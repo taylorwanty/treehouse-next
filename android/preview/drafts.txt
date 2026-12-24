@@ -9,6 +9,8 @@ com/m57/hermescontrol/ui/shell/BestWayInContent.kt
 com/m57/hermescontrol/ui/shell/BestWayInRules.kt
 com/m57/hermescontrol/ui/shell/BriefingMatchContent.kt
 com/m57/hermescontrol/ui/shell/BriefingMatchRules.kt
+com/m57/hermescontrol/ui/shell/CalendarDayContent.kt
+com/m57/hermescontrol/ui/shell/CalendarDayRules.kt
 com/m57/hermescontrol/ui/shell/CalendarWeekContent.kt
 com/m57/hermescontrol/ui/shell/CalendarWeekRules.kt
 com/m57/hermescontrol/ui/shell/ChatAttachContent.kt
@@ -24,6 +26,8 @@ com/m57/hermescontrol/ui/shell/DailyHabitsContent.kt
 com/m57/hermescontrol/ui/shell/DealPageContent.kt
 com/m57/hermescontrol/ui/shell/DealPageRules.kt
 com/m57/hermescontrol/ui/shell/DealsLook.kt
+com/m57/hermescontrol/ui/shell/FamilyPageContent.kt
+com/m57/hermescontrol/ui/shell/FamilyPageRules.kt
 com/m57/hermescontrol/ui/shell/FundedCompanyContent.kt
 com/m57/hermescontrol/ui/shell/HealthTodayContent.kt
 com/m57/hermescontrol/ui/shell/HomeMatchContent.kt
