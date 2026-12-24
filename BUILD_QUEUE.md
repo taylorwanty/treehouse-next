@@ -50,7 +50,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `colleagues.py`: colleague pages: their companies, investors they know, Taylor's notes; relationship manager on each portfolio company (written and logic-tested, Dec 24; matched by name; guesses in `ASSUMPTIONS.md`)
 - [x] `investment_plan.py`: Caesar's six planning questions; no comparison shown until Taylor's own plan exists; opinions kept apart from decisions (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [ ] `status_pages.py`: Connections (working or not, last worked), Routines (ran or missed), Usage (per agent; "reported by you" when it cannot be read) (in progress since 2026-12-24 16:00 UTC)
-- [ ] `offline_states.py`: saved on phone, sent, done, needs attention; last refresh time; nothing external replayed after reconnecting
+- [ ] `offline_states.py`: saved on phone, sent, done, needs attention; last refresh time; nothing external replayed after reconnecting (in progress since 2026-12-24 16:01 UTC)
 - [ ] `family_notes.py`: birthdays, gift ideas, past gifts and notes, Caesar only
 
 ## Review (do these with fresh eyes; change code only where a test proves the problem)
