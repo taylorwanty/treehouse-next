@@ -21,6 +21,10 @@ MATCH_TEST = ('CompanyPagesRulesTest.kt',)
 # Added by the match pass on Act, News and Chat (Dec 24), each with rules, a screen and a test,
 # and held to the prototype by test_match_act_news_chat.py.
 SCREENS += ('Act', 'News', 'ChatBox')
+# And by the match pass on the personal pages (Dec 24), held to the prototype by test_match_personal.py.
+MATCH_MAIN += ('PersonalPagesRules.kt', 'HealthTodayContent.kt', 'MoneyContent.kt', 'InvestmentCheckContent.kt',
+               'DailyHabitsContent.kt', 'PersonalPreviews.kt')
+MATCH_TEST += ('PersonalPagesRulesTest.kt',)
 PAIRS = {'(': ')', '[': ']', '{': '}'}
 
 

@@ -172,3 +172,22 @@ Six new files in `ui/shell` and three tests, **not compiled**, the JUnit tests n
 - To look at them on the Mac: copy the files in with `TreehouseTokens.kt`, open one in Android Studio and use the preview pane, or run `./gradlew :app:testDebugUnitTest --tests "*ActRulesTest" --tests "*NewsRulesTest" --tests "*ChatBoxRulesTest"` for the rules.
 - `test_match_act_news_chat.py` holds the words, the order of the cards and the token each piece uses to `design/prototype.html`. Guesses are in `ASSUMPTIONS.md` under "Match pass: Act, News and Chat".
 
+## Match pass, personal (Dec 24)
+The queue item "Kotlin match pass, personal". There were no drafts of these pages, so all of it is new, written from the prototype's markup and styles and the pictures `35`, `36`, `37` and `40`. Still **not compiled**, and no Kotlin test has been run. Nobody has seen any of it on a screen. These pages are Caesar's: mount them only behind the personal owner check, never from a Punch route.
+
+| Picture | Page | File |
+|---|---|---|
+| `35` | Health, the Today view: three rings, sleep line, Caesar's class card, the week of recovery, compared with your usual, tonight, quick check-in | `HealthTodayContent.kt` |
+| `36` | Investment check: the plan card, the mix against the plan (only once he has a plan), what stands out, the two lists | `InvestmentCheckContent.kt` |
+| `37` | Money: Points and perks, everything together, investments, how this would stay private, spending | `MoneyContent.kt` |
+| `40` | The five habits and the week's workouts, as rows for the habits sheet to place. Act's Daily view has its own habit rows in `ActContent.kt`, written by the Act pass at the same time: keep one of the two | `DailyHabitsContent.kt` |
+
+Also new: `PersonalPagesRules.kt` with `PersonalPagesRulesTest.kt` (the wording and number rules, pure; the test is not run) and `PersonalPreviews.kt` (seven previews with the prototype's made-up data, at least one for each picture).
+
+How they are built:
+- **One set of values.** Every colour, text style and size on these four pages comes from `TreehouseTokens.kt`, or from the pieces in `DealsLook.kt` (card, row, buttons, tag); no page writes a number of its own.
+- **Plain values in, taps out.** Each page takes values Caesar's reader fills from `health_day.py`, `class_suggestion.py`, `investment_plan.py`, `money_overview.py`, `points_perks.py` and `daily_habits.py`. No file here fetches, and no reply shape is set.
+- **Not drawn:** Health's Training and Food views (queued as their own item; the two words in the switch hand the tap back), the Subscriptions card on Money, and the prototype's dashed "Preview: a low-recovery day" button, which belongs to the prototype.
+- **Money is still a later idea.** The page is the look only. Storage, each connection and the program that adds accounts up all wait on Taylor; Health waits on his approval of health storage.
+
+Where a page differs from its picture, and why, is in `design/NOTES.md` under "Match pass, personal". Guesses are in `ASSUMPTIONS.md` under "Android match pass, personal".

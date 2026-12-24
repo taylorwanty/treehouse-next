@@ -49,7 +49,8 @@ class Names(TestCase):
         shell = [p for p in MAIN if p.parent.name == 'shell']
         # 22 and 11, and the 7 and 1 the match pass on companies and deals added, and the 4 and 2 the sheets and status pass added (Dec 24).
         # And the 6 and 3 the match pass on Act, News and Chat added (Dec 24).
-        self.assertEqual((len(shell), len(TESTS)), (22 + 7 + 4 + 6, 11 + 1 + 2 + 3))
+        # And the 6 and 1 the match pass on the personal pages added (Dec 24).
+        self.assertEqual((len(shell), len(TESTS)), (22 + 7 + 4 + 6 + 6, 11 + 1 + 2 + 3 + 1))
         self.assertEqual([p.name for p in MAIN if p not in shell], ['TreehouseTokens.kt'])
 
     def test_the_only_app_code_imported_is_what_the_reference_branch_declares(self):

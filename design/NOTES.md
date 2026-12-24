@@ -61,3 +61,17 @@ Where the Kotlin drafts for these screens still differ from the prototype. Each 
 | All screens | Nothing for a reply that cannot be trusted | One quiet "… is unavailable right now." line | The app's existing pattern |
 
 For Taylor: the first two rows are the only place his taps work differently from the prototype. If he would rather a stage move at once with Undo, as the prototype does, that is a change to the rule in the queue, not to this code alone.
+
+## Match pass, personal (Dec 24)
+Where the Kotlin drafts of the personal pages differ from the prototype. Each follows a decision already written in `BUILD_QUEUE.md` or a fact the modules do not have. The Kotlin is not compiled.
+
+| Page | What the prototype shows | What the draft shows | Why |
+|---|---|---|---|
+| Money | "Travel card · About $1,260 toward travel", "About 5 free nights", "About one round trip in the US" | The program only: "Travel card" | Taylor, Dec 24: the balance only, no value until he gives Caesar a rate |
+| Money | "Made-up numbers." before the line about where balances come from | The line without those two words | The app's numbers are his own |
+| Money | A Subscriptions card with an idea to review | Not drawn | It is one of the prototype's Act ideas; no module here supplies it |
+| Health | "Steps so far" as a third row under Compared with your usual | Two rows | The file he downloads has no steps (`health_day.py`) |
+| Health | On a low day the button reads "See yoga times" | No buttons on a low day unless there is a class to open; the button always reads "View class" | The queue: "View class" only, never book |
+| Health | A dashed "Preview: a low-recovery day" button | Not drawn | It switches the prototype's sample data; it is not part of the app |
+| Health | Training and Food views | Not drawn; queued | Out of this run's time; no reference picture exists for either |
+| Habits | Every habit is ticked or not | A habit that could not be read says "Not known right now" and cannot be tapped | `daily_habits.py` never shows not-read as not-done |
