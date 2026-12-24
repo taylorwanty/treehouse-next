@@ -120,6 +120,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - The week's workout count, kept apart from the habits, with his target when he has set one.
 - One line on Home: "Habits 2/5 · Workouts 1/3 this week".
 - Today: three readings (Sleep, Recovery, Recent load), each beside his usual and with the time it was last updated; last night in a line ("Slept 7h 05m. Sleep debt is 40 min."); heart rate variability and resting heart rate tagged Normal or Watch; recovery for the last seven days; tonight's lights-out.
+- At most one class card from Caesar: "F45 upper body at 5:30 PM may fit your day", the reason, "View class" and "Not today".
 
 ### Rules
 - Caesar only. Today only: nothing is overdue, yesterday's unticked habit is not shown, and no streak is kept: `daily_habits.habits_today()`.
@@ -130,6 +131,8 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - It reads yes or no check-ins and workout kinds only, never a journal entry.
 - The file Taylor downloads from Whoop becomes one row per day: recovery, sleep, load and heart-rate variability. A bad row is reported with its line and left out, never guessed; an empty cell is "not known", never zero. Nothing is connected and nothing is saved: `whoop_csv.read_whoop_file()`.
 - The Today view is built from those rows as they are, and no name in it belongs to one band. Sleep and Recovery are today's row; Recent load is yesterday's, the last full day. His usual is his own average over the 28 days before, and with fewer than 7 of them there is no usual. A reading more than a tenth worse than usual is tagged Watch. Sleep debt is the device's figure when the row has one, otherwise last night's shortfall, marked estimated. Lights-out is worked back from his own wake-up time and moves earlier, by at most an hour, only when sleep debt is an hour or more; with no wake-up time there is no suggestion. No row for today reads "Not known right now": `health_day.health_today()`.
+- A class "may fit" only when it is today, where he is, and clear on his personal calendar with 30 minutes either side. Nothing on a rest day, once the weekly goal is met, or after "Not today". A low recovery reading from today holds a hard class back. Every reason ends "Based on the calendar Treehouse can see.": `class_suggestion.class_suggestion()`, `class_suggestion.decline()`.
+- "View class" opens the class and says whether his personal calendar is clear; work is not covered. It never books: `class_suggestion.view_class()`.
 
 ### Still to supply
 - Caesar: a reader for today's check-ins and the week's workouts, and the saving of each tap.
@@ -138,6 +141,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - Not in this repository (the existing app, or a later stage of the build plan): meal logging and groceries, workout suggestions from recovery.
 - Taylor: his approval before the rows from a Whoop file are kept anywhere (new health storage), and a first real file to check the headings against.
 - Taylor: his wake-up time, and his own sleep goal if he wants one used when the file gives no sleep need. Caesar: the reader that hands the kept rows to the Today view. Steps so far, which the prototype shows, are not in the file and are not shown.
+- A source of class times that Taylor approves; until then no class is suggested. Taylor: his rest days.
 
 ### Done when (on the Pixel)
 1. Open Health, or tap the habits line on Home. *All five habits are listed in the order above, with today's state.*

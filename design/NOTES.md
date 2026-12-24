@@ -28,3 +28,11 @@ Taylor compared the two and chose the lighter one. Only the green backgrounds ch
 
 For Punch: the Kotlin drafts take their colors from the app's own theme, so nothing under `android/` changes. Matching the real app to these values is a theme change on the Mac. It has been seen only in the prototype, on the Home screen, not on the Pixel.
 
+## Class suggestion (`class_suggestion.py`, Dec 24)
+The queue says "View class" only and never book. Where that differs from the prototype, the module follows the queue.
+
+| What the prototype shows | What the module does |
+|---|---|
+| "View class" opens a sheet with "Confirm this class"; confirming signs him up (in the prototype only) and adds a prep task | The sheet shows the class and the calendar line. **No confirm button and no prep task**: signing up is his own step outside Treehouse |
+| On a low day the button reads "See yoga times" | The button always reads "View class" and opens the one gentle class that fits; with none, only the "take it easy" line shows |
+| "you haven’t done upper body in 9 days" | "No upper body logged in 9 days." |

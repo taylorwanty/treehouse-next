@@ -324,6 +324,21 @@ def cadence_calls(marks):
                               today=TODAY)], ('client', 'item')
 
 
+def class_calls(marks):
+    import class_suggestion as m
+    day = with_mark(dict(
+        side='personal', city='Newport Beach', workout_target=3, rest_days=[], declined_on=None,
+        classes=[with_mark(dict(id='k1', name='Strength class', start=TODAY + 'T17:30', end=TODAY + 'T18:15',
+                                city='Newport Beach', effort='hard', focus='Upper body',
+                                source='Typed in by Taylor', as_of=TODAY), marks, 'class')],
+        events=[with_mark(dict(id='e1', start=TODAY + 'T15:00', end=TODAY + 'T16:00'), marks, 'event')],
+        workouts=[with_mark(dict(id='w1', on='2026-12-15', focus='Upper body'), marks, 'workout')],
+        recovery=with_mark(dict(level='good', updated_at=TODAY + 'T07:10'), marks, 'recovery')), marks, 'day')
+    readers = dict(authorize=YES, read_day=lambda first, last: day, now=NOW)
+    return [lambda: m.class_suggestion(**readers), lambda: m.view_class(class_id='k1', **readers),
+            lambda: m.decline(**readers)], ('day', 'class', 'event', 'workout', 'recovery')
+
+
 ONE_SIDE = dict(
     client_cadence=(cadence_calls, 'work'),
     pipeline_move=(pipeline_move_calls, 'work'),
@@ -335,6 +350,7 @@ ONE_SIDE = dict(
     investor_page=(investor_calls, 'work'),
     points_perks=(points_calls, 'personal'), daily_habits=(habit_calls, 'personal'),
     whoop_csv=(whoop_calls, 'personal'), health_day=(health_calls, 'personal'),
+    class_suggestion=(class_calls, 'personal'),
 )
 OTHER = dict(work=PERSONAL, personal=WORK)
 MINE = dict(work=WORK, personal=PERSONAL)
@@ -732,6 +748,18 @@ class ProposalsWaitForTaylor(TestCase):
         calls = habit_calls({})[0]
         self.assertEqual(sorted(calls[2]()), ['count', 'record', 'target'])
         self.assertEqual(calls[1]()['change'], 'remove')
+
+    def test_a_class_is_only_suggested_and_viewed_never_booked(self):
+        import class_suggestion
+        calls, _ = class_calls({})
+        card, sheet, no = (call() for call in calls)
+        self.assertEqual(card['suggestion']['action'], dict(kind='open', label='View class', target='class:k1'))
+        self.assertIs(card['suggestion']['books'], False)
+        self.assertIs(sheet['books'], False)
+        self.assertIs(sheet['needs_taylor'], True)
+        self.assertEqual(sorted(no), ['agent', 'change', 'declined_on', 'line', 'side'])
+        self.assertEqual([n for n, f in inspect.getmembers(class_suggestion, inspect.isfunction)
+                          if not n.startswith('_')], ['class_suggestion', 'decline', 'view_class'])
 
     def test_a_gift_is_never_bought(self):
         got = family_calls({})[0][2]()
