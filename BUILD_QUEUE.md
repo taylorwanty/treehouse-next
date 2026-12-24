@@ -40,7 +40,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 
 ## Android (Kotlin, not compiled here)
 - [x] Read the Dec 18 branches for names and patterns; write `ASSUMPTIONS.md` (written, Dec 24: read-only notes in `android/README.md`, guesses in `ASSUMPTIONS.md` under \"Android\"; no Kotlin yet, not compiled)
-- [ ] Screens as new files: Pipeline and Portfolio, deal page, meeting page, funded company "Best way in", colleague page, calendar week, trip plan, projects, chat box with attachments (in progress since 2026-12-24 15:51 UTC)
+- [x] Screens as new files: Pipeline and Portfolio, deal page, meeting page, funded company "Best way in", colleague page, calendar week, trip plan, projects, chat box with attachments (written, Dec 24, **not compiled**: the build tools could not be downloaded, so the Kotlin was never built and its JUnit tests were written but never run. Written and logic-tested applies only to the reading checks in `test_android_sources.py`. Files and how to try them in `android/README.md`; guesses in `ASSUMPTIONS.md` under "Android screens")
 
 ## More server side (Python), added 07:55 PT Dec 24
 - [x] `capture_route.py`: quick add and chat routing to Punch or Caesar; ambiguous items need a pick before anything reaches an agent; work content never goes to Caesar to be classified (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)

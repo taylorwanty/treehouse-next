@@ -237,3 +237,21 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **No run history strip.** Taylor asked on Dec 22 for a per-day history for each routine. Not built here: the Dec 22 handoff says only about 12.5 hours of run rows are kept. Queue it once that is settled.
 - **Usage.** Which numbers each agent can read is still to be verified with Punch (design review). A number Taylor reports is shown with its date and never used for the headline line. 80 percent and over is pointed out. Guessed.
 - **Times** are text like `2026-12-24T13:30` in phone local time; the Dec 22 notes say no UTC on screen.
+
+### Android screens (written Dec 24, not compiled)
+Files are listed in `android/README.md`. Punch to confirm or correct each guess.
+- **Never compiled, Kotlin tests never run.** Maven Central was refused, so no Gradle build was possible. Expected values in the Kotlin tests were worked out by hand. Treat every file as a draft; the first compile will find mistakes.
+- **Screens take replies as parameters.** Guessed: Punch would rather add the reader, Retrofit method and navigation key himself than have them invented here. No path names are written in any Kotlin file.
+- **Reply shapes with no Python behind them yet.** The Pipeline list, Portfolio list, deal page and colleague page shapes (`PipelineResponse`, `PortfolioResponse`, `DealPageResponse`, `ColleaguePageResponse`) and their `schema` texts (`treehouse-pipeline-v1` and so on) are invented. `deal_stage.py` only supplies stage names and moves. The meeting, "Best way in", calendar, trip and projects shapes follow the Python functions' return values and carry no `schema` field, because the Python does not return one.
+- **Display text comes from Punch.** A deal's `next_step` ("Finish reviewing the data room") and `since` ("Opened 3 days ago"), and a portfolio company's `headline`, are shown as sent. The phone does not write them.
+- **A colleague's company is `move: "team"`** with `manager`, `manager_id` and `manager_office`. Guessed from the prototype; `portfolio_news.py` uses only a manager name.
+- **Dates on the meeting page and "Best way in" show as sent** (`2026-12-23`). The prototype shows friendlier dates ("Yesterday", "Nov 18"); guessed that Punch will choose the wording.
+- **Deal page asks before moving a stage or passing.** The prototype moves at once and offers Undo. Guessed that a confirm step fits "proposals always need Taylor's confirmation" better. Marking stalled does not ask, since it is easily reversed.
+- **Funded company page.** Only the "Best way in" card is new. Guessed: the rest of the page stays on the existing `ProfessionalProspectsContent`.
+- **Calendar week titles.** The Python reply holds ids and times only. Guessed: the phone asks each side for its own titles and passes two maps; an event with no title shows "Work event" or "Personal event". How the phone reaches Caesar's calendar is still not known (see above).
+- **Calendar week needs both `work_copy` and `personal: "live"` in All**, and refuses a reply whose `open_hidden` does not match what the phone works out for itself.
+- **Trip plan leaves out flight and hotel options.** The prototype lists made-up prices and links to an airline and a hotel site. Left out: prices need a real source and a checked time, and outside links are a decision for Taylor. "People to see" and the debrief prompt are also not built. A "Keep this plan" button was added, since a proposal needs a way to confirm it; the wording is a guess.
+- **Projects type names.** `TreehouseProjectRow` and `TreehouseProjectsResponse` are named that way because the Dec 18 branch already has a `ProjectRow` and a `ProjectsListResponse` elsewhere in the app.
+- **Chat attachments.** The size limit reuses the existing `MAX_CHAT_ATTACHMENT_BYTES` (10 MB on the Dec 18 branch). A photo must be an image type; a file or call recording is not type-checked. A file of unknown size is refused. Guessed: inside a project chat, an attachment goes to that project's agent whatever the switch says.
+- **Marks instead of icons.** Stage and checklist rows use plain text marks. Punch to swap in the app's icons.
+- **Names checked against one branch only.** New names were compared with `card/dynamic-home-polish2-20261218`. A clash with 2.4.36 to 2.4.40 is possible.

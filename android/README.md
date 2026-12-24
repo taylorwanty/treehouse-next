@@ -59,3 +59,28 @@ These branches are separate lines of work, not one merged app. No single branch 
 - **Chat attachments:** `data/model/Attachment.kt` and `ui/chat/components/AttachmentTray.kt`, `ChatComposer.kt`, `ChatComposerState.kt`.
 - **Quick add and capture:** `QuickAdd.kt`, `QuickAddContent.kt`, `CaptureRouting.kt`, `MeetingCapture.kt`, `MeetingUpload.kt`.
 - **Trips:** a `TRAVEL` module under Caesar that shows a status page.
+
+## Screens written on Dec 24 (drafts, not compiled)
+Kotlin for the nine screens in the queue is under `android/app/src/main/java/com/m57/hermescontrol/ui/shell/`, with JUnit tests under `android/app/src/test/java/com/m57/hermescontrol/ui/shell/`. The folders mirror the app so Punch can copy a file straight across. The build tools could not be downloaded here (Maven Central is not reachable), so **none of it has been compiled and none of the Kotlin tests have been run**.
+
+| Screen | Rules (pure, tested) | Screen (thin, untested) | Reads the reply of |
+|---|---|---|---|
+| Pipeline and Portfolio | `PipelinePortfolioRules.kt` | `PipelinePortfolioContent.kt` | `deal_stage.py` for stages; list shapes are new |
+| Deal page | `DealPageRules.kt` | `DealPageContent.kt` | `deal_stage.py` (`propose_stage`); page shape is new |
+| Meeting page | `MeetingPageRules.kt` | `MeetingPageContent.kt` | `meeting_prep.py` (`prepare`) |
+| Funded company, "Best way in" | `BestWayInRules.kt` | `BestWayInContent.kt` (one card) | `intro_paths.py` (`rank_paths`) |
+| Colleague page | `ColleaguePageRules.kt` | `ColleaguePageContent.kt` | page shape is new |
+| Calendar week | `CalendarWeekRules.kt` | `CalendarWeekContent.kt` | `calendar_week.py` (`calendar_week`) |
+| Trip plan | `TripPlanRules.kt` | `TripPlanContent.kt` | `trip_plan.py` (`start_plan`) |
+| Projects | `ProjectsRules.kt` | `ProjectsContent.kt` | `projects.py` (all three functions) |
+| Chat box with attachments | `ChatAttachRules.kt` | `ChatAttachContent.kt` (sheet body) | nothing; it decides who an attachment goes to |
+
+How they are built:
+- **Each screen takes its reply as a parameter.** No file here fetches anything: there is no server path, no Retrofit method and no `scopedPunchService` call. Punch adds the reader (`remember<Thing>(...)`), the `HermesApiService` method and the navigation key, because those live in existing files and this repository only adds new ones.
+- **Rules refuse rather than guess.** Every `<thing>View(...)` function returns null for a reply it does not fully understand, and the screen then shows one quiet "unavailable" line (the meeting page shows no prep at all).
+- **Work and personal stay apart.** Pipeline, Portfolio, deal, meeting, "Best way in" and colleague are Punch only. Trip plan and Projects take an `AgentRoute` and refuse a reply for the other side. Calendar week refuses a reply holding an event from a side the switch is not showing, and takes work and personal titles as two separate maps. A chat attachment goes to one agent; in All it asks first.
+- **Nothing sends, books or buys.** Buttons hand a tap back to the caller. Moving a deal's stage and marking it passed ask first. The trip plan has no booking buttons or outside links.
+
+What can be checked here: `test_android_sources.py` (run by `python3 -m unittest`) reads the Kotlin and checks that every screen has rules, a screen and a test; that brackets balance; that rules files import only serialization and `java.time`; that no file mentions a network library, a web address or a server path; that work-only files never name Caesar in code; and that every rule function is called by its test. It cannot tell whether the Kotlin builds.
+
+First thing for Punch: copy the files in, run `./gradlew :app:testDebugUnitTest --tests "*RulesTest"`, and fix what the compiler finds.
