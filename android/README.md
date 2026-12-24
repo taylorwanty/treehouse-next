@@ -93,3 +93,5 @@ First thing for Punch: copy the files in, run `./gradlew :app:testDebugUnitTest 
 ## Second pass over the names (Dec 24)
 Every file here was read again against this page and the reference branch (f22d1c4). No name the drafts use is missing from that branch, no name they declare is already taken in `ui/shell`, and nothing needed fixing in the Kotlin. Two statements in the notes were corrected. What was checked, and what a name check cannot see, is in `ASSUMPTIONS.md` under "Android drafts, second pass". `test_android_names.py` holds the drafts to the app names written down from that reading. Still **not compiled**.
 
+## Design tokens (Dec 24)
+`app/src/main/java/com/m57/hermescontrol/theme/TreehouseTokens.kt` is one new file in the app's `theme` package: the prototype's colours, text styles, corners, spacing steps and sizes as plain values, under one object. **Not compiled.** No draft uses it yet; the match passes in `BUILD_QUEUE.md` are where they start to. `design/TOKENS.md` in this repository lists every value beside the prototype's own and beside the Dec 18 theme, with what differs. Guesses are in `ASSUMPTIONS.md` under "Design tokens".

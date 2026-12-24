@@ -43,7 +43,10 @@ def code(path):
 
 class Names(TestCase):
     def test_there_are_the_27_drafts(self):
-        self.assertEqual((len(MAIN), len(TESTS)), (18, 9))
+        """And, since the design tokens (Dec 24), one file beside them in the theme package."""
+        shell = [p for p in MAIN if p.parent.name == 'shell']
+        self.assertEqual((len(shell), len(TESTS)), (18, 9))
+        self.assertEqual([p.name for p in MAIN if p not in shell], ['TreehouseTokens.kt'])
 
     def test_the_only_app_code_imported_is_what_the_reference_branch_declares(self):
         found = set()

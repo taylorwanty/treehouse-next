@@ -190,7 +190,7 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **Five tabs.** The branches show Home, Work, Personal, Chat and Agents in one enum and a v83 bottom bar in another. Which set is live is not clear; new screens are written to open from a `TreehouseModule`, not from a tab.
 - **Projects.** Guessed: the prototype's Projects page should sit on Hermes's existing Projects feature if Punch confirms it can group chats by project; `projects.py` and any Kotlin for it are a fallback.
 - **Chat box with attachments.** Guessed: the prototype's "+" (photo, file, call recording) maps onto the existing `AttachmentTray` and `ChatComposer`, and a call recording hands off to the existing meeting capture, so little new code is needed.
-- **Colors and components.** New screens use `CommandCard` and `ExpressiveButton`. They do **not** use `LocalTreehouseIdentityColors`, though this line first said so (corrected in the second pass, Dec 24), so Punch and Caesar colors are still to be applied. The prototype's dark green look is not in these branches' theme and is not reproduced.
+- **Colors and components.** New screens use `CommandCard` and `ExpressiveButton`. They do **not** use `LocalTreehouseIdentityColors`, though this line first said so (corrected in the second pass, Dec 24), so Punch and Caesar colors are still to be applied. The prototype's dark green look is not reproduced in the drafts. This line first said that look "is not in these branches' theme"; that was wrong (corrected with the design tokens, Dec 24): the reference branch's default theme is a dark green one, with the greens the prototype had before the lighter ones. See "Design tokens" below.
 
 ## attachments.py
 - **Chat attachments are not enabled in the live app** (BUG-11 in the technical appendix: gated on owner, agent and session binding in the shared gateway). This piece only decides where a file may go; it does not make uploads possible and changes nothing in the gateway.
@@ -513,3 +513,18 @@ Still guesses, for Punch:
 - **The Pipeline, Portfolio and deal page shapes have no Python behind them**, as before (`PipelineDeal`, `PortfolioCompany`, `DealPageResponse`). `trello_pipeline.board_deals()`, written today, returns cards as `card_id`, `title`, `stage`, `label`, `revision`, which is not the shape `PipelineDeal` reads (`id`, `name`, `about`, `next_step`, `since`, `company_id`). Which one feeds the Pipeline screen is Punch's to settle; the draft was not changed to guess.
 - **Python pieces written or changed today have no Kotlin**: the class suggestion, the Health day view, News filters, Briefing sections, search for the new kinds, the Trello pipeline, and the `unreadable` count in portfolio news. Nothing under `android/` reads them.
 - **The reference branch is Dec 18, not the phone.** A name that exists there may have moved by 2.4.40. The compiler on the Mac is the real check.
+
+## Design tokens (Dec 24)
+`design/TOKENS.md` and `android/app/src/main/java/com/m57/hermescontrol/theme/TreehouseTokens.kt`. The values are read from the prototype's CSS, not guessed. **Not compiled**, and nothing uses the file yet.
+
+Guesses, for Punch:
+- **One CSS pixel is one dp, and a text size in pixels is that many sp.** That is the usual reading of a page designed at phone width. The prototype was looked at in a browser at 440 wide at most; the Pixel is not exactly that wide, so "the same number" may still look a little larger or smaller on the phone. `PIXEL_CHECK.md` (queued) is where that gets seen.
+- **Roboto is `FontFamily.Default` on the Pixel.** True on the reference branch (`theme/Type.kt` uses it for every style). If the current app ships its own font, the text will not match.
+- **Line heights are written as the multiple times the size** (16 at 1.45 is 23.2sp). Compose places a line a little differently from a browser, so text blocks may sit a pixel or two off even with the same numbers.
+- **The file sits in the app's `theme` package, as one object, `TreehouseTokens`.** No name in that package on the reference branch is `TreehouseTokens`. It is separate from `MaterialTheme` on purpose: nothing changes until a screen is pointed at it. Whether Punch instead puts the colours into the `PunchCaesarScheme` preset is his call; `design/TOKENS.md` lists which preset colour each would replace.
+- **Which reference colour plays which part is my reading** of `theme/presets/PunchCaesarScheme.kt` (for example `--card` against `surfaceVariant`). Where the preset had nothing close, the table says "missing" and does not pick one.
+- **The reference theme is Dec 18 (f22d1c4).** Versions 2.4.36 to 2.4.40 were not seen; the theme may have moved.
+- **44 against 48.** The prototype's smallest touch target is 44; Material's is 48. The tokens carry 44 because the design is frozen. Keeping 48 is Taylor's choice and is asked in `design/TOKENS.md`, not decided.
+- **The plate drawing's ten colours are left out of the tokens** as belonging to one picture.
+
+One older test changed to match: `test_android_names.py` counted every Kotlin file under `android/` as one of the 27 drafts. It now counts the 27 in `ui/shell` and expects this one file beside them.
