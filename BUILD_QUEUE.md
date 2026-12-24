@@ -16,6 +16,12 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `intro_paths.py`: ranked introduction paths, confirmed and possible
 - [x] `deal_stage.py`: stages, stage proposals, whose move, stalled and passed
 
+## Decisions to honor
+- Prospects are added automatically from pre-seed through Series D, mainly West Coast.
+- Taylor's usual trip checklist: flights, hotel, meetings set up.
+- Headline check: Wall Street Journal, New York Times, The Economist; twice a day.
+- Five daily habits, including a morning walk in sunlight.
+
 ## Next, server side (Python)
 - [ ] `home_select.py`: what Home shows by time of day; six-card ceiling; replacement rule; headline strip once; Briefing first in the morning
 - [ ] `resurface.py`: unread and read-but-unresolved items by type; dismiss and snooze respected
@@ -26,6 +32,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] `client_items.py`: a client with several open items; one record per action
 - [ ] `projects.py`: project status, chats grouped per project
 - [ ] `points_perks.py`: balances, credits with end dates, reminders before they end
+- [ ] `work_rhythm.py`: daily work rhythm tracked from activity (Briefing read, reach-outs sent, meetings recapped, moves cleared); no manual ticking
 
 ## Tools
 - [ ] `tools/headline_check.py`: three outlets, twice a day, high bar, second-source confirmation; fake feeds in tests
