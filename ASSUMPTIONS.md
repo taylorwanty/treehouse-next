@@ -238,6 +238,19 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **Usage.** Which numbers each agent can read is still to be verified with Punch (design review). A number Taylor reports is shown with its date and never used for the headline line. 80 percent and over is pointed out. Guessed.
 - **Times** are text like `2026-12-24T13:30` in phone local time; the Dec 22 notes say no UTC on screen.
 
+## family_notes.py
+- **Caesar only.** Every person record must say `side: 'personal'`; one that does not stops the whole page, including a page for somebody else.
+- **Where people come from.** Guessed: Caesar keeps a small record per person from what Taylor tells him (name, relation, birthday, notes, gifts given, ideas). No contacts or calendar connection is assumed.
+- **Birthday without a year** is written `--MM-DD` and shows no age. A Feb 29 birthday is kept on Feb 28 in other years; guessed.
+- **"Coming up" window** is 45 days; guessed. The prototype shows a birthday 23 days away.
+- **Order by** is 5 days before the birthday, from the prototype ("Jan 16" gift, "By Jan 11"), and never earlier than today.
+- **Same gift** means the same letters and digits, so "Building bricks" given before hides an idea called "building BRICKS!". A differently worded idea for the same thing is not caught.
+- **Three ideas at most**, newest first; guessed. The prototype shows two.
+- **Prices** are whole cents and approximate ("About $35"); the phone writes the words. Where Caesar gets a price is not decided here, and no shop is looked up.
+- **Picking an idea buys nothing.** It returns a task for Taylor to confirm ("Order ... for ..."). The caller saves the task and writes its id back on the idea, which is what marks it picked.
+- **Keep in touch** lists only people with `keep_in_touch_days` set by Taylor; guessed, since the prototype shows one person there with no rule for how she got on the list. "Due" starts on the day the gap is reached.
+- **Dates only.** Wording such as "Turns 8 on Sat, Jan 16" or "Last called Dec 6" is left to the phone.
+
 ### Android screens (written Dec 24, not compiled)
 Files are listed in `android/README.md`. Punch to confirm or correct each guess.
 - **Never compiled, Kotlin tests never run.** Maven Central was refused, so no Gradle build was possible. Expected values in the Kotlin tests were worked out by hand. Treat every file as a draft; the first compile will find mistakes.
