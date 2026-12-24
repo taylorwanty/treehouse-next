@@ -296,7 +296,18 @@ def pipeline_move_calls(marks):
         ('item', 'company', 'proposal')
 
 
+def cadence_calls(marks):
+    import client_cadence as m
+    clients = [with_mark(dict(company_id='c1', name='Nimbus Farms', client_since='2024-05-01',
+                              last_call='2026-09-02', last_investor_check_in=None), marks, 'client')]
+    items = [with_mark(dict(id='i1', company_id='c2', kind='quarterly_call', title='Quarterly call', move='you'),
+                       marks, 'item')]
+    return [lambda: m.cadence(authorize=YES, read_clients=lambda: list(clients), read_items=lambda: list(items),
+                              today=TODAY)], ('client', 'item')
+
+
 ONE_SIDE = dict(
+    client_cadence=(cadence_calls, 'work'),
     pipeline_move=(pipeline_move_calls, 'work'),
     client_items=(client_calls, 'work'), intro_paths=(intro_calls, 'work'), deal_stage=(deal_calls, 'work'),
     portfolio_news=(news_calls, 'work'), prospects_auto=(prospect_calls, 'work'),
@@ -689,6 +700,11 @@ class ProposalsWaitForTaylor(TestCase):
         got = m.propose_move(company=dict(company_id='c1', name='Harbor Robotics'), today=TODAY, **args)
         self.assertIs(got['needs_confirmation'], True)
         self.assertIsNone(m.confirm_move(proposal=got, confirmed=False, today=TODAY, **args))
+
+    def test_a_call_that_is_due_only_comes_up_as_his_own_item(self):
+        got = cadence_calls({})[0][0]()['new_items']
+        self.assertEqual([(i['kind'], i['move']) for i in got], [('quarterly_call', 'you')])
+        self.assertNotIn(True, [v for i in got for k, v in i.items() if k in ('booked', 'books', 'sends', 'sent')])
 
     def test_logging_a_workout_books_no_class_and_a_tap_only_returns_the_change(self):
         calls = habit_calls({})[0]

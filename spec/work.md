@@ -172,12 +172,13 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 - A client with several open items appears in both views; each item keeps its own actions: `client_items.client_items()`.
 - "3 deals and clients need you": `client_items.needs_you()`.
 - Whose each portfolio company is: `colleagues.relationship_manager()`.
+- Quarterly calls and investor check-ins come up by themselves: from each client's last call and last investor check-in, what is late, due (within 14 days) or due soon (within 30), and the items to add for what is late or due; one open item per client per kind, never a second for the same due date: `client_cadence.cadence()`. A quarterly call is due three months after the last one; an investor check-in six months after (the six is a guess). The due date itself: `client_cadence.add_months()`.
 - Decided Dec 24: when a deal closes, Punch proposes moving it to Portfolio and Taylor confirms, the same as a stage change: `deal_stage.propose_portfolio()`.
 
 ### Punch still has to supply
 - Where deals and clients are kept. The plan says: reuse the Trello "Venture Deal Pipeline" board and the vault's portfolio records, no new CRM. Still open for Taylor: whether deal status and notes may be kept here at all (proposed: stage, next step and short notes only).
 - The next-step line and "Opened 3 days ago" are Punch's words; the phone shows them as sent.
-- Quarterly calls and investor check-ins "coming up by themselves when due" has no module behind it yet. See the gaps at the end.
+- For calls and check-ins coming up: the reader of each client's dates (`client_since`, `last_call`, `last_investor_check_in`), a daily run that saves the new items `client_cadence.cadence()` hands back with their `key`, and the update of `last_call` when a call is recapped. The words "3 weeks late" and "Due now" are built on the phone or by Punch from `weeks_late` and `status`.
 
 ### Done when (on the Pixel)
 1. Open Pipeline. Every deal is under exactly one of Your move, Waiting on them, Stalled, Done. Tap a stage count: only deals at that stage remain.
@@ -187,6 +188,8 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 5. Open a client that also has an open deal. The client page lists the deal under "Also open with this client", and the client appears in both views.
 6. Open a colleague's company. It says "Managed by" with the colleague's name and office, and offers no "Your move".
 7. Confirm a deal's move to Closed. Punch proposes moving it to Portfolio. It stays in Pipeline under Done until Confirm is tapped.
+8. Find a client whose last call was more than three months ago. Without anyone adding it, "Quarterly call" is under Your move in Portfolio and on the client page, saying how late it is. The next day there is still one, not two.
+9. Recap a call with that client. The quarterly call item is gone, and the client page says when the next one is due, three months on. Check messages and email: nothing was sent to the client.
 
 ---
 
@@ -269,7 +272,6 @@ Not in the queue's list for this part; added because every funded company, deal 
 
 ## Gaps: in the prototype, with no module behind them
 Each needs a decision or a queue item before Punch builds it. None is covered by the tests above.
-- **Quarterly calls and investor check-ins that come up when due.** `client_items.py` shows them once they exist; nothing works out when one is due.
 - **The Pipeline, Portfolio and deal page replies.** The Kotlin drafts expect them (see `DATA_SHAPES.md`, "For the Kotlin drafts"); only the rules exist in Python.
 - **Staying in step with the Trello board.** The prototype says it would. Nothing here reads or writes Trello, and a new connection is Taylor's decision.
 - **"Add to tasks"** and **"Tell Punch something"** are the existing capture path; see part 2 for quick add and chat.

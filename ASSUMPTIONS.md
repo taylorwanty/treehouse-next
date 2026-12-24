@@ -352,3 +352,16 @@ The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`
 - **The new deal's title is "New deal"**, its move is `you`, and it starts at `intro_call` with `flag: 'active'`. The real title (the kind of loan) is Punch's or Taylor's to give. `opened_on` is the day he confirmed and `added_by` is `'you'`; both field names are guesses.
 - **The record comes back with no id.** The caller gives it one when saving. What saving does on Trello or in the vault is Punch's to design; nothing here writes.
 - **Confirm reads the items again.** A second tap after the save, or a pass made after the proposal, hands back nothing. This relies on the caller saving the deal before the next read.
+
+## client_cadence.py
+- **A quarterly call is due three calendar months after the last one.** This matches all three of the prototype's clients (Nov 18 to Feb 18, Sep 2 to Dec 2, Dec 10 to Mar 10). Where the month has no such day, the month's last day is used.
+- **An investor check-in is due six months after the last one. Guessed.** The prototype gives only two cases: Jun 3 is "Due now" on Dec 24, and Sep 12 is not due. Anything from four to six months fits. For Taylor to confirm.
+- **"Due" starts 14 days before the date and "due soon" 30 days before. Guessed.** Only late and due come up as items; due soon is shown on the client page and counted, with no item. The day itself is due, not late.
+- **A client with no investor check-in on record gets none raised.** The prototype says "No investor contact on record." and offers no action. Guessed that Punch should not invent a first check-in; for Taylor to confirm.
+- **A new client's first quarterly call counts from `client_since`.** With neither date, the status is `no_record` and nothing is raised.
+- **Field names are guesses:** `client_since`, `last_call`, `last_investor_check_in` on a client record, all dates. Where these are kept (the vault's portfolio records, most likely) and what updates them is Punch's to say. If a recap does not update `last_call`, a finished call stays "late" on the page, though it is not raised twice.
+- **A raised item carries `key` (`<company_id>:<kind>:<due date>`), `due` and `raised_on`.** `client_items.py` ignores the extra fields. The key is what stops a second item after the first is done; a reader that drops it brings the item back the next day until the date on record moves.
+- **Any open item of the same kind blocks a new one**, including one added by hand with no key, and one that is waiting on them or stalled.
+- **The new item has no id and no action.** The caller gives it an id on saving. Whether an item should also get an action ("Call Omar") is Punch's to decide; `client_items.py` shows an item with none.
+- **Nothing reaches the client or the investor.** An item is Taylor's own to-do. "3 weeks late" is `weeks_late`, rounded down.
+- **A date on record that is after today is refused**, as a mistake in the record, not treated as a call that happened.
