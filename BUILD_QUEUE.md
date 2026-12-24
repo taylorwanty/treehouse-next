@@ -78,6 +78,23 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 ## Apply Taylor's four answers (Dec 24, 08:56 PT)
 - [x] Apply the four decisions above in `calendar_week.py`, `points_perks.py`, `deal_stage.py` or `client_items.py`, and `capture_route.py`, with tests; mark the four questions answered in `REVIEW.md`; update the Kotlin drafts and `design/` notes to match (written and logic-tested, Dec 24: `test_taylor_answers.py`; open times stop 30 minutes before a personal event, a balance has no dollar value without Taylor's own rate, `deal_stage.propose_portfolio()` proposes and waits, the \"+\" sheet is the six; `REVIEW.md` marked; differences from the prototype in `design/NOTES.md`; Kotlin: deal page rules only, **not compiled**, screen not wired; guesses in `ASSUMPTIONS.md`)
 
+## Next batch (added Dec 24, 11:15 PT from the Treehouse HQ chat)
+Parts of the prototype with no module yet. Check the Dec 18 dashboard first: if a piece already exists there, write only what is new and say so.
+- [ ] `whoop_csv.py`: read the CSV file Taylor downloads from Whoop into daily rows (recovery, sleep, strain, heart-rate variability); bad rows reported, never guessed; Caesar only; no connection
+- [ ] `health_day.py`: the Health page's Today view from those rows: three readings, each compared with his usual, sleep debt, tonight's bedtime, every reading with its update time; nothing device-specific in the names so a new band fits
+- [ ] `class_suggestion.py`: a class that "may fit" from the calendar Treehouse can see, with the reason; "View class" only; never books; respects rest days and the weekly workout goal
+- [ ] `news_feed.py`: News filters (All, Portfolio, Funding, Saved and the rest), saved stories, and the headline appearing in News once read
+- [ ] `briefing_sections.py`: Morning Briefing sections in order: funded companies, Your portfolio, other stories; nothing listed twice
+- [ ] `search_index.py`: one search across companies, investors, people, colleagues, deals, clients and trips, limited to the current scope
+- [ ] `trello_pipeline.py`: Taylor's seven stages mapped to board lists through a reader and a proposed-change writer callback; no credentials, no network; one record per action
+- [ ] `money_overview.py`: the later-idea Money page as rules only: every account read-only, each connection needs his OK, summaries only; no numbers invented
+
+## Hardening (fresh eyes; these find problems, they do not add features)
+- [ ] Break-it review, work side: for each work-side module, write tests for awkward inputs (empty lists, missing fields, duplicate names, dates in the wrong order, very long text, the same thing said two ways). Fix what breaks. List what you found in `HARDENING.md`
+- [ ] Break-it review, personal side and shared: the same for the personal-side and shared modules
+- [ ] Mounting guide (`MOUNTING.md`): for each module, the exact place in treehouse-dashboard's Dec 18 `api.py` it would mount, the route, the owner check, and the reader it needs, written as a proposed change Punch can read. Change nothing in treehouse-dashboard
+- [ ] Kotlin drafts second pass: read every file under `android/` against `android/README.md` and the reference branch for names that do not exist there; fix or list them in `ASSUMPTIONS.md`; still "not compiled"
+
 ## Documents
 - [x] Build spec, part 1 (`spec/work.md`): Home, Briefing, funded company and Best way in, Act, meeting prep and recap, Pipeline and Portfolio, portfolio news, colleagues. For each screen: what it shows, the rules (name the module), and a test Taylor can do on his Pixel to call it done (written, Dec 24: nine screens, each with what it shows, the rules by module and function, what Punch still has to supply, and a Pixel test; the investor page was added; six prototype features with no module behind them are listed at the end. Written and logic-tested applies only to `test_spec_work.py`, which checks that every function and file the spec names exists. No Pixel test has been run)
 - [x] Build spec, part 2 (`spec/personal_and_shared.md`): Calendar, trips, family, Health, Money and points, Chat and attachments, quick add, Projects, status pages, offline. Same format (written, Dec 24: eleven screens in part 1's format, each with a Pixel test; `test_spec_personal.py` checks that the modules, functions, numbers and examples it names are real. Written and logic-tested applies to that check; no Pixel test has been run)
