@@ -184,8 +184,19 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **A message a week without a reply stays at the top** until he answers it (got a reply, sent a nudge, or let it go). On Home it returns once (`resurface`); in Act it stays. Guessed.
 - **One live message per person.** From the prototype, where a new sent message replaces the earlier one to the same person. Two different open threads with one person would show as one. Guessed to be acceptable.
 - **A sent nudge closes the message it follows** and starts a new week. Guessed.
-- **"Sent today"** counts messages sent today, including ones already answered or replaced by nothing; drafts and messages he let go do not count. `work_rhythm.py` expects the same number from Punch's reader.
+- **"Sent today"** counts messages sent today, including ones already answered; drafts do not count, and neither does a message he let go or replaced the same day. `work_rhythm.py` expects the same number from Punch's reader.
 - **Channels:** text, email, LinkedIn (round one feedback). He sends every message himself. Emailing a draft to his own work address (approved Dec 24) is Punch's action and is not in this file.
 - **Wording** of each row is copied from the prototype, with "1 day" where the prototype would say "1 days". "Punch drafted a email message" is the prototype's wording, kept as is; the grammar wants fixing on the screen.
 - **The nudge's words** come from Punch. `propose_nudge` hands back an empty draft with no id; the caller gives it one.
 - **No snooze** on outreach. Not asked for.
+
+## colleagues.py
+- **Where it runs.** Guessed: Punch's side, behind the colleague page, the "Colleagues' companies" list and the manager line on a portfolio company. Where colleague records and Taylor's notes about them are kept in the vault is unknown.
+- **Colleagues are matched by name**, not by an id, because the firm list has names only and `intro_paths.py` and `portfolio_news.py` already use the manager's name. Two colleagues with the same name would be one page. The page id is made from the name the same way `tools/firm_list_import.py` makes investor ids.
+- **Two portfolio shapes exist.** `portfolio_news.py` reads one line per company with an `id`; the firm list and `intro_paths.py` have one line per company and investor with no id. This piece takes either and uses the company name. The consistency review should pick one.
+- **Offices** come only from Taylor's own colleague records; the firm list has no office column. A manager known only from the list shows no office.
+- **Firm list gate.** Colleagues' companies depend on the firm-wide list. The design review records Taylor's decision that it may leave the internal platform; `firm_list_import.py` still asks for that confirmation each time. Until a file is imported, pages show only what Taylor told Punch.
+- **"Investors they know"** takes only entries with a source and a date. Who writes them: Punch, after Taylor says so ("Dana knows the Tidewater partners"). How that sentence becomes a record is not in this file.
+- **Notes** are passed through newest first. They are work notes held by Punch; nothing here checks what they say.
+- **Two managers for one company** is refused outright here; the import tool already drops such pairs. A company may really have two.
+- **"Draft a note" and "Tell Punch something"** on the page are not in this file.

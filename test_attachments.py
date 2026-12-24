@@ -214,6 +214,7 @@ class Recap(TestCase):
 
 class Decides_only(TestCase):
     def test_no_file_network_or_process_access(self):
-        source = open(attachments.__file__).read()
+        with open(attachments.__file__) as f:
+            source = f.read()
         self.assertNotIn('import ', source)
         self.assertNotIn('open(', source)
