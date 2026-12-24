@@ -292,3 +292,19 @@ Files are listed in `android/README.md`. Punch to confirm or correct each guess.
 - **Colleague heads-up is Taylor's own step** (`needs_taylor`), not a draft from Punch. Guessed from the prototype's unticked "Let him know you're coming?".
 - **Open times are not in this piece.** The prototype shows them beside "People to see"; they come from `calendar_week.py`.
 - **What crosses to Caesar.** `for_caesar()` gives the city and the dates only, and nothing for a finished or cancelled trip. How it reaches Caesar (who calls it, and whether Taylor is asked first) is not decided; Taylor to confirm that a work trip's city and dates may show on the personal side at all.
+
+## daily_habits.py
+- **Caesar only.** The reader's reply must say `side: 'personal'`; one that does not, or one record marked otherwise, stops the page.
+- **Habit ids** reuse the four in treehouse-dashboard's `habits_shadow.py` as of Dec 18 (`meditate`, `voice_journal`, `spanish`, `reading`). `morning_walk` is new and its id is a guess. Whether 2.4.39 to 2.4.40 renamed any of them is not known.
+- **Workouts are not a sixth habit.** The Dec 18 shadow ledger holds workouts as a habit with check-ins; the prototype and the Health plan count them per week, apart. Here they are their own records with a kind. Punch and Caesar to settle which store is real.
+- **The weekly target is not decided here.** The prototype says 3 a week; the Dec 18 shadow ledger says 4. The reader supplies Taylor's number, and with none the count stands alone. **Taylor to say which.**
+- **The week starts on Monday**, as in `habits_shadow.py`.
+- **No streaks, skip days or weekly percent.** The Dec 18 ledger has them; the Dec 23 Health plan leaves "more streaks" out of v1 and says habits are never overdue. Left out; the old ledger is not touched.
+- **Today only.** A tap ticks or unticks today. Ticking a past day is not offered; guessed from "no backlog".
+- **Only his own tick can be unticked.** A check-in whose source is not `manual_tap` or `manual_chat` (or has no source) is left alone by a tap. Guessed; if a source turns out to be wrong he would need another way to correct it.
+- **Sources are passed through as text.** The Dec 18 names (`health_connect`, `journal_saved`, `camila_completed_session`, `whoop`) are not checked, because none of those connections is confirmed and this piece assumes none.
+- **Workout kinds** are the prototype's four (F45, Yoga, Walk or bike, Other). A workout from a band would need a kind; guessed that it arrives as Other until that is designed.
+- **A workout note is returned to be saved, never read back.** The page shows id, day and kind only. Journal words are never read at all.
+- **"Morning walk in sunlight" has no time-of-day rule.** A tick at any hour counts; nothing checks the hour or the weather.
+- **Home line wording** ("Habits 2/5 · Workouts 1/3 this week") is from the Health plan and the prototype. When a part could not be read it is left off the line.
+- **Logging F45 books nothing.** It records his word that he did it; the class nudge and "View class" are not part of this piece.

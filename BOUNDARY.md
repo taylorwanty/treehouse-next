@@ -20,6 +20,7 @@ Before this review, 28 kinds of record were accepted by a module of the wrong si
 | `family_notes.py` | personal | gift ideas, past gifts, notes (the person was already checked) |
 | `investment_plan.py` | personal | mixes, the saved choice, holdings, opinions |
 | `points_perks.py` | personal | balances, credits, the options in `compare()` |
+| `daily_habits.py` | personal | the week's reply, check-ins, workouts (written after the review with these checks from the start; the reply must carry the mark) |
 
 The refusal is a `ValueError`: `'work records only'` or `'personal records only'`. `work_rhythm.py` and `outreach_followup.py` already refused everything and were not changed.
 
@@ -55,7 +56,7 @@ No module imports another, so no Caesar module can reach a Punch one through cod
 "Tested by reading the source" means the test parses each file and fails if a forbidden import or call appears. It is a strong check for these plain modules, but it is not a sandbox: when Punch mounts a module, the route around it is his code and is not covered here.
 
 ## Left as it is
-- **A missing `side` is accepted** by every module except `family_notes.py` (people), `meeting_prep.py` (the meeting) and `outreach_followup.py`, which demand the mark. Firm list rows have no `side`, so demanding it everywhere would break the firm list import. Punch may want to stamp `side` in his readers and make it required later.
+- **A missing `side` is accepted** by every module except `family_notes.py` (people), `meeting_prep.py` (the meeting), `daily_habits.py` (the week's reply) and `outreach_followup.py`, which demand the mark. Firm list rows have no `side`, so demanding it everywhere would break the firm list import. Punch may want to stamp `side` in his readers and make it required later.
 - **Only city and dates may cross for a trip** (design review). Nothing here passes anything from one side to the other; `trip_people.py`, still queued, is where that rule will first need a test.
 - **The Kotlin drafts were not part of this review.** They were never compiled, and they hold no side checks of their own.
 

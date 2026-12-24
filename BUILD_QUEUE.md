@@ -65,7 +65,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] Boundary review: confirm no work-side module can be called with personal data and the reverse; confirm nothing sends, books, buys or trades; add tests that prove it (written and logic-tested, Dec 24: `BOUNDARY.md` and `test_boundary.py`; 28 kinds of record were accepted by a module of the wrong side and are now refused, each with a test that failed before; modules that serve both sides needed no change; what the checks cannot see is listed in `BOUNDARY.md`)
 
 ## From the design review (queued Dec 24; see `REVIEW.md`)
-- [ ] `daily_habits.py`: the five daily habits (Meditate, Voice journal, Spanish, Read 20 min, Morning walk in sunlight) and the weekly workout count; Caesar only (in progress since 2026-12-24T16:55Z)
+- [x] `daily_habits.py`: the five daily habits (Meditate, Voice journal, Spanish, Read 20 min, Morning walk in sunlight) and the weekly workout count; Caesar only (written and logic-tested, Dec 24; today only, no streaks; saves nothing; guesses in `ASSUMPTIONS.md`)
 - [x] `trip_people.py`: people worth seeing on a work trip: a prospect, a contact not seen in months, a colleague in that office; Punch only; proposes, sends nothing; only city and dates may cross to Caesar (written and logic-tested, Dec 24; proposes only, sends nothing; guesses in `ASSUMPTIONS.md`)
 - [ ] `investor_page.py`: who Taylor knows there, the portfolio companies the investor backs and who manages each, colleagues who know them, recent deals; Punch only (in progress since 2026-12-24T16:57Z)
 - [ ] `suggestions.py`: one suggestion format (what, why, source and date, one action, Review later, Skip), about three a day; one side at a time (in progress since 2026-12-24T16:59Z)

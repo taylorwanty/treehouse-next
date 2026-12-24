@@ -250,13 +250,24 @@ def trip_people_calls(marks):
             lambda: m.for_caesar(trip)], ('trip', 'contact', 'prospect', 'colleague', 'outreach')
 
 
+def habit_calls(marks):
+    import daily_habits as m
+    week = with_mark(dict(
+        side='personal', workout_target=3,
+        checkins=[with_mark(dict(habit='reading', on=TODAY, source='manual_tap'), marks, 'checkin')],
+        workouts=[with_mark(dict(id='w1', on=TODAY, kind='Yoga'), marks, 'workout')]), marks, 'week')
+    readers = dict(authorize=YES, read_checkins=lambda first, last: week, today=TODAY)
+    return [lambda: m.habits_today(**readers), lambda: m.tap_habit(habit='reading', **readers),
+            lambda: m.log_workout(kind='Yoga', **readers)], ('week', 'checkin', 'workout')
+
+
 ONE_SIDE = dict(
     client_items=(client_calls, 'work'), intro_paths=(intro_calls, 'work'), deal_stage=(deal_calls, 'work'),
     portfolio_news=(news_calls, 'work'), prospects_auto=(prospect_calls, 'work'),
     colleagues=(colleague_calls, 'work'), work_rhythm=(rhythm_calls, 'work'), meeting_prep=(prep_calls, 'work'),
     outreach_followup=(outreach_calls, 'work'), trip_people=(trip_people_calls, 'work'),
     family_notes=(family_calls, 'personal'), investment_plan=(plan_calls, 'personal'),
-    points_perks=(points_calls, 'personal'),
+    points_perks=(points_calls, 'personal'), daily_habits=(habit_calls, 'personal'),
 )
 OTHER = dict(work=PERSONAL, personal=WORK)
 MINE = dict(work=WORK, personal=PERSONAL)
@@ -342,8 +353,11 @@ class OneSideModulesRefuseTheOtherSide(TestCase):
                     self.assertNotIn(word, seen, (name, n))
 
     def test_a_missing_side_is_not_enough_where_the_record_must_say_it(self):
-        """Three modules demand the mark itself, because their records are saved with one."""
-        import family_notes, meeting_prep, outreach_followup
+        """Four modules demand the mark itself, because their records are saved with one."""
+        import daily_habits, family_notes, meeting_prep, outreach_followup
+        with self.assertRaises(ValueError):
+            daily_habits.habits_today(authorize=YES, today=TODAY,
+                                      read_checkins=lambda first, last: dict(checkins=[], workouts=[]))
         with self.assertRaises(ValueError):
             family_notes.family_page(authorize=YES, read_people=lambda: [dict(id='p1', name='Theo')], today=TODAY)
         with self.assertRaises(ValueError):
@@ -631,6 +645,11 @@ class ProposalsWaitForTaylor(TestCase):
         import deal_stage
         got = deal_stage.propose_stage('Sent the term sheet this morning', 'investor_call')
         self.assertIs(got['needs_confirmation'], True)
+
+    def test_logging_a_workout_books_no_class_and_a_tap_only_returns_the_change(self):
+        calls = habit_calls({})[0]
+        self.assertEqual(sorted(calls[2]()), ['count', 'record', 'target'])
+        self.assertEqual(calls[1]()['change'], 'remove')
 
     def test_a_gift_is_never_bought(self):
         got = family_calls({})[0][2]()
