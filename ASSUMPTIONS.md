@@ -117,6 +117,18 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Quick add kinds** are the prototype's "+" sheet: remind, task, note and ask go either way; post-meeting download and company or person are Punch's; meal and workout are Caesar's. The review wants this sheet cut to six choices; which six is not decided.
 - **Nothing is sent here.** `for_agent` returns the texts one agent may be given. The caller sends them after he confirms, and how a send is confirmed or retried is `offline_states.py`'s subject, not this one.
 
+## prospects_auto.py
+- **Where it runs.** Guessed: Punch's side, after the funding list is refreshed (the Briefing run already records rounds). It needs somewhere to save three small lists: prospects, companies Taylor removed, and existing clients. The Dec 18 app has `ProfessionalProspectsContent`; how Prospects are stored today is unknown.
+- **"Mainly West Coast"** is read as California, Oregon and Washington, by two-letter state. Taylor never listed the states. A company elsewhere is never added automatically but he can add it by hand.
+- **Stage** comes from the reader as text and is matched by name only (pre-seed, seed, Series A to D). "Series A extension", "venture round" or a missing stage counts as unknown and is not added. Series E and later, growth and IPO are too late.
+- **Unknown stage or place is not guessed.** The company stays in All fundings with the reason, so it can be added by hand.
+- **Newest round decides.** A company with several rounds gets one record, from its newest round; if that round is past Series D it is not added.
+- **Removed stays removed.** Guessed: a company Taylor removed is not added again automatically, even after a new round. He can add it back himself.
+- **Existing clients are skipped.** Guessed: a portfolio company with a new round is client news, not a prospect. A company in the pipeline is not skipped, because the prototype shows "In Prospects" and "In your pipeline" together.
+- **New investor funds** appear in All fundings but can never be a prospect.
+- **Who added it** is `punch` or `you`, with the day. "Punch added 2 companies" counts only what Punch added today.
+- **Field names** (`company_id`, `stage`, `state`, `announced`, `round`, `source`) are made up; the live funding records may differ.
+
 ## tools/firm_list_import.py
 - **Gate, Taylor decides.** The firm-wide list is internal company data. The tool refuses to run unless the caller passes his confirmation that work allows it to leave the internal platform. That confirmation has not been given as of Dec 24. Tests use made-up names only.
 - **The file.** Guessed: comma separated text with a heading line and three columns (company, investor, relationship manager), several investors in one cell separated by ";". The real export's format is unknown. The tool takes the text, not a path; Punch reads the file.
