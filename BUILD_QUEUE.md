@@ -51,7 +51,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `investment_plan.py`: Caesar's six planning questions; no comparison shown until Taylor's own plan exists; opinions kept apart from decisions (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [x] `status_pages.py`: Connections (working or not, last worked), Routines (ran or missed), Usage (per agent; "reported by you" when it cannot be read) (written and logic-tested, Dec 24; view only; guesses in `ASSUMPTIONS.md`)
 - [x] `offline_states.py`: saved on phone, sent, done, needs attention; last refresh time; nothing external replayed after reconnecting (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
-- [ ] `family_notes.py`: birthdays, gift ideas, past gifts and notes, Caesar only
+- [ ] `family_notes.py`: birthdays, gift ideas, past gifts and notes, Caesar only (in progress since 2026-12-24 16:04 UTC)
 
 ## Review (do these with fresh eyes; change code only where a test proves the problem)
 - [ ] Consistency review: read every module and check that shared things (company, deal, person, colleague, investor, meeting, trip) use the same field names and date formats; write `DATA_SHAPES.md`; fix mismatches with tests
