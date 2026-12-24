@@ -47,7 +47,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `attachments.py`: photo, file or call recording added in chat; a call recording offers the existing post-meeting recap; destination chosen before upload (written and logic-tested, Dec 24; decides only, uploads nothing; guesses in `ASSUMPTIONS.md`)
 - [x] `outreach_followup.py`: drafts, sent, waiting for a reply; comes back after a week without a reply; one collapsed "waiting" count (written and logic-tested, Dec 24; sends nothing; guesses in `ASSUMPTIONS.md`)
 - [ ] `prospects_auto.py`: automatic Prospects from pre-seed through Series D, mainly West Coast; shows who added it; removable (in progress since 2026-12-24 15:57 UTC)
-- [ ] `colleagues.py`: colleague pages: their companies, investors they know, Taylor's notes; relationship manager on each portfolio company
+- [ ] `colleagues.py`: colleague pages: their companies, investors they know, Taylor's notes; relationship manager on each portfolio company (in progress since 2026-12-24 15:58 UTC)
 - [ ] `investment_plan.py`: Caesar's six planning questions; no comparison shown until Taylor's own plan exists; opinions kept apart from decisions
 - [ ] `status_pages.py`: Connections (working or not, last worked), Routines (ran or missed), Usage (per agent; "reported by you" when it cannot be read)
 - [ ] `offline_states.py`: saved on phone, sent, done, needs attention; last refresh time; nothing external replayed after reconnecting
