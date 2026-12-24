@@ -213,3 +213,15 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **Notes** are passed through newest first. They are work notes held by Punch; nothing here checks what they say.
 - **Two managers for one company** is refused outright here; the import tool already drops such pairs. A company may really have two.
 - **"Draft a note" and "Tell Punch something"** on the page are not in this file.
+
+## status_pages.py
+- **Where it runs.** Guessed: in the display layer behind the person icon, fed by whatever the dashboard already knows about its own connections, jobs and plans. Whether one place on the Mac can report all three today is unknown. The Dec 22 notes say screens for routines and usage may already exist in the app from the original fork; if they do, use those and keep only the wording rules from here.
+- **Not split by Work and Personal.** The prototype shows one list for each page. The pages carry names, times and states only, never contents, so nothing work-side reaches Caesar through them. If a connection's name is itself private, it needs a side; none do in the prototype.
+- **Connections.** Four kinds (signed in, signed in through a web page, a scheduled copy, a file he downloads) and four states, all made up from the prototype. The live app's names are unknown. "Reconnect" is offered only for the two signed-in kinds and is his own step; what it opens is not decided.
+- **"Weekly copy"** in the prototype is shown here as "Copy", because how often the work calendar is copied is still Taylor's decision. Whether a copy is too old is `calendar_week.py`'s call, not this page's.
+- **"Signed out"** is used for any web sign-in that stopped working. It may have stopped for another reason. Guessed.
+- **Routines.** A routine counts as missed when it has not run since it was last due and 30 minutes have passed. Guessed. The reader must supply the latest due time; this piece does not read schedules, and the schedule text is shown as given.
+- **Ran, delivered, nothing new.** Taken from the Dec 22 Hermes trial notes. Whether the Mac's jobs record delivery apart from running is unknown; when they do not, the row says "delivery not known".
+- **No run history strip.** Taylor asked on Dec 22 for a per-day history for each routine. Not built here: the Dec 22 handoff says only about 12.5 hours of run rows are kept. Queue it once that is settled.
+- **Usage.** Which numbers each agent can read is still to be verified with Punch (design review). A number Taylor reports is shown with its date and never used for the headline line. 80 percent and over is pointed out. Guessed.
+- **Times** are text like `2026-12-24T13:30` in phone local time; the Dec 22 notes say no UTC on screen.
