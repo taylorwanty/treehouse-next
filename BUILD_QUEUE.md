@@ -28,7 +28,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] `portfolio_news.py`: yours (all) and colleagues' (big changes only); duplicate stories merged; big-change definition (in progress since 2026-12-24T15:25Z)
 - [x] `meeting_prep.py`: goal, open commitments, bring up, one or two topics as questions; omit when nothing fits (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [ ] `calendar_week.py`: combined week, "looks open" times, work copy date shown (in progress since 2026-12-24T15:26Z)
-- [ ] `trip_plan.py`: plan from a reminder, existing-trip check, debrief lessons applied to the next plan
+- [ ] `trip_plan.py`: plan from a reminder, existing-trip check, debrief lessons applied to the next plan (in progress since 2026-12-24T15:28Z)
 - [ ] `client_items.py`: a client with several open items; one record per action
 - [ ] `projects.py`: project status, chats grouped per project
 - [ ] `points_perks.py`: balances, credits with end dates, reminders before they end
