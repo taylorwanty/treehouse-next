@@ -142,3 +142,14 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **Projects.** Guessed: the prototype's Projects page should sit on Hermes's existing Projects feature if Punch confirms it can group chats by project; `projects.py` and any Kotlin for it are a fallback.
 - **Chat box with attachments.** Guessed: the prototype's "+" (photo, file, call recording) maps onto the existing `AttachmentTray` and `ChatComposer`, and a call recording hands off to the existing meeting capture, so little new code is needed.
 - **Colors and components.** New screens use `CommandCard`, `ExpressiveButton` and `LocalTreehouseIdentityColors`. The prototype's dark green look is not in these branches' theme and is not reproduced.
+
+## attachments.py
+- **Chat attachments are not enabled in the live app** (BUG-11 in the technical appendix: gated on owner, agent and session binding in the shared gateway). This piece only decides where a file may go; it does not make uploads possible and changes nothing in the gateway.
+- **Where it runs.** Guessed: in the display layer behind the chat box "+", before the Android `AttachmentTray` starts any upload. It is given a kind, a file name and a size, never the file.
+- **Session check.** Guessed: the caller can say which open chat belongs to which agent (`{'id', 'agent', 'side'}`). How the gateway binds a session to an agent today is unknown.
+- **Accepted endings.** Recap endings and size limits are copied from `release/meeting_capture.py` as of Dec 18 (recordings up to 512 MB, notes up to 2 MB). Photo and file endings are guessed. Typed notes go through the existing Post-meeting screen, not through "+".
+- **Largest plain attachment: 25 MB.** Guessed; no limit has been set.
+- **A recording added as "File" in Work** gets the same recap offer as "Call recording". Guessed. A text document added as "File" does not, because nothing here can tell notes from any other document.
+- **Caesar.** No call recording choice and no recap; an audio or video file in Personal is a plain attachment. From the prototype.
+- **The recap is handed to `post_meeting`** by name only. Which live route that is (`/owner/post-meeting/capture` on Dec 18) is for Punch to confirm.
+- **Not covered:** Android Share into Treehouse, several files at once, cancelling, how long attachments are kept.
