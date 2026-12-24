@@ -28,13 +28,32 @@ KINDS = ('F45', 'Yoga', 'Walk or bike', 'Other')   # the prototype's "Log a work
 HIS_OWN = ('manual_tap', 'manual_chat')            # ticks Taylor made himself, so he can undo them
 TAP = 'manual_tap'
 UNKNOWN = 'Not known right now'
+MAX_NOTE = 500                                     # a workout note longer than this is refused, not cut
 
 
 def _day(text):
+    if not isinstance(text, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(text)
     if day.isoformat() != text:
         raise ValueError('invalid date')
     return day
+
+
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
 
 
 def _text(value):
@@ -66,8 +85,8 @@ def _read(read_checkins, today):
     done = None
     if got.get('checkins') is not None:
         done, seen = {}, set()
-        for c in got['checkins']:
-            if c.get('side', 'personal') != 'personal':
+        for c in _rows(got['checkins'], 'checkins'):
+            if _need(c, 'habit', 'on').get('side', 'personal') != 'personal':
                 raise ValueError('personal records only')
             if c['habit'] not in HABITS:
                 raise ValueError('unknown habit')
@@ -81,8 +100,8 @@ def _read(read_checkins, today):
     workouts = None
     if got.get('workouts') is not None:
         workouts, seen = [], set()
-        for w in got['workouts']:
-            if w.get('side', 'personal') != 'personal':
+        for w in _rows(got['workouts'], 'workouts'):
+            if _need(w, 'id', 'kind', 'on').get('side', 'personal') != 'personal':
                 raise ValueError('personal records only')
             if w['id'] in seen:
                 raise ValueError('duplicate workout')
@@ -182,6 +201,8 @@ def log_workout(*, authorize, read_checkins, kind, today, note=None):
         raise ValueError('unknown kind of workout')
     if note is not None and not isinstance(note, str):
         raise ValueError('note must be text')
+    if note is not None and len(_text(note)) > MAX_NOTE:
+        raise ValueError('note too long')
     _, workouts, target = _read(read_checkins, today)
     return dict(record=dict(on=today, kind=kind, note=_text(note) or None, side='personal', agent='caesar'),
                 count=None if workouts is None else len(workouts) + 1, target=target)

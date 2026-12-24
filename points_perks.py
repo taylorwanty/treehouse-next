@@ -22,7 +22,25 @@ SOON_DAYS = 30
 STALE_DAYS = 90
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _date(text):
+    if not isinstance(text, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(text)
     if day.isoformat() != text:
         raise ValueError('invalid date')
@@ -60,7 +78,7 @@ def credit_state(credit, today):
     """credit: {'amount_cents': int or None, 'used_cents': int, 'ends': 'YYYY-MM-DD', 'marked_used': bool}
     amount_cents None is a perk with no dollar value, such as a free night.
     Returns {'state': 'used' | 'ended' | 'ends_soon' | 'open', 'left_cents': int or None, 'days_left': int}."""
-    _personal(credit)
+    _personal(_need(credit, 'ends'))
     now, ends = _date(today), _date(credit['ends'])
     amount = credit.get('amount_cents')
     used = _whole(credit.get('used_cents', 0), 'used_cents')
@@ -113,8 +131,8 @@ def points_perks(*, authorize, read_balances, read_credits, today):
         raise PermissionError('owner required')
     now = _date(today)
     credits, reminders, seen = [], [], set()
-    for c in read_credits():
-        if c['id'] in seen:
+    for c in _rows(read_credits(), 'credits'):
+        if _need(c, 'id', 'name', 'card', 'ends')['id'] in seen:
             raise ValueError('duplicate credit')
         seen.add(c['id'])
         if c.get('benefit_checked'):
@@ -129,8 +147,8 @@ def points_perks(*, authorize, read_balances, read_credits, today):
     reminders.sort(key=lambda r: (r['days_left'], str(r['credit_id'])))
 
     balances, seen = [], set()
-    for b in read_balances():
-        _personal(b)
+    for b in _rows(read_balances(), 'balances'):
+        _personal(_need(b, 'id', 'program', 'kind', 'balance', 'as_of', 'source'))
         if b['id'] in seen:
             raise ValueError('duplicate balance')
         seen.add(b['id'])
@@ -157,12 +175,13 @@ def compare(cash_cents, options, balances):
              'needs_taylor': True}, best value per point first. An option that saves nothing is left out.
     """
     cash = _whole(cash_cents, 'cash_cents')
-    _personal(*balances)
-    _personal(*options)
-    have = {b['id']: b for b in balances}
+    _personal(*_rows(balances, 'balances'))
+    _personal(*_rows(options, 'options'))
+    have = {_need(b, 'id', 'program', 'balance', 'as_of')['id']: b for b in balances}
     rows = []
     for o in options:
-        b = have.get(o['balance_id'])
+        key = _need(o, 'balance_id', 'points')['balance_id']
+        b = have.get(key) if isinstance(key, (str, int)) else None
         if b is None:
             raise ValueError('unknown balance')
         points, fees = _whole(o['points'], 'points'), _whole(o.get('fees_cents', 0), 'fees_cents')

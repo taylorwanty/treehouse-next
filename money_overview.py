@@ -48,7 +48,25 @@ _MONTH = re.compile(r'\d{4}-(0[1-9]|1[0-2])')
 _NAME = re.compile(r'[A-Za-z][A-Za-z &\-]{0,29}')
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _day(text):
+    if not isinstance(text, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(text)
     if day.isoformat() != text:
         raise ValueError('invalid date')
@@ -106,8 +124,8 @@ def _read(read_money, today):
     accounts, waiting = None, []
     if got.get('accounts') is not None:
         accounts, seen = [], set()
-        for a in got['accounts']:
-            _only(a, ACCOUNT_FIELDS, 'an account')
+        for a in _rows(got['accounts'], 'accounts'):
+            _only(_need(a, 'id', 'kind', 'label'), ACCOUNT_FIELDS, 'an account')
             if a.get('access') != READ_ONLY:
                 raise ValueError('every account is read-only')
             if a['kind'] not in KINDS:
@@ -140,11 +158,11 @@ def _read(read_money, today):
             raise ValueError('spending needs its month, YYYY-MM')
         if month > today[:7]:
             raise ValueError('spending_month is after today')
-        if len(got['spending']) > MAX_CATEGORIES:
+        if len(_rows(got['spending'], 'spending')) > MAX_CATEGORIES:
             raise ValueError('too many kinds of spending for a summary')
         spending, seen = [], set()
         for s in got['spending']:
-            _only(s, SPENDING_FIELDS, 'a spending row')
+            _only(_need(s, 'category'), SPENDING_FIELDS, 'a spending row')
             category = _text(s['category'])
             if not _NAME.fullmatch(category):
                 raise ValueError('a kind of spending is a plain name')
@@ -296,7 +314,7 @@ def confirm_connection(*, authorize, proposal, confirmed, today):
         raise ValueError('not a read-only proposal')
     if proposal.get('kind') not in KINDS or not _text(proposal.get('label')):
         raise ValueError('not a proposal for one account')
-    if _day(proposal['proposed_on']) > today:
+    if _day(proposal.get('proposed_on')) > today:
         raise ValueError('proposed_on is after today')
     if confirmed is not True:
         return None

@@ -58,17 +58,38 @@ def _answers(read_answers):
     return {k: v.strip() for k, v in raw.items() if isinstance(v, str) and v.strip()}
 
 
+MAX_ANSWER = 2000  # an answer longer than this is refused, not cut
+
+
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _mixes(read_mixes):
-    mixes = list(read_mixes() or [])
+    mixes = list(_rows(read_mixes() or [], 'mixes'))
     _personal(*mixes)
     if not mixes:
         return []
     if len(mixes) not in (2, 3):
         raise ValueError('two or three mixes')
-    if len({m['id'] for m in mixes}) != len(mixes):
+    if len({_need(m, 'id', 'name', 'shares')['id'] for m in mixes}) != len(mixes):
         raise ValueError('duplicate mix id')
     for m in mixes:
         shares = m['shares']
+        if not isinstance(shares, dict) or not all(isinstance(k, str) and k.strip() for k in shares):
+            raise ValueError('mix shares must be named kinds of holding')
         if LEFT_OUT in shares:
             raise ValueError('company stock is left out of every mix')
         if any(type(v) is not int or v < 0 for v in shares.values()) or sum(shares.values()) != 100:
@@ -81,10 +102,13 @@ def _mixes(read_mixes):
 def _held(read_holdings):
     """Share of everything except company stock, in whole points per kind of holding."""
     totals = {}
-    for h in read_holdings() or []:
-        _personal(h)
-        if h['percent'] < 0:
-            raise ValueError('percent below zero')
+    for h in _rows(read_holdings() or [], 'holdings'):
+        _personal(_need(h, 'percent', 'asset_class'))
+        share = h['percent']
+        if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 <= share < float('inf'):
+            raise ValueError('percent must be a number, 0 or more')
+        if not isinstance(h['asset_class'], str) or not h['asset_class'].strip():
+            raise ValueError('a holding needs its kind')
         if h['asset_class'] != LEFT_OUT:
             totals[h['asset_class']] = totals.get(h['asset_class'], 0) + h['percent']
     whole = sum(totals.values())
@@ -104,8 +128,8 @@ def _compare(held, shares):
 def _opinions(read_opinions, comparison):
     out, dropped = [], 0
     by_class = {r['asset_class']: r for r in comparison or []}
-    for o in read_opinions() or []:
-        _personal(o)
+    for o in _rows(read_opinions() or [], 'opinions'):
+        _personal(_need(o, 'id', 'kind', 'text'))
         if o['kind'] not in OPINION_KINDS:
             raise ValueError('unknown opinion kind')
         if not str(o.get('source') or '').strip() or not _DAY.fullmatch(str(o.get('date') or '')[:10]):
@@ -115,6 +139,8 @@ def _opinions(read_opinions, comparison):
                    is_opinion=True, actions=OPINION_ACTIONS,
                    note=LEFT_LIST_NOTE if o['kind'] == 'left_list' else None)
         target = o.get('asset_class')
+        if target is not None and not isinstance(target, str):
+            raise ValueError('asset_class must be text')
         if target is not None:
             # A view about one kind of holding is only useful beside his own plan's number.
             if target not in by_class or target == LEFT_OUT:
@@ -148,7 +174,7 @@ def plan_state(*, authorize, read_answers, read_mixes, read_choice, read_holding
         _personal(choice)
         stage, note = ('choose_mix', None) if mixes else ('goals_saved', NEXT_NOTE)
         if choice is not None:
-            chosen = [m for m in mixes if m['id'] == choice['mix_id']]
+            chosen = [m for m in mixes if m['id'] == _need(choice, 'mix_id')['mix_id']]
             if not chosen or not _DAY.fullmatch(str(choice.get('chosen_on') or '')[:10]):
                 raise ValueError('choice does not match an offered mix')
             plan = dict(mix_id=chosen[0]['id'], name=chosen[0]['name'], shares=dict(chosen[0]['shares']),
@@ -174,6 +200,10 @@ def answer(answers, key, text):
         raise ValueError('unknown question')
     if not isinstance(text, str) or not text.strip():
         raise ValueError('answer required')
+    if len(text.strip()) > MAX_ANSWER:
+        raise ValueError('answer too long')
+    if answers is not None and not isinstance(answers, dict):
+        raise ValueError('answers must be a dictionary')
     return dict(answers or {}, **{key: text.strip()})
 
 

@@ -49,6 +49,8 @@ REASONS = ('wrong_cell_count', 'no_date', 'bad_date', 'future_day', 'not_a_numbe
 
 
 def _day(value):
+    if not isinstance(value, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(value)
     if day.isoformat() != value:
         raise ValueError('invalid date')
@@ -114,7 +116,7 @@ def read_whoop_file(*, authorize, read_file, today):
         raise ValueError('the file must be a dictionary')
     if got.get('side') != 'personal':
         raise ValueError('personal records only')
-    text, as_of = got.get('text'), _day(got['downloaded_on'])
+    text, as_of = got.get('text'), _day(got.get('downloaded_on'))
     if as_of > today:
         raise ValueError('downloaded_on is after today')
     if not isinstance(text, str):

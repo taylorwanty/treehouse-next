@@ -50,6 +50,8 @@ LIMITS = {'recovery': (0, 100), 'sleep_percent': (0, 100), 'sleep_minutes': (0, 
 
 
 def _day(text):
+    if not isinstance(text, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(text)
     if day.isoformat() != text:
         raise ValueError('invalid date')
@@ -128,6 +130,22 @@ def _updated(at, as_of, today):
     return 'Updated %s %d, %s' % (moment.strftime('%b'), moment.day, _am_pm(moment))
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _read(read_days, today):
     """One read. Returns (rows by day or None when they could not be read, the reply)."""
     start = _day(today) - timedelta(days=USUAL_DAYS + 1)
@@ -141,8 +159,8 @@ def _read(read_days, today):
     if got.get('rows') is None:
         return None, got
     rows = {}
-    for row in got['rows']:
-        if row.get('side', 'personal') != 'personal':
+    for row in _rows(got['rows'], 'rows'):
+        if _need(row, 'day').get('side', 'personal') != 'personal':
             raise ValueError('personal records only')
         on = _day(row['day']).isoformat()
         if on in rows:

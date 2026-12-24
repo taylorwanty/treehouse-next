@@ -76,8 +76,24 @@ def _same(a, b):
     return _text(a).casefold() == _text(b).casefold()
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _personal(record):
-    if record.get('side', 'personal') != 'personal':
+    if _need(record).get('side', 'personal') != 'personal':
         raise ValueError('personal records only')
     return record
 
@@ -96,8 +112,8 @@ def _clock(text):
 def _classes(raw, today):
     """Checks every class and returns (today's usable ones, how many were left out and why)."""
     usable, left_out, seen = [], dict(no_source=0, stale=0, other_day=0), set()
-    for c in raw:
-        _personal(c)
+    for c in _rows(raw, 'classes'):
+        _personal(_need(c, 'id', 'start', 'end'))
         if c['id'] in seen:
             raise ValueError('duplicate class')
         seen.add(c['id'])
@@ -133,8 +149,8 @@ def _classes(raw, today):
 def _events(raw, today):
     """Returns (busy [(start, end)] from firm timed events, whether a firm all-day event takes today)."""
     busy, taken, seen = [], False, set()
-    for e in raw:
-        _personal(e)
+    for e in _rows(raw, 'events'):
+        _personal(_need(e, 'id', 'start'))
         if e['id'] in seen:
             raise ValueError('duplicate event id')
         seen.add(e['id'])
@@ -146,7 +162,7 @@ def _events(raw, today):
                 raise ValueError('event ends before it starts')
             taken = taken or (firm and first <= today <= last)
             continue
-        start, end = _time(e['start']), _time(e['end'])
+        start, end = _time(e['start']), _time(_need(e, 'end')['end'])
         if end <= start:
             raise ValueError('event ends before it starts')
         if firm:
@@ -156,8 +172,8 @@ def _events(raw, today):
 
 def _workouts(raw, today):
     out, seen = [], set()
-    for w in raw:
-        _personal(w)
+    for w in _rows(raw, 'workouts'):
+        _personal(_need(w, 'id', 'on'))
         if w['id'] in seen:
             raise ValueError('duplicate workout')
         seen.add(w['id'])
@@ -172,7 +188,7 @@ def _recovery(raw, today):
     """The reading, only when it is from today: {'level', 'updated_at'}. Otherwise None."""
     if raw is None:
         return None
-    _personal(raw)
+    _personal(_need(raw, 'updated_at'))
     if raw.get('level') not in LEVELS:
         raise ValueError('unknown recovery level')
     updated = _time(raw['updated_at'])
@@ -197,7 +213,7 @@ def _read(read_day, moment):
     target = got.get('workout_target')
     if target is not None and (isinstance(target, bool) or not isinstance(target, int) or target < 1):
         raise ValueError('workout_target must be a whole number, 1 or more')
-    rest = {_day(d) for d in got.get('rest_days') or ()}
+    rest = {_day(d) for d in _rows(got.get('rest_days') or (), 'rest_days')}
     declined = got.get('declined_on')
     if declined is not None and _day(declined) > today:
         raise ValueError('declined in the future')

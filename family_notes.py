@@ -26,6 +26,8 @@ HOW = ('called', 'saw', 'wrote')
 
 
 def _day(text):
+    if not isinstance(text, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(text)
     if day.isoformat() != text:
         raise ValueError('invalid date')
@@ -80,9 +82,35 @@ def next_birthday(birthday, today):
                 turns=None if year is None else nxt.year - year, today=nxt == now)
 
 
+def _id(record):
+    """An id is text or a whole number. Anything else cannot be told apart from another record's."""
+    value = record.get('id')
+    if isinstance(value, bool) or not isinstance(value, (str, int)) or value == '':
+        raise ValueError('a record needs an id')
+    return value
+
+
+def _shape(person):
+    """A person whose ideas, gifts or notes are not lists of records, or lack the fields that are
+    read, is refused whole: nothing is guessed from half a record."""
+    if not isinstance(person, dict):
+        raise ValueError('a person must be a dictionary')
+    for name, fields in (('ideas', ('id', 'noted_on')), ('given', ('on',)), ('notes', ('id', 'on'))):
+        rows = person.get(name, ())
+        if not isinstance(rows, (list, tuple)):
+            raise ValueError(name + ' must be a list')
+        for row in rows:
+            if not isinstance(row, dict) or any(f not in row for f in fields):
+                raise ValueError('a record in %s is missing a field' % name)
+            if 'id' in fields:
+                _id(row)
+
+
 def _person(raw, seen):
+    _shape(raw)
     if raw.get('side') != 'personal':
         raise ValueError('family notes are personal only')
+    _id(raw)
     if raw['id'] in seen:
         raise ValueError('duplicate person')
     seen.add(raw['id'])
@@ -110,7 +138,8 @@ def gift_ideas(person, today, limit=MAX_IDEAS):
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
         raise ValueError('limit must be 0 or more')
     _day(today)
-    given = {_key(g['name']) for g in person.get('given', ())}
+    _shape(person)
+    given = {_key(g.get('name')) for g in person.get('given', ())} - {''}
     out, seen, names = [], set(), set()
     _personal(*person.get('given', ()))
     for idea in person.get('ideas', ()):
