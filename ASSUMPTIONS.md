@@ -94,3 +94,13 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Reminders** at 30, 7 and 1 days before a credit ends, one per step, and a step missed while the Mac was off is offered once when Caesar is back. Guessed; Taylor only said "before a credit expires". The caller must save the date each reminder was offered.
 - **Points or cash** shows cents per point after fees, whether the balance covers it and how old the balance is. It ranks and never chooses. The points price of a flight or room must be looked up by Caesar when asked; nothing here looks anything up.
 - **Card benefits.** The date Caesar last checked the card's own page is carried through and shown; the check itself is not here.
+
+## work_rhythm.py
+- **Where it runs.** Guessed: Punch's side, feeding the "Work rhythm" card under Act > Daily in Work scope. Whether Punch can report each of the four today is unknown: Briefing read state, messages Taylor sent, which meetings have a recap, and open moves on deals and clients.
+- **The four rows and their wording** are copied from the prototype.
+- **Reach out** is done after one message sent today. Drafts do not count. How "sent" is detected is Punch's job and not known.
+- **Recaps** count only meetings marked as held today; a cancelled or not-yet-held meeting does not count. Who marks a meeting as held is not decided.
+- **Moves** counts "your move" items not cleared, the same count the prototype shows on Home.
+- **Rows left out.** No Briefing published or no meeting held today: the row is left out rather than shown as missed. Guessed.
+- **Source not readable.** The row says "Not known right now" and counts as neither done nor missed. Guessed, from the review's "no record does not mean nothing happened".
+- **No streaks or history.** Not asked for.
