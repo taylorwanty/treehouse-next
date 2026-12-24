@@ -55,7 +55,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 
 ## Review (do these with fresh eyes; change code only where a test proves the problem)
 - [x] Consistency review: read every module and check that shared things (company, deal, person, colleague, investor, meeting, trip) use the same field names and date formats; write `DATA_SHAPES.md`; fix mismatches with tests (written and logic-tested, Dec 24: `DATA_SHAPES.md` and `test_data_shapes.py`; six mismatches fixed, each with a test that failed before; differences left alone are listed in `DATA_SHAPES.md`)
-- [ ] Design review: compare each module with `design/prototype.html` and the decisions in this file; list gaps in `REVIEW.md`; fix small ones, queue large ones
+- [ ] Design review: compare each module with `design/prototype.html` and the decisions in this file; list gaps in `REVIEW.md`; fix small ones, queue large ones (in progress since 2026-12-24 16:11 UTC)
 - [ ] Boundary review: confirm no work-side module can be called with personal data and the reverse; confirm nothing sends, books, buys or trades; add tests that prove it
 
 ## Documents
