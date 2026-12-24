@@ -278,3 +278,17 @@ Files are listed in `android/README.md`. Punch to confirm or correct each guess.
 - **A record's side is its `side` field.** Guessed that Punch's and Caesar's saved records carry `side: 'work'` or `'personal'`, as the prototype's do. A record with no `side` is taken as belonging to the module it was handed to; the firm list rows have none.
 - **A wrong-side record is refused, not skipped.** Guessed that one personal record in a work reader means the reader is wired wrongly, so the whole call fails with `ValueError` instead of quietly leaving the record out.
 - **Sub-records are checked too** (a colleague's notes, a meeting's topics, a person's gift ideas), in case they are saved separately from their parent and carry their own `side`.
+
+## trip_people.py
+- **Punch only.** Work trips only; a personal trip or a personal record from any reader stops the whole reply. Guessed: Punch calls it from the work trip page.
+- **Where people come from.** Guessed: Punch keeps a work contact record per person with `id`, `name`, `city`, `company_id`, `role`, `last_contact` and `source`. Whether the live app has a city on each contact is unknown; a contact with no city is left out and counted, never placed by guess.
+- **A prospect is a person at a company in Prospects.** Prospects are companies (`prospects_auto.py`); the trip page lists people. A prospect company with no person on record is not listed. Guessed.
+- **"Not seen in months" is 90 days**, measured on the trip's first day when it has one, else today. Guessed from the prototype, where a contact last seen Oct 2 is listed for a Jan 12 trip. A contact with no last-contact date is left out and counted.
+- **Same city** means the same name, case and spacing ignored. "SF" and "San Francisco" do not match, as in `trip_plan.py`.
+- **A colleague's office** is matched by dropping the word "office" ("Seattle office" is Seattle). A manager who is only a name on the firm list has no office and is not listed.
+- **Five people at most**, plus a count of the rest; colleagues are not cut. Guessed; the prototype shows three.
+- **Order.** Prospects first (never contacted, then longest quiet), then quiet contacts, longest quiet first. The prototype's order is not explained.
+- **Already written to.** Someone with a sent message or a waiting draft in `outreach_followup.py` records is listed with that state and no second "Draft". The wording ("You wrote today", "Hasn't replied to you") is left to the phone.
+- **Colleague heads-up is Taylor's own step** (`needs_taylor`), not a draft from Punch. Guessed from the prototype's unticked "Let him know you're coming?".
+- **Open times are not in this piece.** The prototype shows them beside "People to see"; they come from `calendar_week.py`.
+- **What crosses to Caesar.** `for_caesar()` gives the city and the dates only, and nothing for a finished or cancelled trip. How it reaches Caesar (who calls it, and whether Taylor is asked first) is not decided; Taylor to confirm that a work trip's city and dates may show on the personal side at all.
