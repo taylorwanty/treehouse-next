@@ -40,3 +40,16 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Duplicates.** Same company plus the same link, the same headline (outlet name cut from the end), or the same kind of big change on the same day. Two different leadership exits at one company on one day would show as one story. Guessed.
 - **Coverage.** Taylor's alerts cover West Coast companies only today, so colleagues' sections stay thin until new alerts exist. Nothing here creates alerts.
 - **Heads-up.** The story only says a draft may be offered to the manager. Nothing is drafted or sent here.
+
+## calendar_week.py
+- **Where it runs.** Guessed: in the display layer behind the Calendar's "This week" tab, like `home_select`. It is given two readers, Punch's for the work copy and Caesar's for the personal calendar, and calls only the one the Work or Personal switch allows. Open times are worked out here from times alone, so neither agent sees the other's calendar.
+- **No titles.** It returns ids, sides and times; the screen asks each side for its own titles. If the live app already holds both sets of titles on the phone, this can pass them through instead. Punch to say which.
+- **Hours a day "looks open".** Guessed: 9:00 AM to 6:00 PM every day, weekends too (the prototype shows open times on Saturday and Sunday). Taylor never gave hours.
+- **Shortest gap offered.** Guessed: 90 minutes. This fits most of the prototype's week; the prototype's Tuesday stops at 5:00 PM before a 5:30 PM class and this stops at 5:30 PM. No travel or buffer time is allowed for.
+- **Today** starts from the next half hour; past days offer nothing.
+- **An all-day event blocks the whole day** (the prototype shows no open time on Christmas). A birthday entered as all-day would block too; the live calendars may need a "free" marker, which is not read here.
+- **Tentative events** (such as a trip week Punch has pencilled in) are shown and marked, and do not block open times. Guessed.
+- **Work copy.** The reader is expected to give the date the copy was made. Guessed: older than 7 days counts as too old and no open times are offered; with no copy at all, the same. The events of an old copy are still shown, with its date.
+- **How far the copy reaches** is unknown. If the reader gives `covers_through`, days after it offer no open times; if it does not, every day in the week is treated as covered.
+- **Daily copy instead of weekly** is still Taylor's decision; `STALE_AFTER_DAYS` would drop to 1 or 2.
+- **Times** are text like `2026-01-05T11:30` in phone local time. Time zones and travel days are not handled.
