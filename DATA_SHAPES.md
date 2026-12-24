@@ -55,6 +55,9 @@ A work calendar event carries `meeting`: the id `meeting_prep.prepare()` takes. 
 ### Trip
 `{'id', 'side', 'place', 'status', 'start', 'end', 'week_of'}`. **Tested**: the lessons `lessons_from_debrief()` returns are the records `start_plan()` reads.
 
+### Daily health row (Caesar only)
+`whoop_csv.py` writes it and `health_day.py` reads it unchanged (**tested** in `test_health_day.py`, `RowsFromTheFileReader`): `{'day', 'recovery', 'sleep_minutes', 'sleep_percent', 'sleep_need_minutes', 'sleep_debt_minutes', 'load', 'load_of', 'hrv_ms', 'resting_hr', 'as_of', 'side': 'personal'}`, any reading `None` when not known. `day` is the morning he woke. `load_of` is the top of the device's load scale. `as_of` is the date the file was downloaded; a row may also carry `updated_at`, a time, which no file row has yet. The file reader's reply calls the list `rows`, and so does the reply `health_day.py` takes.
+
 ### Home
 **Tested**: `resurface()`'s `returning` rows are what `select_home()` reads. `tools/headline_check.py` already tests that its headline is what `pick_headline()` reads. A sent message waits 7 days in both `resurface.py` and `outreach_followup.py` (**tested** to be the same number).
 

@@ -379,3 +379,23 @@ The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`
 - **A later file replaces a day's row.** Whoop's export is believed to hold his whole history each time, so the same day comes again in every file. Nothing here remembers an earlier file; the caller keeps one row per day, the newest file's. Guessed.
 - **Keeping the rows is new health storage** and waits on Taylor's approval (Dec 23 Health plan). Nothing is saved here.
 - **His plan ends in March and he may change bands.** Another band needs its own small reader that hands back the same row; nothing else should have to change.
+
+## health_day.py
+- **Nothing in the Dec 18 dashboard shows sleep, recovery or load**, so all of this piece is new. It reads the rows `whoop_csv.py` hands back, unchanged (`test_health_day.py` hands them over). Where those rows are kept, and so what `read_days` reads from, is not decided and waits on Taylor's approval of health storage.
+- **Caesar only.** The reader's reply must say `side: 'personal'`; a row marked otherwise stops the page.
+- **The three readings are the prototype's rings**: Sleep, Recovery, Recent load. "Heart rate variability" and "Resting heart rate" are the prototype's "Compared with your usual" card. Its third line, "Steps so far", is left out: the file has no steps.
+- **Sleep, as a percent.** The device's own sleep score when the row has one (measured). Otherwise minutes asleep against the row's sleep need, or against Taylor's own goal when the row has none (estimated, never above 100). With neither, no percent. Guessed. The prototype's sample (88% for 7h 05m) is not reproduced by either rule and is taken as a sample.
+- **Recent load is yesterday's row.** Today's is still adding up when he looks in the morning. Guessed; the prototype does not say which day.
+- **Low, Mid, High** are thirds of the device's scale (`load_of`): under 34%, under 67%, the rest. The prototype shows 46 as Mid and 82 as High; the edges are guessed. With no scale the number is shown as it is.
+- **Recovery colors** are the prototype's chart: under 40 low, under 67 mid, 67 and up good.
+- **His usual** is the plain average of the 28 days before the reading's day, never including that day. Fewer than 7 earlier days with a number: no usual, no tag. Both numbers guessed. Load is averaged only over days on the same scale, so a change of band starts a new usual.
+- **Watch** is more than a tenth worse than usual: lower for sleep, recovery and heart rate variability, higher for resting heart rate. Guessed from the prototype's two examples (41 against 65, 66 against 58). Load has no tag: a hard day is not a bad one. Better than usual is Normal.
+- **Sleep debt.** The device's own figure when the row has one. Otherwise only last night's shortfall against the sleep need, marked estimated; nothing is carried over from earlier nights. Guessed, and smaller than a real running debt would be.
+- **Tonight's lights-out** is his wake-up time, less the sleep need, less 15 minutes to fall asleep. It moves earlier by half the sleep debt, in quarter hours, at most an hour, and only when the debt is an hour or more. All four numbers are guessed so the prototype's two examples come out (10:30 PM and 9:45 PM for a 6:30 wake-up).
+- **His wake-up time is his to give.** The reader supplies it (`wake_time`). With none there is no suggestion; 6:30 is not assumed.
+- **The first event tomorrow** is handed in by the caller from the personal calendar and only fills the reason line. It does not move lights-out or the wake-up time. Whether a work meeting's time may be passed is not decided; the work calendar is a weekly copy and this piece does not read it.
+- **Update times.** A row from the file has a date (`as_of`) and no time, so the page says "As of Dec 24". A row with `updated_at`, which a connected band could write, says "Updated 7:02 AM". With neither it says nothing.
+- **No row for today** shows "Not known right now" for Sleep and Recovery, even when yesterday's row exists. `latest_day` says how old the newest row is.
+- **A bad row stops the page** (out of range, two rows for a day, a day after today). The file reader has already left such rows out, so this should only happen if rows are changed after it.
+- **The week chart** is recovery for the seven days ending today; a day with no row is a gap, not zero.
+- **Advisory only.** It suggests a time and tags a reading. It gives no medical advice, and the class nudge ("Take it easy today") is `class_suggestion.py`'s, not this piece's.

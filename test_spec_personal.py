@@ -16,7 +16,7 @@ YES = lambda: True
 PARTS = ('### What it shows', '### Rules', '### Still to supply', '### Done when (on the Pixel)')
 MODULES = ('calendar_week', 'trip_plan', 'trip_people', 'family_notes', 'daily_habits', 'points_perks',
            'investment_plan', 'attachments', 'capture_route', 'projects', 'status_pages', 'offline_states',
-           'suggestions', 'whoop_csv')
+           'suggestions', 'whoop_csv', 'health_day')
 NAMED = re.findall(r'`([a-z_]+)\.([a-z_]+)\(\)`', SPEC)
 
 

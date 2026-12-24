@@ -119,6 +119,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - The five daily habits: Meditate, Voice journal, Spanish, Read 20 min, Morning walk in sunlight. Each is ticked or not for today.
 - The week's workout count, kept apart from the habits, with his target when he has set one.
 - One line on Home: "Habits 2/5 · Workouts 1/3 this week".
+- Today: three readings (Sleep, Recovery, Recent load), each beside his usual and with the time it was last updated; last night in a line ("Slept 7h 05m. Sleep debt is 40 min."); heart rate variability and resting heart rate tagged Normal or Watch; recovery for the last seven days; tonight's lights-out.
 
 ### Rules
 - Caesar only. Today only: nothing is overdue, yesterday's unticked habit is not shown, and no streak is kept: `daily_habits.habits_today()`.
@@ -128,6 +129,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - When check-ins could not be read, a row says "Not known right now". It is neither done nor not done: `daily_habits.habits_today()`.
 - It reads yes or no check-ins and workout kinds only, never a journal entry.
 - The file Taylor downloads from Whoop becomes one row per day: recovery, sleep, load and heart-rate variability. A bad row is reported with its line and left out, never guessed; an empty cell is "not known", never zero. Nothing is connected and nothing is saved: `whoop_csv.read_whoop_file()`.
+- The Today view is built from those rows as they are, and no name in it belongs to one band. Sleep and Recovery are today's row; Recent load is yesterday's, the last full day. His usual is his own average over the 28 days before, and with fewer than 7 of them there is no usual. A reading more than a tenth worse than usual is tagged Watch. Sleep debt is the device's figure when the row has one, otherwise last night's shortfall, marked estimated. Lights-out is worked back from his own wake-up time and moves earlier, by at most an hour, only when sleep debt is an hour or more; with no wake-up time there is no suggestion. No row for today reads "Not known right now": `health_day.health_today()`.
 
 ### Still to supply
 - Caesar: a reader for today's check-ins and the week's workouts, and the saving of each tap.
@@ -135,6 +137,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - The Android screen. There is no Kotlin draft.
 - Not in this repository (the existing app, or a later stage of the build plan): meal logging and groceries, workout suggestions from recovery.
 - Taylor: his approval before the rows from a Whoop file are kept anywhere (new health storage), and a first real file to check the headings against.
+- Taylor: his wake-up time, and his own sleep goal if he wants one used when the file gives no sleep need. Caesar: the reader that hands the kept rows to the Today view. Steps so far, which the prototype shows, are not in the file and are not shown.
 
 ### Done when (on the Pixel)
 1. Open Health, or tap the habits line on Home. *All five habits are listed in the order above, with today's state.*
@@ -142,6 +145,8 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 3. Log a workout. *This week's count goes up by one. The habit count does not change.*
 4. Look for yesterday. *There is no "missed" mark, no streak and no backlog.*
 5. Switch to Work. *The habits are not shown.*
+6. After a file has been brought in today, open Health, Today. *Sleep, Recovery and Recent load each show a value, "usually" beside it, and when it was updated.*
+7. Open Health, Today on a day with no file. *The three readings say "Not known right now". No older number is shown as today's.*
 
 ---
 

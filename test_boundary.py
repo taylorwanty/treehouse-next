@@ -290,6 +290,15 @@ def whoop_calls(marks):
     return [lambda: m.read_whoop_file(authorize=YES, read_file=lambda: file, today=TODAY)], ('file',)
 
 
+def health_calls(marks):
+    import health_day as m
+    rows = [with_mark(dict(day=TODAY, recovery=74, sleep_minutes=425, sleep_need_minutes=465, load=9.7,
+                           hrv_ms=68, load_of=21, as_of=TODAY), marks, 'row')]
+    reply = with_mark(dict(side='personal', rows=rows, wake_time='06:30'), marks, 'reply')
+    return [lambda: m.health_today(authorize=YES, read_days=lambda first, last: reply, today=TODAY)], \
+        ('reply', 'row')
+
+
 def pipeline_move_calls(marks):
     import pipeline_move as m
     items = [with_mark(dict(id='i1', company_id='c2', kind='deal', title='Venture loan', move='passed',
@@ -325,7 +334,7 @@ ONE_SIDE = dict(
     family_notes=(family_calls, 'personal'), investment_plan=(plan_calls, 'personal'),
     investor_page=(investor_calls, 'work'),
     points_perks=(points_calls, 'personal'), daily_habits=(habit_calls, 'personal'),
-    whoop_csv=(whoop_calls, 'personal'),
+    whoop_csv=(whoop_calls, 'personal'), health_day=(health_calls, 'personal'),
 )
 OTHER = dict(work=PERSONAL, personal=WORK)
 MINE = dict(work=WORK, personal=PERSONAL)
