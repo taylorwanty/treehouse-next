@@ -54,6 +54,7 @@ def _load(authorize, read_colleagues, read_portfolio):
             raise ValueError('duplicate colleague')
         knows, seen = [], set()
         for k in c.get('knows') or ():
+            _work(k)
             if not k.get('source') or not k.get('as_of'):
                 raise ValueError('a known investor needs a source and a date')
             if k['investor_id'] in seen:
@@ -61,7 +62,7 @@ def _load(authorize, read_colleagues, read_portfolio):
             seen.add(k['investor_id'])
             knows.append(dict(investor_id=k['investor_id'], investor=k.get('investor'), source=k['source'],
                               as_of=_day(k['as_of'])))
-        notes = [dict(id=n['id'], on=_day(n['on']), text=n['text']) for n in c.get('notes') or ()]
+        notes = [dict(id=n['id'], on=_day(n['on']), text=n['text']) for n in map(_work, c.get('notes') or ())]
         if len({n['id'] for n in notes}) != len(notes):
             raise ValueError('duplicate note id')
         notes.sort(key=lambda n: n['id'])

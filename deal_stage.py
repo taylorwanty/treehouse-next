@@ -22,6 +22,13 @@ _RULES = (
 )
 
 
+def _work(*records):
+    """A record marked for the personal side is refused, so nothing crosses. No mark means work."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'work') != 'work':
+            raise ValueError('work records only')
+
+
 def propose_stage(text, current):
     """Returns {'from', 'to', 'label', 'needs_confirmation': True} or None."""
     if current not in STAGES:
@@ -49,6 +56,7 @@ def group_for_view(deals):
     """deals: [{'id', 'stage', 'flag'}]. Passed deals are hidden; order is kept."""
     out = {'you': [], 'them': [], 'stalled': [], 'done': []}
     for d in deals:
+        _work(d)
         move = whose_move(d['stage'], d.get('flag', 'active'))
         if move != 'passed':
             out[move].append(d['id'])

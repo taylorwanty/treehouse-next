@@ -15,6 +15,13 @@ def _day(value):
     return value
 
 
+def _work(*records):
+    """A record marked for the personal side is refused, so nothing crosses. No mark means work."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'work') != 'work':
+            raise ValueError('work records only')
+
+
 def rank_paths(*, authorize, company, contacts, colleagues, portfolio):
     """company: {'investors': [{'id', 'name', 'role': 'lead'|'participant'}]}
     contacts: [{'name', 'investor_id', 'last_contact', 'source'}]  Taylor's own
@@ -24,6 +31,11 @@ def rank_paths(*, authorize, company, contacts, colleagues, portfolio):
     """
     if authorize() is not True:
         raise PermissionError('owner required')
+    _work(company, *company['investors'])
+    _work(*contacts)
+    _work(*portfolio)
+    for col in colleagues:
+        _work(col, *col.get('knows', ()))
     investors = {i['id']: i for i in company['investors']}
     lead_first = lambda inv: 0 if investors[inv]['role'] == 'lead' else 1
     paths, known = [], set()

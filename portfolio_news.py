@@ -33,6 +33,13 @@ _RULES = dict(
 )
 
 
+def _work(*records):
+    """A record marked for the personal side is refused, so nothing crosses. No mark means work."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'work') != 'work':
+            raise ValueError('work records only')
+
+
 def classify(title):
     """Returns the kind of big change a headline describes, or None for routine news."""
     if not isinstance(title, str):
@@ -61,6 +68,7 @@ def merge(alerts):
     Returns stories, newest first; each leads with its earliest alert.
     """
     stories, by_key = [], {}
+    _work(*alerts)
     for a in sorted(alerts, key=lambda a: (a['at'], str(a['id']))):
         co, big = a['company_id'], classify(a['title'])
         keys = [(co, 'title', _plain(a['title'], a['source']))]
@@ -105,6 +113,7 @@ def portfolio_news(*, authorize, read_alerts, read_portfolio, show_routine=False
         raise PermissionError('owner required')
     portfolio = {}
     for c in read_portfolio():
+        _work(c)
         manager = c.get('manager')
         if manager is not None and (not isinstance(manager, str) or not manager.strip()):
             raise ValueError('manager must be a name or None')
@@ -120,6 +129,7 @@ def portfolio_news(*, authorize, read_alerts, read_portfolio, show_routine=False
             raise ValueError('duplicate company')
         portfolio[c['id']] = c
     alerts = list(read_alerts())
+    _work(*alerts)
     known = [a for a in alerts if a['company_id'] in portfolio]
 
     yours, big, routine = [], [], []

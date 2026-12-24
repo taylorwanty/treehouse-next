@@ -52,6 +52,13 @@ def _awkward(topic, question):
     return any(' %s ' % w in words for w in AWKWARD_WORDS)
 
 
+def _work(*records):
+    """A record marked for the personal side is refused, so nothing crosses. No mark means work."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'work') != 'work':
+            raise ValueError('work records only')
+
+
 def pick_topics(topics, *, today, limit=MAX_TOPICS, fresh_days=FRESH_DAYS):
     """topics: [{'id', 'question', 'source', 'as_of', 'fits': why it fits or None, 'kind': tag or None}]
     Returns (chosen, left_out). chosen is newest first, at most `limit`.
@@ -63,6 +70,7 @@ def pick_topics(topics, *, today, limit=MAX_TOPICS, fresh_days=FRESH_DAYS):
     left = dict(awkward=0, not_a_question=0, no_reason=0, no_source=0, stale=0, over_limit=0)
     good, seen = [], set()
     for t in topics:
+        _work(t)
         if t['id'] in seen:
             raise ValueError('duplicate topic id')
         seen.add(t['id'])
@@ -118,7 +126,9 @@ def prepare(*, authorize, read_meeting, meeting_id, today):
         raise ValueError('reader returned a different meeting')
 
     open_, seen, tasks = [], set(), set()
+    _work(*m.get('last', ()))
     for c in m.get('commitments', ()):
+        _work(c)
         if c['owner'] not in OWNERS:
             raise ValueError('unknown commitment owner')
         if c['id'] in seen:
@@ -140,6 +150,7 @@ def prepare(*, authorize, read_meeting, meeting_id, today):
 
     bring_up, seen = [], set()
     for b in m.get('bring_up', ()):
+        _work(b)
         if b['id'] in seen:
             raise ValueError('duplicate bring-up id')
         seen.add(b['id'])

@@ -43,6 +43,13 @@ def _day(value, name):
     return value[:10]
 
 
+def _work(*records):
+    """A record marked for the personal side is refused, so nothing crosses. No mark means work."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'work') != 'work':
+            raise ValueError('work records only')
+
+
 def stage_key(text):
     """'Series A', 'series-a', 'Pre-Seed', 'preseed' -> 'series_a', 'pre_seed'. None when not recognized."""
     key = re.sub(r'[^a-z0-9]+', '_', str(text or '').lower()).strip('_')
@@ -53,6 +60,7 @@ def stage_key(text):
 def fit(funding):
     """Whether Punch may add this company by himself. Returns (bool, reason from REASONS).
     Unknown stage or place is never guessed: it is not added, and the reason says why."""
+    _work(funding)
     if funding.get('kind', 'round') != 'round':
         return False, 'not_a_round'  # a new investor fund is news, not a prospect
     stage = stage_key(funding.get('stage'))
@@ -71,6 +79,7 @@ def fit(funding):
 def _fundings(read_fundings):
     rows, seen = [], set()
     for f in read_fundings():
+        _work(f)
         if f['id'] in seen:
             raise ValueError('duplicate funding id')
         seen.add(f['id'])
@@ -84,6 +93,7 @@ def _fundings(read_fundings):
 def _prospects(read_prospects):
     out = {}
     for p in read_prospects():
+        _work(p)
         if p['added_by'] not in ADDED_BY:
             raise ValueError('unknown added_by')
         if p['company_id'] in out:
@@ -168,6 +178,7 @@ def add_by_hand(prospects, company_id, *, name, today):
     """Taylor taps Add. Any company, good fit or not. Returns the record to save, or None when it is already there."""
     if company_id is None or not isinstance(name, str) or not name.strip():
         raise ValueError('company required')
+    _work(*prospects)
     if any(p['company_id'] == company_id for p in prospects):
         return None
     return dict(company_id=company_id, name=name.strip(), added_by='you', added_on=_day(today, 'today'))
@@ -178,6 +189,7 @@ def remove(prospects, company_id, *, at):
     to save; the company then goes in the removed list so Punch does not add it again. 'restore' is for Undo."""
     if not isinstance(at, str) or not at:
         raise ValueError('time required')
+    _work(*prospects)
     found = [p for p in prospects if p['company_id'] == company_id]
     if len(found) != 1:
         raise ValueError('not in Prospects' if not found else 'company is in Prospects twice')

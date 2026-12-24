@@ -273,3 +273,8 @@ Files are listed in `android/README.md`. Punch to confirm or correct each guess.
 - **Chat attachments.** The size limit reuses the existing `MAX_CHAT_ATTACHMENT_BYTES` (10 MB on the Dec 18 branch). A photo must be an image type; a file or call recording is not type-checked. A file of unknown size is refused. Guessed: inside a project chat, an attachment goes to that project's agent whatever the switch says. `attachments.py` was written in the same hour by another run and decides the same things on the server; the two were not built from each other and differ in one place Punch should settle: its chat limit is 25 MB, the phone's existing limit is 10 MB.
 - **Marks instead of icons.** Stage and checklist rows use plain text marks. Punch to swap in the app's icons.
 - **Names checked against one branch only.** New names were compared with `card/dynamic-home-polish2-20261218`. A clash with 2.4.36 to 2.4.40 is possible.
+
+## Added in the boundary review
+- **A record's side is its `side` field.** Guessed that Punch's and Caesar's saved records carry `side: 'work'` or `'personal'`, as the prototype's do. A record with no `side` is taken as belonging to the module it was handed to; the firm list rows have none.
+- **A wrong-side record is refused, not skipped.** Guessed that one personal record in a work reader means the reader is wired wrongly, so the whole call fails with `ValueError` instead of quietly leaving the record out.
+- **Sub-records are checked too** (a colleague's notes, a meeting's topics, a person's gift ideas), in case they are saved separately from their parent and carry their own `side`.

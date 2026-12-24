@@ -32,10 +32,18 @@ def _whole(value, name):
     return value
 
 
+def _personal(*records):
+    """A record marked for the work side is refused, so nothing crosses. No mark means personal."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'personal') != 'personal':
+            raise ValueError('personal records only')
+
+
 def credit_state(credit, today):
     """credit: {'amount_cents': int or None, 'used_cents': int, 'ends': 'YYYY-MM-DD', 'marked_used': bool}
     amount_cents None is a perk with no dollar value, such as a free night.
     Returns {'state': 'used' | 'ended' | 'ends_soon' | 'open', 'left_cents': int or None, 'days_left': int}."""
+    _personal(credit)
     now, ends = _date(today), _date(credit['ends'])
     amount = credit.get('amount_cents')
     used = _whole(credit.get('used_cents', 0), 'used_cents')
@@ -102,6 +110,7 @@ def points_perks(*, authorize, read_balances, read_credits, today):
 
     balances, seen = [], set()
     for b in read_balances():
+        _personal(b)
         if b['id'] in seen:
             raise ValueError('duplicate balance')
         seen.add(b['id'])
@@ -126,6 +135,8 @@ def compare(cash_cents, options, balances):
              'needs_taylor': True}, best value per point first. An option that saves nothing is left out.
     """
     cash = _whole(cash_cents, 'cash_cents')
+    _personal(*balances)
+    _personal(*options)
     have = {b['id']: b for b in balances}
     rows = []
     for o in options:

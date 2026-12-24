@@ -7,7 +7,7 @@ Consistency review of every module in this repository, Dec 24, 2026. This page s
 |---|---|---|
 | Date | `'YYYY-MM-DD'` | A real day, written exactly this way. **Tested** for every module's date check. |
 | Time | `'YYYY-MM-DDTHH:MM'` | Phone local time. No seconds, no time zone, no space instead of `T`. **Tested.** Several modules compare times as text, so one spelling matters. |
-| Side | `'work'` or `'personal'` | Cards and headlines may also be `'both'`. |
+| Side | `'work'` or `'personal'` | Cards and headlines may also be `'both'`. A Punch module refuses a record marked `'personal'` and a Caesar module one marked `'work'`; see `BOUNDARY.md`. **Tested** in `test_boundary.py`. |
 | Scope (the switch) | `'all'`, `'work'`, `'personal'` | **Tested** to be the same tuple in every module that has it. |
 | Agent | `'punch'` (work) or `'caesar'` (personal) | **Tested**: every side-to-agent map agrees. |
 | Owner check | `authorize() is True`, else `PermissionError('owner required')` | Checked before any reader is called. Pure helpers that take no reader take no `authorize` (see below). |

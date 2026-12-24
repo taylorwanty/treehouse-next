@@ -44,6 +44,13 @@ def _owner(authorize):
         raise PermissionError('owner required')
 
 
+def _personal(*records):
+    """A record marked for the work side is refused, so nothing crosses. No mark means personal."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'personal') != 'personal':
+            raise ValueError('personal records only')
+
+
 def _answers(read_answers):
     raw = dict(read_answers() or {})
     if set(raw) - set(KEYS):
@@ -53,6 +60,7 @@ def _answers(read_answers):
 
 def _mixes(read_mixes):
     mixes = list(read_mixes() or [])
+    _personal(*mixes)
     if not mixes:
         return []
     if len(mixes) not in (2, 3):
@@ -74,6 +82,7 @@ def _held(read_holdings):
     """Share of everything except company stock, in whole points per kind of holding."""
     totals = {}
     for h in read_holdings() or []:
+        _personal(h)
         if h['percent'] < 0:
             raise ValueError('percent below zero')
         if h['asset_class'] != LEFT_OUT:
@@ -96,6 +105,7 @@ def _opinions(read_opinions, comparison):
     out, dropped = [], 0
     by_class = {r['asset_class']: r for r in comparison or []}
     for o in read_opinions() or []:
+        _personal(o)
         if o['kind'] not in OPINION_KINDS:
             raise ValueError('unknown opinion kind')
         if not str(o.get('source') or '').strip() or not _DAY.fullmatch(str(o.get('date') or '')[:10]):
@@ -135,6 +145,7 @@ def plan_state(*, authorize, read_answers, read_mixes, read_choice, read_holding
     if not todo:
         mixes = _mixes(read_mixes)
         choice = read_choice()
+        _personal(choice)
         stage, note = ('choose_mix', None) if mixes else ('goals_saved', NEXT_NOTE)
         if choice is not None:
             chosen = [m for m in mixes if m['id'] == choice['mix_id']]

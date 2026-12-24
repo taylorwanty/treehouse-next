@@ -41,6 +41,13 @@ def _key(name):
     return ''.join(ch for ch in _text(name).lower() if ch.isalnum())
 
 
+def _personal(*records):
+    """A record marked for the work side is refused, so nothing crosses. No mark means personal."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'personal') != 'personal':
+            raise ValueError('personal records only')
+
+
 def _birthday(text):
     """'YYYY-MM-DD', or '--MM-DD' when the year is not known. Returns (year or None, month, day)."""
     if not isinstance(text, str):
@@ -81,6 +88,7 @@ def _person(raw, seen):
     seen.add(raw['id'])
     if not _text(raw.get('name')):
         raise ValueError('a person needs a name')
+    _personal(*raw.get('ideas', ()), *raw.get('given', ()), *raw.get('notes', ()))
     return raw
 
 
@@ -104,7 +112,9 @@ def gift_ideas(person, today, limit=MAX_IDEAS):
     _day(today)
     given = {_key(g['name']) for g in person.get('given', ())}
     out, seen, names = [], set(), set()
+    _personal(*person.get('given', ()))
     for idea in person.get('ideas', ()):
+        _personal(idea)
         if idea['id'] in seen:
             raise ValueError('duplicate idea')
         seen.add(idea['id'])
@@ -127,6 +137,7 @@ def gift_ideas(person, today, limit=MAX_IDEAS):
 def _given(person, today):
     rows = []
     for g in person.get('given', ()):
+        _personal(g)
         if g.get('occasion', 'other') not in OCCASIONS:
             raise ValueError('unknown occasion')
         on = _day(g['on']).isoformat()
@@ -139,6 +150,7 @@ def _given(person, today):
 def _notes(person, today):
     rows, seen = [], set()
     for n in person.get('notes', ()):
+        _personal(n)
         if n['id'] in seen:
             raise ValueError('duplicate note')
         seen.add(n['id'])

@@ -25,10 +25,18 @@ def _plain(text):
     return re.sub(r'[^a-z0-9]+', ' ', str(text).lower()).strip()
 
 
+def _work(*records):
+    """A record marked for the personal side is refused, so nothing crosses. No mark means work."""
+    for r in records:
+        if isinstance(r, dict) and r.get('side', 'work') != 'work':
+            raise ValueError('work records only')
+
+
 def _load(read_items, read_actions):
     items = {}
     passed = set()
     for i in read_items():
+        _work(i)
         if i['kind'] not in KINDS or i['move'] not in MOVES + (PASSED,):
             raise ValueError('unknown item kind or move')
         if i['id'] in items or i['id'] in passed:
@@ -41,6 +49,7 @@ def _load(read_items, read_actions):
         items[i['id']] = i
     actions, seen, twins, first = [], set(), [], {}
     for a in read_actions():
+        _work(a)
         if a['id'] in seen:
             raise ValueError('duplicate action id')  # one record per action
         seen.add(a['id'])
@@ -123,6 +132,7 @@ def needs_you(*, authorize, read_items):
     if authorize() is not True:
         raise PermissionError('owner required')
     rows = list(read_items())
+    _work(*rows)
     if any(i['move'] not in MOVES + (PASSED,) for i in rows):
         raise ValueError('unknown move')
     return sum(i['move'] == 'you' for i in rows)
@@ -133,6 +143,7 @@ def complete(actions, action_id, *, at):
     Only for Taylor's own tap. Completing twice changes nothing."""
     if not isinstance(at, str) or not at:
         raise ValueError('time required')
+    _work(*actions)
     found = [a for a in actions if a['id'] == action_id]
     if len(found) != 1:
         raise ValueError('unknown action' if not found else 'duplicate action id')
