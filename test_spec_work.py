@@ -15,7 +15,7 @@ PARTS = ('What it shows', 'Rules', 'Punch still has to supply', 'Done when (on t
 WORK_MODULES = ('home_select', 'resurface', 'tools.headline_check', 'prospects_auto', 'portfolio_news', 'work_rhythm',
                 'intro_paths', 'tools.firm_list_import', 'client_items', 'outreach_followup', 'meeting_prep',
                 'deal_stage', 'colleagues', 'investor_page', 'pipeline_move', 'client_cadence',
-                'briefing_sections')
+                'briefing_sections', 'trello_pipeline')
 
 
 def sections():

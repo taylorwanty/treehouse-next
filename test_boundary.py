@@ -317,6 +317,30 @@ def briefing_calls(marks):
         ('edition', 'funding', 'portfolio_story', 'story')
 
 
+def trello_calls(marks):
+    import trello_pipeline as m
+    board_id, list_a, list_b, card_id = 'b' * 24, '1' * 24, '2' * 24, 'c' * 24
+    names = list(m.LABELS.values())
+    lists = [with_mark(dict(id='%x' % (n + 1) * 24, name=name, closed=False), marks, 'list')
+             for n, name in enumerate(names)]
+    board = with_mark(dict(board_id=board_id, lists=lists), marks, 'board')
+    cards = [with_mark(dict(id=card_id, board_id=board_id, list_id=list_a, name='Vela Robotics',
+                            revision='2026-12-23T18:04:11.000Z', closed=False), marks, 'card')]
+    deals = [with_mark(dict(id='d1', stage='investor_call', card_id=card_id), marks, 'deal')]
+    readers = dict(authorize=YES, read_lists=lambda: board, read_cards=lambda: list(cards))
+    proposal = with_mark({'action_key': '%s:%s:2026-12-23T18:04:11.000Z' % (card_id, list_b), 'card_id': card_id,
+                          'board_id': board_id, 'title': 'Vela Robotics', 'from': 'intro_call',
+                          'to': 'diligence_list_sent', 'from_list': list_a, 'to_list': list_b,
+                          'revision': '2026-12-23T18:04:11.000Z', 'label': 'Move Vela Robotics to Diligence list sent',
+                          'proposed_on': TODAY, 'needs_confirmation': True}, marks, 'proposal')
+    return [lambda: m.stage_map(authorize=YES, read_lists=lambda: board),
+            lambda: m.board_deals(**readers),
+            lambda: m.propose_card_move(card_id=card_id, to_stage='diligence_list_sent', today=TODAY, **readers),
+            lambda: m.confirm_card_move(proposal=proposal, confirmed=True, **readers),
+            lambda: m.out_of_step(read_deals=lambda: list(deals), **readers)], \
+        ('board', 'list', 'card', 'deal', 'proposal')
+
+
 def pipeline_move_calls(marks):
     import pipeline_move as m
     items = [with_mark(dict(id='i1', company_id='c2', kind='deal', title='Venture loan', move='passed',
@@ -360,7 +384,7 @@ def class_calls(marks):
 ONE_SIDE = dict(
     briefing_sections=(briefing_calls, 'work'),
     client_cadence=(cadence_calls, 'work'),
-    pipeline_move=(pipeline_move_calls, 'work'),
+    pipeline_move=(pipeline_move_calls, 'work'), trello_pipeline=(trello_calls, 'work'),
     client_items=(client_calls, 'work'), intro_paths=(intro_calls, 'work'), deal_stage=(deal_calls, 'work'),
     portfolio_news=(news_calls, 'work'), prospects_auto=(prospect_calls, 'work'),
     colleagues=(colleague_calls, 'work'), work_rhythm=(rhythm_calls, 'work'), meeting_prep=(prep_calls, 'work'),

@@ -177,6 +177,7 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 - Whose each portfolio company is: `colleagues.relationship_manager()`.
 - Quarterly calls and investor check-ins come up by themselves: from each client's last call and last investor check-in, what is late, due (within 14 days) or due soon (within 30), and the items to add for what is late or due; one open item per client per kind, never a second for the same due date: `client_cadence.cadence()`. A quarterly call is due three months after the last one; an investor check-in six months after (the six is a guess). The due date itself: `client_cadence.add_months()`.
 - Decided Dec 24: when a deal closes, Punch proposes moving it to Portfolio and Taylor confirms, the same as a stage change: `deal_stage.propose_portfolio()`.
+- Decided Dec 24: Treehouse should connect to Trello. Which board list is which stage: a list is a stage only when it has the stage's name or Taylor has pinned it, never by a near match: `trello_pipeline.stage_map()`. The board's cards read as deals, by name, list and last-changed time only: `trello_pipeline.board_deals()`. After a stage change he has confirmed, the matching card move is proposed and, on his yes, handed back as one change for Punch to carry out; a card that changed on the board in between is not moved: `trello_pipeline.propose_card_move()`, `trello_pipeline.confirm_card_move()`. Where the board and Treehouse disagree is listed for him and nothing is changed: `trello_pipeline.out_of_step()`.
 
 ### Punch still has to supply
 - Where deals and clients are kept. The plan says: reuse the Trello "Venture Deal Pipeline" board and the vault's portfolio records, no new CRM. Still open for Taylor: whether deal status and notes may be kept here at all (proposed: stage, next step and short notes only).
@@ -277,6 +278,6 @@ Not in the queue's list for this part; added because every funded company, deal 
 ## Gaps: in the prototype, with no module behind them
 Each needs a decision or a queue item before Punch builds it. None is covered by the tests above.
 - **The Pipeline, Portfolio and deal page replies.** The Kotlin drafts expect them (see `DATA_SHAPES.md`, "For the Kotlin drafts"); only the rules exist in Python.
-- **Staying in step with the Trello board.** The prototype says it would. Nothing here reads or writes Trello, and a new connection is Taylor's decision.
+- **The Trello connection itself.** The rules exist (`trello_pipeline.py`), on made-up lists. Reading the real board and moving a card are not built here: the connection is Taylor's and Punch's to set up on the Mac, and a card move is a new kind of write for Taylor to approve.
 - **"Add to tasks"** and **"Tell Punch something"** are the existing capture path; see part 2 for quick add and chat.
 - **Suggested, under Act.** Waiting for `suggestions.py`.
