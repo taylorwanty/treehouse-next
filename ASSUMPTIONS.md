@@ -129,6 +129,19 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Who added it** is `punch` or `you`, with the day. "Punch added 2 companies" counts only what Punch added today.
 - **Field names** (`company_id`, `stage`, `state`, `announced`, `round`, `source`) are made up; the live funding records may differ.
 
+## investment_plan.py
+- **Where it runs.** Guessed: Caesar's side, behind the "Investment check" page under Money. The build plan puts Money last, after separate protected storage exists; nothing here should be mounted before that. No such page exists in the Dec 18 app.
+- **The six questions and their choices** are copied from the prototype, which calls them drafts. Taylor has not confirmed the wording.
+- **"His own plan exists"** is read as: all six questions answered, Caesar has offered two or three mixes, and Taylor has chosen one. Answering the questions alone is not a plan. The prototype shows a comparison against a made-up sample target as soon as the questions are answered; the design review rejected that, so this shows none until he has chosen.
+- **Holdings are not read before the plan exists**, so nothing can be compared by accident.
+- **Mixes** come from Caesar's reader: whole percents that add to 100, each with a line saying what it gives up. How Caesar builds them is not decided here, and one or four mixes are refused.
+- **Changing answers after choosing** leaves the chosen mix in place until he chooses again. Guessed.
+- **Company stock** is dropped and the rest is scaled to 100 before comparing. Guessed from "Your company stock is left out"; the reader may already leave it out.
+- **Kinds of holding** (`us_large`, `us_small`, `bonds` and so on) are whatever the reader sends; the names in the tests are made up. 401(k) menu limits are not handled.
+- **Five points** over or under plan marks a row, from the prototype.
+- **Opinions** are a separate list, each marked as an opinion with source and date; one without a source or date is hidden and counted. They offer only "Review later" and "Ask Caesar". A view about one kind of holding shows beside his plan's number and only once the plan exists.
+- **Nothing is traded.** There is no action here that buys, sells or moves money, and no account connection.
+
 ## tools/firm_list_import.py
 - **Gate, Taylor decides.** The firm-wide list is internal company data. The tool refuses to run unless the caller passes his confirmation that work allows it to leave the internal platform. That confirmation has not been given as of Dec 24. Tests use made-up names only.
 - **The file.** Guessed: comma separated text with a heading line and three columns (company, investor, relationship manager), several investors in one cell separated by ";". The real export's format is unknown. The tool takes the text, not a path; Punch reads the file.
