@@ -36,7 +36,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 
 ## Tools
 - [ ] `tools/headline_check.py`: three outlets, twice a day, high bar, second-source confirmation; fake feeds in tests (in progress since 2026-12-24T15:30Z)
-- [ ] `tools/firm_list_import.py`: one-time file with company, investor and relationship manager names; source and date kept (in progress since 2026-12-24T15:31Z)
+- [x] `tools/firm_list_import.py`: one-time file with company, investor and relationship manager names; source and date kept (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 
 ## Android (Kotlin, not compiled here)
 - [ ] Read the Dec 18 branches for names and patterns; write `ASSUMPTIONS.md`
