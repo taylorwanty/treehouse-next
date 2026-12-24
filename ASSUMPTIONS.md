@@ -104,3 +104,12 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Rows left out.** No Briefing published or no meeting held today: the row is left out rather than shown as missed. Guessed.
 - **Source not readable.** The row says "Not known right now" and counts as neither done nor missed. Guessed, from the review's "no record does not mean nothing happened".
 - **No streaks or history.** Not asked for.
+
+## tools/firm_list_import.py
+- **Gate, Taylor decides.** The firm-wide list is internal company data. The tool refuses to run unless the caller passes his confirmation that work allows it to leave the internal platform. That confirmation has not been given as of Dec 24. Tests use made-up names only.
+- **The file.** Guessed: comma separated text with a heading line and three columns (company, investor, relationship manager), several investors in one cell separated by ";". The real export's format is unknown. The tool takes the text, not a path; Punch reads the file.
+- **Names only.** Any other column refuses the whole file. A cell with an email, link, money sign or long number is skipped and reported by line number and reason, never by content.
+- **Investor ids** are made from the investor's name (lower case, dashes). The vault's real ids are unknown; Punch must map them before `intro_paths.py` can match on them.
+- **Two relationship managers for one company** is reported as a conflict and neither is kept. Guessed; a company may really have two.
+- **"One time"** is read as: no connection, and the same file is not imported twice (by fingerprint). A newer export can be imported. Where fingerprints are kept is not decided.
+- **No office column.** The plan lists names only, so colleagues' offices still come from Taylor's notes.
