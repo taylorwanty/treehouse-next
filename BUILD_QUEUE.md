@@ -23,7 +23,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - Five daily habits, including a morning walk in sunlight.
 
 ## Next, server side (Python)
-- [ ] `home_select.py`: what Home shows by time of day; six-card ceiling; replacement rule; headline strip once; Briefing first in the morning
+- [x] `home_select.py`: what Home shows by time of day; six-card ceiling; replacement rule; headline strip once; Briefing first in the morning (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [ ] `resurface.py`: unread and read-but-unresolved items by type; dismiss and snooze respected
 - [ ] `portfolio_news.py`: yours (all) and colleagues' (big changes only); duplicate stories merged; big-change definition
 - [ ] `meeting_prep.py`: goal, open commitments, bring up, one or two topics as questions; omit when nothing fits

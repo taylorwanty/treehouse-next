@@ -1,0 +1,108 @@
+"""Unmounted display helper. Decides which cards Home shows, and in what order.
+
+It only orders and trims. It never reads card contents: a card is a kind, a
+side and an optional lead story id. Work cards come from Punch's reader and
+personal cards from Caesar's reader; this function hands neither side's cards
+to the other. In 'work' scope no personal card is returned, and the reverse.
+
+Rules (Dec 24 design review):
+- Time of day sets the order. Morning leads with the Briefing.
+- Six cards is a ceiling, not a target. Empty cards are left out.
+- One headline at a time. It counts toward the six, expires, leaves once read,
+  and is not shown above a Briefing that already leads with the same story.
+- A returning item goes inside a card that is already showing, or into one
+  'returning' card. It never adds a seventh card: the lowest card gives way.
+"""
+CEILING = 6
+SCOPES = ('all', 'work', 'personal')
+SIDES = ('work', 'personal', 'both')
+BANDS = ('morning', 'midday', 'evening')
+
+# Top to bottom, taken from the prototype's Home at each time of day.
+ORDER = {
+    'morning': ('briefing', 'headline', 'tasks', 'today', 'deals', 'people', 'reading', 'habits'),
+    'midday': ('headline', 'returning', 'next', 'deals', 'nudge', 'recap', 'tasks', 'people', 'habits'),
+    'evening': ('headline', 'returning', 'tomorrow', 'reading', 'people', 'needs_booking', 'habits'),
+}
+KINDS = frozenset(k for order in ORDER.values() for k in order) - {'headline', 'returning'}
+WORK_SCOPE_ONLY = frozenset({'deals'})  # in 'all' scope deals are one line inside tasks
+
+
+def band(hour, morning_ends=10, evening_starts=17, day_starts=5):
+    """Hour 0 to 23, phone local time. Before day_starts counts as evening."""
+    if isinstance(hour, bool) or not isinstance(hour, int) or not 0 <= hour <= 23:
+        raise ValueError('hour must be 0 to 23')
+    if day_starts <= hour < morning_ends:
+        return 'morning'
+    if morning_ends <= hour < evening_starts:
+        return 'midday'
+    return 'evening'
+
+
+def _visible(side, scope):
+    if side not in SIDES:
+        raise ValueError('unknown side')
+    return scope == 'all' or side == 'both' or side == scope
+
+
+def pick_headline(headlines, *, now, scope):
+    """headlines: [{'id', 'side', 'at', 'expires', 'read', 'confirmed'}], times as
+    sortable 'YYYY-MM-DDTHH:MM' text. Returns the newest live one, or None."""
+    live = [h for h in headlines
+            if _visible(h['side'], scope) and not h.get('read') and h['at'] <= now < h['expires']]
+    return max(live, key=lambda h: (h['at'], h['id'])) if live else None
+
+
+def select_home(*, authorize, read_cards, hour, now, scope='all', headlines=(), returning=()):
+    """read_cards(scope) -> [{'kind', 'side', 'empty': bool, 'lead_story': id or None}]
+    returning: [{'id', 'side', 'into': card kind or None, 'dismissed': bool, 'snoozed_until': time or None}]
+    Returns {'band', 'cards': [{'kind', 'rows': [returning ids]}], 'headline': id or None,
+             'gave_way': [kinds dropped to keep six]}.
+    """
+    if authorize() is not True:
+        raise PermissionError('owner required')
+    if scope not in SCOPES:
+        raise ValueError('unknown scope')
+    when = band(hour)
+    cards = {}
+    for c in read_cards(scope):
+        kind = c['kind']
+        if kind not in KINDS:
+            raise ValueError('unknown card kind')
+        if kind in cards:
+            raise ValueError('duplicate card kind')
+        if not _visible(c['side'], scope) or c.get('empty'):
+            continue
+        if kind in WORK_SCOPE_ONLY and scope != 'work':
+            continue
+        cards[kind] = c
+
+    chosen = [dict(kind=k, rows=[]) for k in ORDER[when] if k in cards]
+
+    headline = pick_headline(headlines, now=now, scope=scope)
+    leads = chosen and chosen[0]['kind'] == 'briefing' and headline is not None \
+        and cards['briefing'].get('lead_story') == headline['id']
+    if leads:
+        headline = None
+    if headline is not None:
+        chosen.append(dict(kind='headline', rows=[], confirmed=headline.get('confirmed') is True))
+
+    loose, seen = [], set()
+    for r in returning:
+        if r['id'] in seen:
+            continue  # an item returns once
+        seen.add(r['id'])
+        if r.get('dismissed') or (r.get('snoozed_until') and now < r['snoozed_until']):
+            continue
+        if not _visible(r['side'], scope) or r['side'] == 'both':
+            continue  # a returning item always belongs to one side
+        home = next((c for c in chosen if c['kind'] == r.get('into')), None)
+        (home['rows'] if home else loose).append(r['id'])
+    if loose:
+        chosen.append(dict(kind='returning', rows=loose))
+
+    place = {k: i for i, k in enumerate(ORDER[when])}
+    chosen.sort(key=lambda c: place.get(c['kind'], len(place)))
+    gave_way = [c['kind'] for c in chosen[CEILING:]]
+    return dict(band=when, cards=chosen[:CEILING],
+                headline=headline['id'] if headline else None, gave_way=gave_way)
