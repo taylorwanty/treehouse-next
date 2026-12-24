@@ -127,6 +127,26 @@ def prospect_calls(marks):
             lambda: m.remove(prospects, 'lattice', at=NOW)], ('funding', 'prospect')
 
 
+def investor_calls(marks):
+    import investor_page as m
+    firm = with_mark(dict(id='v1', name='Tidewater Ventures', about='Hardware.', note=None), marks, 'investor')
+    contacts = [with_mark(dict(id='devon', name='Devon Clarke', investor_id='v1', last_contact='2026-09-12',
+                               source='Email'), marks, 'contact')]
+    team = [with_mark(dict(name='Dana Whitfield', office='Boston office',
+                           knows=[with_mark(dict(investor_id='v1', investor='Tidewater Ventures', source='note',
+                                                 as_of='2026-10-14'), marks, 'knows')]), marks, 'colleague')]
+    port = [with_mark(dict(name='Northwind Bio', investor_id='v1', manager='Dana Whitfield', source='firm list',
+                           as_of='2026-12-01'), marks, 'portfolio')]
+    fundings = [with_mark(dict(id='f1', company_id='harbor', name='Harbor Robotics', round='$18M Series A',
+                               announced=TODAY, source='Newsletter',
+                               investors=[with_mark(dict(id='v1', name='Tidewater Ventures', role='lead'),
+                                                    marks, 'backer')]), marks, 'funding')]
+    return [lambda: m.investor_page(authorize=YES, read_investor=lambda i: firm, read_contacts=lambda: list(contacts),
+                                    read_colleagues=lambda: list(team), read_portfolio=lambda: list(port),
+                                    read_fundings=lambda: list(fundings), investor_id='v1', today=TODAY)], \
+        ('investor', 'contact', 'colleague', 'knows', 'portfolio', 'funding', 'backer')
+
+
 def colleague_calls(marks):
     import colleagues as m
     team = [with_mark(dict(name='Dana Whitfield', office='Boston office',
@@ -267,6 +287,7 @@ ONE_SIDE = dict(
     colleagues=(colleague_calls, 'work'), work_rhythm=(rhythm_calls, 'work'), meeting_prep=(prep_calls, 'work'),
     outreach_followup=(outreach_calls, 'work'), trip_people=(trip_people_calls, 'work'),
     family_notes=(family_calls, 'personal'), investment_plan=(plan_calls, 'personal'),
+    investor_page=(investor_calls, 'work'),
     points_perks=(points_calls, 'personal'), daily_habits=(habit_calls, 'personal'),
 )
 OTHER = dict(work=PERSONAL, personal=WORK)

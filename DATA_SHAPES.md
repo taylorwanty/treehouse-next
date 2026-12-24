@@ -30,7 +30,7 @@ Field name endings: `_on` is a date, `_at` is a time, `as_of` is the date a fact
 **The firm list row is the shared portfolio row**: `{'name', 'investor', 'investor_id', 'manager', 'source', 'as_of', 'line'}`, one line per investor. **Tested**: `colleagues.py`, `intro_paths.py` and `portfolio_news.py` all read the rows of `tools/firm_list_import.py` unchanged. A company with no id gets the firm-list key made from its name (lower case, anything that is not a letter or digit becomes `-`); the three copies of that key function are **tested** to agree.
 
 ### Investor
-`investor_id` everywhere. The name is `investor` on a firm list row and in a colleague's `knows`, and `name` inside `company['investors']` in `intro_paths.py`.
+`investor_id` everywhere. `investor_page.py` reads the same firm list rows, colleague records and contacts, and takes funding rows that carry `investors: [{'id', 'name', 'role'}]` (**tested** in `test_investor_page.py`; the fourth copy of the firm-list key is tested to agree). The name is `investor` on a firm list row and in a colleague's `knows`, and `name` inside `company['investors']` in `intro_paths.py`.
 
 ### Colleague
 `{'name', 'office', 'knows': [{'investor_id', 'investor', 'source', 'as_of'}], 'notes': [{'id', 'on', 'text'}]}`. **Tested**: the same records feed `colleagues.py` and `intro_paths.py`. A colleague's id is the firm-list key of the name.

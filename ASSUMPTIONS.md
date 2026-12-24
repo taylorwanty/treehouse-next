@@ -308,3 +308,13 @@ Files are listed in `android/README.md`. Punch to confirm or correct each guess.
 - **"Morning walk in sunlight" has no time-of-day rule.** A tick at any hour counts; nothing checks the hour or the weather.
 - **Home line wording** ("Habits 2/5 · Workouts 1/3 this week") is from the Health plan and the prototype. When a part could not be read it is left off the line.
 - **Logging F45 books nothing.** It records his word that he did it; the class nudge and "View class" are not part of this piece.
+
+## investor_page.py
+- **Funding rows name their investors.** Guessed: each round carries `investors: [{'id', 'name', 'role'}]`, the shape `intro_paths.py` already takes for a company. `prospects_auto.py` reads the same funding rows without it. If Punch's funding records do not hold investors, "Recent deals" stays empty.
+- **Investor ids are the firm-list key** (`tidewater-ventures`), so the firm list rows, contacts, colleagues and fundings all point at one investor. If Punch's records use other ids, his readers translate.
+- **"Recent" is 180 days, at most five.** The prototype says "Three hardware deals since October" and shows a short list. Older rounds are counted in `older_deals`.
+- **"Who you know there" needs a contact on record.** Someone at the firm he has never contacted is counted in `not_contacted`, not listed. The prototype lists only people with a last contact.
+- **A contact's `source` is how he was last in touch** ("Email", "Text"), required for anyone listed. `title` and `id` are optional; with no id the firm-list key of the name is used.
+- **The investor's `about` and `note` lines come from Punch** and are shown as given. Nothing here counts deals to write "Three hardware deals since October".
+- **A new fund (`kind: 'fund'`) is not a deal** and is left off this page. A round dated after today is left off and not counted.
+- **"Ask Punch for a way in" is only a flag** (`way_in`, `needs_taylor: True`). The phone opens the chat; nothing is asked from here.
