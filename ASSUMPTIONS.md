@@ -126,3 +126,19 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Links** are only passed on if they point to the outlet's own site.
 - **Not repeating** relies on the caller saving each headline shown (`id` and `title`). The live app has nowhere to save this yet.
 - **`tools/__init__.py`** is an empty file so `python3 -m unittest` finds the tests in `tools/`.
+
+## Android
+What the Dec 18 branches show is in `android/README.md`. These are the guesses made on top of it. Punch to confirm or correct each one.
+- **The branches are not the live app.** The newest is from Dec 18 (default version 2.4.35); the phone runs 2.4.36 to 2.4.40. Names may have moved since. Guessed: `card/dynamic-home-polish2-20261218` is the closest to what shipped.
+- **Package and place.** New Kotlin under `android/` is written for package `com.m57.hermescontrol.ui.shell`, so Punch can copy a file into `app/src/main/java/com/m57/hermescontrol/ui/shell/` and its test into the matching `src/test` folder.
+- **Rules first, screens second.** Guessed: each new screen is a pure `<Thing>Rules.kt` (or `<Thing>Contract.kt`) with a JUnit test, plus a thin `<Thing>Content` composable. Only the rules can be logic-checked here, by matching them to the Python tests; the composables cannot be checked at all without a build.
+- **Not compiled.** This run could not download the Android build tools, so no Kotlin here has been through `./gradlew`. Every Kotlin file should be treated as a draft until Punch builds it.
+- **Server routes do not exist yet.** The Python in this repository is unmounted, so any path written in a Kotlin file (for example a pipeline or calendar-week route under `api/plugins/punch-briefing/owner/`) is a placeholder name for Punch to set.
+- **JSON names.** Guessed: new routes will send snake_case, which the app's shared `Json` reads without extra marks. If Punch sends camelCase, each such field needs `@JsonNames`, as the calendar did.
+- **Work or personal.** Guessed: work screens (pipeline, portfolio, deal, meeting, funded company, colleague) read through `scopedPunchService` only, and become `TreehouseModule` entries owned by `AgentRoute.PUNCH`. Personal screens need a Caesar-scoped service; the only one on these branches is for personal tasks, so a personal calendar or personal trip reader has nothing to copy yet.
+- **Calendar week across both sides.** The existing calendar reader goes through Punch's service. How the phone gets Caesar's live personal calendar without passing it through Punch is not shown on these branches.
+- **All / Work / Personal.** `V83ShellMode` is the switch to filter by. Guessed: it is still called that in 2.4.40.
+- **Five tabs.** The branches show Home, Work, Personal, Chat and Agents in one enum and a v83 bottom bar in another. Which set is live is not clear; new screens are written to open from a `TreehouseModule`, not from a tab.
+- **Projects.** Guessed: the prototype's Projects page should sit on Hermes's existing Projects feature if Punch confirms it can group chats by project; `projects.py` and any Kotlin for it are a fallback.
+- **Chat box with attachments.** Guessed: the prototype's "+" (photo, file, call recording) maps onto the existing `AttachmentTray` and `ChatComposer`, and a call recording hands off to the existing meeting capture, so little new code is needed.
+- **Colors and components.** New screens use `CommandCard`, `ExpressiveButton` and `LocalTreehouseIdentityColors`. The prototype's dark green look is not in these branches' theme and is not reproduced.

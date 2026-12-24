@@ -39,7 +39,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `tools/firm_list_import.py`: one-time file with company, investor and relationship manager names; source and date kept (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 
 ## Android (Kotlin, not compiled here)
-- [ ] Read the Dec 18 branches for names and patterns; write `ASSUMPTIONS.md` (in progress since 2026-12-24T15:33Z)
+- [x] Read the Dec 18 branches for names and patterns; write `ASSUMPTIONS.md` (written, Dec 24: read-only notes in `android/README.md`, guesses in `ASSUMPTIONS.md` under \"Android\"; no Kotlin yet, not compiled)
 - [ ] Screens as new files: Pipeline and Portfolio, deal page, meeting page, funded company "Best way in", colleague page, calendar week, trip plan, projects, chat box with attachments
 
 ## Documents
