@@ -2,7 +2,7 @@
 
 Every colour, text size, weight, corner, spacing step and touch-target size in `design/prototype.html`, read from its CSS, with the value to use in Compose. The design is frozen: these are the prototype's values, not improved ones.
 
-- **Kotlin:** `android/app/src/main/java/com/m57/hermescontrol/theme/TreehouseTokens.kt` holds the same values under the same names. It is a new file, **not compiled**, and nothing uses it yet: the match passes in `BUILD_QUEUE.md` are where the drafts start to.
+- **Kotlin:** `android/app/src/main/java/com/m57/hermescontrol/theme/TreehouseTokens.kt` holds the same values under the same names. It is a new file, **not compiled**. When it was written no draft used it; the match passes in `BUILD_QUEUE.md` are where the drafts start to.
 - **Units:** one CSS pixel is one `dp`; a text size in pixels is the same number of `sp`. A line height written as a multiple (16px at 1.45) is given in `sp` (23.2).
 - **Checked by** `test_design_tokens.py`: every value the prototype's CSS uses is in this file, and every row here is in the Kotlin with the same value. It cannot check the Kotlin builds or how anything looks on the Pixel.
 - **The lighter green** Taylor chose on Dec 24 is what the prototype now carries and what is listed here (`design/NOTES.md` has the five values it replaced).

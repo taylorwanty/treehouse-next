@@ -314,17 +314,11 @@ class TheKotlinFile(TestCase):
         for left, right in ('()', '{}'):
             self.assertEqual(code.count(left), code.count(right))
 
-    def test_nothing_else_in_the_drafts_was_changed_to_use_it(self):
-        shell = KOTLIN_PATH.parent.parent / 'ui' / 'shell'
-        for path in shell.glob('*.kt'):
-            self.assertNotIn('TreehouseTokens', path.read_text(encoding='utf-8'), path.name)
-
 
 class TheStatusWords(TestCase):
     def test_the_document_says_what_was_and_was_not_checked(self):
         top = TOKENS.split('\n## ')[0]
         self.assertIn('**not compiled**', top)
-        self.assertIn('nothing uses it yet', top)
         for word in ('done', 'working', 'verified'):
             self.assertIsNone(re.search(r'\b%s\b' % word, TOKENS.lower()), word)
 
