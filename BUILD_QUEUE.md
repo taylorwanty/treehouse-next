@@ -28,6 +28,10 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
   - Points and miles show the balance only. No dollar value until Taylor gives Caesar a rate.
   - When a deal closes, Punch proposes moving it to Portfolio and Taylor confirms, the same as a stage change.
   - The "+" sheet has six choices: Task or reminder, Note, Post-meeting, Meal, Workout, Ask. "Company or person" moves to search.
+- Decided by Taylor, Dec 24, about 09:50 PT (in the build session's chat):
+  - Deal status and notes may be kept in Treehouse. Still the proposed limit until he says otherwise: stage, next step and short notes only; no diligence files, financials or term sheets.
+  - Work allows the firm-wide list to leave the internal platform. This is his confirmation in principle; `tools/firm_list_import.py` still asks for `work_allows` at the time of the import, and the file is still one he exports himself.
+  - Treehouse should connect to Trello. Setting up that connection is for Taylor and Punch on the Mac. Build sessions here still make no new connections and hold no credentials; a Trello piece written here takes a reader, like every other module.
 
 ## Next, server side (Python)
 - [x] `home_select.py`: what Home shows by time of day; six-card ceiling; replacement rule; headline strip once; Briefing first in the morning (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
