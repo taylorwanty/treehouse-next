@@ -36,9 +36,10 @@ import com.m57.hermescontrol.theme.TreehouseTokens
 // It takes plain values Caesar's reader has filled in from health_day.py and
 // class_suggestion.py, and reads nothing itself. Every tap goes back to the caller.
 // "View class" only opens the class: nothing here signs Taylor up for anything.
-// Not drawn: the Training and Food views (their two words in the switch hand the tap
-// back), and the prototype's dashed "Preview: a low-recovery day" button, which is a
-// device of the prototype and not part of the app.
+// The Training and Food views are in HealthTrainingFoodContent.kt; a tap on their word
+// in the switch hands the view back for the caller to show. Not drawn: the prototype's
+// dashed "Preview: a low-recovery day" button, which is a device of the prototype and
+// not part of the app.
 
 internal enum class HealthRingKind { SLEEP, RECOVERY, LOAD }
 
@@ -85,21 +86,40 @@ internal fun PersonalCardLabel(text: String) {
     Text(text, style = TreehouseTokens.Type.label, color = TreehouseTokens.Colors.personal)
 }
 
+/** The three views of the Health page, in the order of the switch. */
+internal enum class HealthView(val label: String) { TODAY("Today"), TRAINING("Training"), FOOD("Food") }
+
+/** The three-part switch under the title: the view being shown is sage with dark text. A tap on another hands it back. */
 @Composable
-private fun HealthViews(onOpenTraining: () -> Unit, onOpenFood: () -> Unit) {
+internal fun HealthViews(showing: HealthView, onChoose: (HealthView) -> Unit) {
     val shape = RoundedCornerShape(TreehouseTokens.Radius.field)
     Row(Modifier.fillMaxWidth().padding(bottom = TreehouseTokens.Space.s12).clip(shape).background(TreehouseTokens.Colors.card)) {
-        val views = listOf<Pair<String, (() -> Unit)?>>("Today" to null, "Training" to onOpenTraining, "Food" to onOpenFood)
-        for ((label, open) in views) {
-            val chosen = open == null
+        for (view in HealthView.entries) {
+            val chosen = view == showing
             Box(
                 Modifier.weight(1f).heightIn(min = TreehouseTokens.Sizes.segment).clip(shape)
                     .background(if (chosen) TreehouseTokens.Colors.sage else TreehouseTokens.Colors.card)
-                    .then(if (open != null) Modifier.clickable(onClick = open) else Modifier),
+                    .clickable { if (!chosen) onChoose(view) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, style = TreehouseTokens.Type.button, textAlign = TextAlign.Center,
+                Text(view.label, style = TreehouseTokens.Type.button, textAlign = TextAlign.Center,
                     color = if (chosen) TreehouseTokens.Colors.page else TreehouseTokens.Colors.dim)
+            }
+        }
+    }
+}
+
+/** Caesar's class card, on Today and on Training. It only opens the class; with nothing to open it has no buttons. */
+@Composable
+internal fun HealthNudgeCard(nudge: HealthNudge, onViewClass: () -> Unit, onNotToday: () -> Unit) {
+    DealsCard(null) {
+        PersonalCardLabel("Caesar")
+        DealsHeading(nudge.title)
+        if (nudge.line.isNotBlank()) DealsDim(nudge.line)
+        if (nudge.canView) Box(Modifier.padding(top = TreehouseTokens.Space.s12)) {
+            DealsActsTight {
+                DealsFillButton("View class", onViewClass)
+                DealsLineButton("Not today", onNotToday)
             }
         }
     }
@@ -201,8 +221,7 @@ private fun WatchTag(text: String) {
 internal fun HealthTodayContent(
     page: HealthTodayPage?,
     onBack: (() -> Unit)?,
-    onOpenTraining: () -> Unit,
-    onOpenFood: () -> Unit,
+    onChooseView: (HealthView) -> Unit,
     onViewClass: () -> Unit,
     onNotToday: () -> Unit,
     onCheckIn: (index: Int, yes: Boolean) -> Unit,
@@ -213,7 +232,7 @@ internal fun HealthTodayContent(
     }
     DealsPage {
         PersonalPageHead(if (page.updated.isBlank()) "Health" else "Health · ${page.updated}", "Health", onBack)
-        HealthViews(onOpenTraining, onOpenFood)
+        HealthViews(HealthView.TODAY, onChooseView)
         DealsCard(null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TreehouseTokens.Space.s8)) {
                 for (ring in page.rings.take(3)) Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { Ring(ring) }
@@ -221,19 +240,7 @@ internal fun HealthTodayContent(
             if (page.sleepLine.isNotBlank()) Box(Modifier.padding(top = TreehouseTokens.Space.s12)) { DealsBody(page.sleepLine) }
             if (page.sourceLine.isNotBlank()) DealsDim(page.sourceLine)
         }
-        page.nudge?.let { nudge ->
-            DealsCard(null) {
-                PersonalCardLabel("Caesar")
-                DealsHeading(nudge.title)
-                if (nudge.line.isNotBlank()) DealsDim(nudge.line)
-                if (nudge.canView) Box(Modifier.padding(top = TreehouseTokens.Space.s12)) {
-                    DealsActsTight {
-                        DealsFillButton("View class", onViewClass)
-                        DealsLineButton("Not today", onNotToday)
-                    }
-                }
-            }
-        }
+        page.nudge?.let { HealthNudgeCard(it, onViewClass, onNotToday) }
         if (page.week.any { it.recovery != null }) DealsCard("Recovery this week") { WeekChart(page.week) }
         if (page.compared.isNotEmpty()) DealsCard("Compared with your usual") {
             for (row in page.compared) {

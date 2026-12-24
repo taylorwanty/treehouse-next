@@ -108,7 +108,6 @@ The queue's "look just like the prototype" pass for pictures 01 to 06, 41 and 42
 - The app's `TodayScreenContent.kt` and `DynamicHomeRules.kt` are untouched and unused. Home is Punch's to swap.
 - `test_home_match.py` holds the Kotlin's order, labels and words to `home_select.py`, `briefing_sections.py` and `design/prototype.html`, and its colours and sizes to the tokens. Guesses are in `ASSUMPTIONS.md` under "Home and Briefing match pass".
 
-
 ## Match pass, companies and deals (Dec 24)
 The queue item "Kotlin match pass, companies and deals". The screens below were set beside their reference pictures in `design/screens/` and the prototype's own markup and styles, and rewritten to show the same things in the same order, with the same words, spacing and colours. Still **not compiled**, and no Kotlin test has been run. Nobody has seen any of it on a screen: "matches" here means the numbers and words were read from the prototype and checked by `test_match_companies_deals.py`, not that anyone compared pictures.
 
@@ -187,10 +186,10 @@ Also new: `PersonalPagesRules.kt` with `PersonalPagesRulesTest.kt` (the wording 
 How they are built:
 - **One set of values.** Every colour, text style and size on these four pages comes from `TreehouseTokens.kt`, or from the pieces in `DealsLook.kt` (card, row, buttons, tag); no page writes a number of its own.
 - **Plain values in, taps out.** Each page takes values Caesar's reader fills from `health_day.py`, `class_suggestion.py`, `investment_plan.py`, `money_overview.py`, `points_perks.py` and `daily_habits.py`. No file here fetches, and no reply shape is set.
-- **Not drawn:** Health's Training and Food views (queued as their own item; the two words in the switch hand the tap back), the Subscriptions card on Money, and the prototype's dashed "Preview: a low-recovery day" button, which belongs to the prototype.
+- **Not drawn:** the Subscriptions card on Money, and the prototype's dashed "Preview: a low-recovery day" button, which belongs to the prototype.
 - **Money is still a later idea.** The page is the look only. Storage, each connection and the program that adds accounts up all wait on Taylor; Health waits on his approval of health storage.
 
-Where a page differs from its picture, and why, is in `design/NOTES.md` under "Match pass, personal". Guesses are in `ASSUMPTIONS.md` under "Android match pass, personal".
+Health's Training and Food views were written afterwards: see "Health, Training and Food views" below. Where a page differs from its picture, and why, is in `design/NOTES.md` under "Match pass, personal". Guesses are in `ASSUMPTIONS.md` under "Android match pass, personal".
 
 ## Preview app (Dec 24)
 `preview/` is a separate small app, "Treehouse Preview", that lists every drafted screen and opens each draft's own `@Preview` with the prototype's made-up data. Own app id (`com.taylorwanty.treehouse.preview`), no network permission, none of the real app's code. **Not compiled.** What it is and exactly what to run: `PREVIEW_APP.md` in this folder.
@@ -208,3 +207,14 @@ Two screens that had no draft, written to the prototype as new files. **Not comp
 - Every colour and size is a `TreehouseTokens` value and the cards are `PrototypeCard`. Three previews in each screen file.
 - `test_calendar_day_family.py` holds the words to the prototype, the family side to Caesar, and the previews to the prototype's data and to what `family_notes.py` and `trip_plan.py` give for it. Guesses are in `ASSUMPTIONS.md` under "Calendar day and family drafts".
 - Still no draft: the trip page (picture 33). Next item in `BUILD_QUEUE.md`.
+
+## Health, Training and Food views (Dec 24)
+The queue item the personal pass left for later. Written from the prototype's markup: there is **no reference picture** of either view, so they can only be set beside the prototype itself. Still **not compiled**, no Kotlin test has been run, and nobody has seen them on a screen. Caesar's pages.
+
+- `HealthTrainingFoodContent.kt`: `HealthTrainingContent` (Caesar's class card, workouts this week with a bar for each type and Caesar's line, recent classes) and `HealthFoodContent` (meals with Log meal and Edit, logged calories for the last seven days with a dashed box for a day with nothing logged).
+- `HealthMoreRules.kt` with `HealthMoreRulesTest.kt`: the wording and the bar sums, pure; the test is not run.
+- `HealthMorePreviews.kt`: four previews with the prototype's made-up data, each view with and without something logged.
+
+One switch and one class card now serve all three views: `HealthViews` and `HealthNudgeCard` in `HealthTodayContent.kt`. `HealthTodayContent` changed to match: its two callbacks for Training and Food became one, `onChooseView`, which hands back the view tapped; the caller shows it.
+
+Every colour and size comes from `TreehouseTokens.kt` or the pieces in `DealsLook.kt`. The one number worked out on the page is a bar's height from a count of calories.

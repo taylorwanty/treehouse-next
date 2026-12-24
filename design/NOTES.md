@@ -73,5 +73,5 @@ Where the Kotlin drafts of the personal pages differ from the prototype. Each fo
 | Health | "Steps so far" as a third row under Compared with your usual | Two rows | The file he downloads has no steps (`health_day.py`) |
 | Health | On a low day the button reads "See yoga times" | No buttons on a low day unless there is a class to open; the button always reads "View class" | The queue: "View class" only, never book |
 | Health | A dashed "Preview: a low-recovery day" button | Not drawn | It switches the prototype's sample data; it is not part of the app |
-| Health | Training and Food views | Not drawn; queued | Out of this run's time; no reference picture exists for either |
+| Health | Training and Food views | Drawn afterwards from the markup (`HealthTrainingFoodContent.kt`). Every day's calorie bar stops at 72 tall, and today with nothing logged shows the dashed box | No reference picture exists for either view; the two small differences keep a bar inside the chart and keep "not logged" from looking like zero |
 | Habits | Every habit is ticked or not | A habit that could not be read says "Not known right now" and cannot be tapped | `daily_habits.py` never shows not-read as not-done |

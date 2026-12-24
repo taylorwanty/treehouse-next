@@ -160,7 +160,7 @@ class TheLook(unittest.TestCase):
             for used in set(re.findall(r'(?<![.\w])([a-z]\w+)\(', code)) & (rules | {'nothingElse'}):
                 self.assertIn(used, rules)
             for used in set(re.findall(r'(?<![.\w])((?:Personal|Health|Points|Daily|Money|Investment)[A-Z]\w+)\(', code)):
-                if not re.search(r'data class %s\(' % used, '\n'.join(read(n) for n in CONTENT)):
+                if not re.search(r'(?:data|enum) class %s\(' % used, '\n'.join(read(n) for n in CONTENT)):
                     self.assertIn(used, mine, '%s calls %s' % (name, used))
 
     def test_the_drawings_use_the_prototype_numbers(self):
@@ -230,6 +230,7 @@ class TheDecisions(unittest.TestCase):
         health = read('HealthTodayContent.kt')
         self.assertIn('DealsFillButton("View class", onViewClass)', health)
         self.assertIn('if (nudge.canView)', health)
+        self.assertEqual(literals(health).count('View class'), 1)
 
     def test_steps_and_the_prototype_only_button_are_left_out(self):
         for name in NEW_MAIN:
@@ -295,7 +296,7 @@ class ThePreviews(unittest.TestCase):
             self.assertEqual(int(shown), (int(part) * 100 + total // 2) // total)
 
     def test_a_call_passes_as_many_arguments_as_the_page_takes(self):
-        takes = {'HealthTodayContent': ('HealthTodayContent.kt', 7), 'MoneyContent': ('MoneyContent.kt', 4),
+        takes = {'HealthTodayContent': ('HealthTodayContent.kt', 6), 'MoneyContent': ('MoneyContent.kt', 4),
                  'InvestmentCheckContent': ('InvestmentCheckContent.kt', 6), 'DailyHabitsRows': ('DailyHabitsContent.kt', 4)}
         calls = 0
         for name, (kotlin, count) in takes.items():

@@ -139,13 +139,13 @@ private val previewHabits = DailyHabits(
 @Preview(name = "35 Health, today", widthDp = PHONE_WIDE)
 @Composable
 private fun HealthTodayPreview() {
-    HealthTodayContent(previewHealth, {}, {}, {}, {}, {}, { _, _ -> })
+    HealthTodayContent(previewHealth, {}, {}, {}, {}, { _, _ -> })
 }
 
 @Preview(name = "35 Health, a low-recovery day", widthDp = PHONE_WIDE)
 @Composable
 private fun HealthLowDayPreview() {
-    HealthTodayContent(previewLowDay, {}, {}, {}, {}, {}, { _, _ -> })
+    HealthTodayContent(previewLowDay, {}, {}, {}, {}, { _, _ -> })
 }
 
 // design/screens/36-investment-check.png

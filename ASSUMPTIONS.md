@@ -684,3 +684,14 @@ Written Dec 24 for the queue item split off from the match pass on meetings, cal
 - **The quiet lines** "Your calendar is unavailable right now.", "Family and friends is unavailable right now." and "This page is unavailable right now." are not in the prototype.
 - **`CalendarPageHead`** (label, title and the "Today and next / This week" switch) is drawn by the page that holds both views, above this screen or `CalendarWeekContent`. That page, and remembering which view was open, is Punch's to wire.
 - **The arrow, the rows and the previews** follow the same choices as the match pass above: the app's right-arrow icon, rows drawn in each file for the last-row spacing, previews at the foot of each screen's file.
+
+## Android, Health Training and Food views (Dec 24)
+Still **not compiled**, and with no reference picture to hold them to.
+
+- **No module fills these pages.** Nothing in treehouse-next returns workouts by type, recent classes, or meals with calories. The pages take plain values; the Python behind them, and Taylor's approval of where meals and workouts are kept, are still to come. `daily_habits.py` has the week's workout count only.
+- **A bar is never taller than 72.** The prototype caps only today's bar at 72 and draws earlier days at one pixel for every 30 calories whatever the number. The draft caps every day at 72 so a very large day cannot run out of the chart, which is 96 tall. With the prototype's own numbers nothing changes.
+- **Today with nothing logged shows the dashed box.** The prototype draws an empty bar there. The dashed box already means "nothing was logged, not zero", so the draft uses it for today as well.
+- **The dashed box is drawn**, not a border, because a dashed border needs it; its dash length (three line-widths) is a guess at the browser's.
+- **A full type bar stands for 6 workouts**, as in the prototype, passed in as `fullBar`. What it should be for his real month is not decided.
+- **"Edit" and "Log meal", "Log workout" hand the tap back.** The sheets they open are not drawn here.
+- **A recent class opens only when it has a plan**, as in the prototype, where only the F45 class does.

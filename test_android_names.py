@@ -51,7 +51,8 @@ class Names(TestCase):
         # And the 6 and 3 the match pass on Act, News and Chat added (Dec 24).
         # And the 6 and 1 the match pass on the personal pages added (Dec 24).
         # And the 4 and 2 of the calendar's "Today and next" and Family and friends (Dec 24).
-        self.assertEqual((len(shell), len(TESTS)), (22 + 7 + 4 + 6 + 6 + 4, 11 + 1 + 2 + 3 + 1 + 2))
+        # And the 3 and 1 of Health's Training and Food views (Dec 24).
+        self.assertEqual((len(shell), len(TESTS)), (22 + 7 + 4 + 6 + 6 + 4 + 3, 11 + 1 + 2 + 3 + 1 + 2 + 1))
         self.assertEqual([p.name for p in MAIN if p not in shell], ['TreehouseTokens.kt'])
 
     def test_the_only_app_code_imported_is_what_the_reference_branch_declares(self):
