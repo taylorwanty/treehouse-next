@@ -56,7 +56,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 ## Review (do these with fresh eyes; change code only where a test proves the problem)
 - [x] Consistency review: read every module and check that shared things (company, deal, person, colleague, investor, meeting, trip) use the same field names and date formats; write `DATA_SHAPES.md`; fix mismatches with tests (written and logic-tested, Dec 24: `DATA_SHAPES.md` and `test_data_shapes.py`; six mismatches fixed, each with a test that failed before; differences left alone are listed in `DATA_SHAPES.md`)
 - [x] Design review: compare each module with `design/prototype.html` and the decisions in this file; list gaps in `REVIEW.md`; fix small ones, queue large ones (written and logic-tested, Dec 24: `REVIEW.md` and `test_design_review.py`; two small gaps fixed with tests, four larger ones queued below, four questions for Taylor in `REVIEW.md`)
-- [ ] Boundary review: confirm no work-side module can be called with personal data and the reverse; confirm nothing sends, books, buys or trades; add tests that prove it
+- [ ] Boundary review: confirm no work-side module can be called with personal data and the reverse; confirm nothing sends, books, buys or trades; add tests that prove it (in progress since 2026-12-24T16:51Z)
 
 ## From the design review (queued Dec 24; see `REVIEW.md`)
 - [ ] `daily_habits.py`: the five daily habits (Meditate, Voice journal, Spanish, Read 20 min, Morning walk in sunlight) and the weekly workout count; Caesar only
