@@ -46,7 +46,7 @@ def _destination(authorize, scope, agent):
         raise PermissionError('owner required')
     if scope not in SCOPES:
         raise ValueError('unknown scope')
-    if agent is not None and agent not in SIDE:
+    if agent is not None and (not isinstance(agent, str) or agent not in SIDE):
         raise ValueError('unknown agent')
     if scope == 'all':
         return agent

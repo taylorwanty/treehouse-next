@@ -37,7 +37,25 @@ NOTE = '%s stops at three suggestions a day.'
 NOTHING = 'Nothing to suggest right now.'
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _day(value):
+    if not isinstance(value, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(value)
     if day.isoformat() != value:
         raise ValueError('invalid date')
@@ -51,7 +69,7 @@ def _side(side):
 
 
 def _own(record, side):
-    if record.get('side') != side:
+    if _need(record).get('side') != side:
         raise ValueError('record belongs to the other side')
     return record
 
@@ -67,7 +85,7 @@ def _action(action):
         return None
     if isinstance(action, (list, tuple)):
         raise ValueError('a suggestion offers one action')
-    if action.get('kind') not in ACTION_KINDS:
+    if not isinstance(action, dict) or action.get('kind') not in ACTION_KINDS:
         raise ValueError('unknown action')
     label = _text(action.get('label'))
     if not label:
@@ -78,7 +96,7 @@ def _action(action):
 def missing(suggestion):
     """Which of what, why, source, as_of and action a suggestion lacks, in that order.
     An empty list means it may be shown."""
-    lacks = [k for k in NEEDED[:3] if not _text(suggestion.get(k))]
+    lacks = [k for k in NEEDED[:3] if not _text(_need(suggestion).get(k))]
     as_of = suggestion.get('as_of')
     if as_of is None or as_of == '':
         lacks.append('as_of')
@@ -101,8 +119,8 @@ def _load(authorize, read_suggestions, side, today):
     _side(side)
     today = _day(today)
     whole, incomplete, seen = [], [], set()
-    for s in read_suggestions(side):
-        _own(s, side)
+    for s in _rows(read_suggestions(side), 'suggestions'):
+        _own(_need(s, 'id', 'made_on'), side)
         if s['id'] in seen:
             raise ValueError('duplicate suggestion id')
         seen.add(s['id'])
@@ -182,9 +200,9 @@ def respond(suggestion, choice, *, side, today):
     'action': the one action, for the caller to open. Opening is all that happens here; a draft is
     still his to send and a record change still asks him. Returns None for "Review later" on a
     suggestion that is already in Act."""
-    _own(suggestion, _side(side))
+    _own(_need(suggestion, 'id'), _side(side))
     today = _day(today)
-    if choice not in CHOICES:
+    if not isinstance(choice, str) or choice not in CHOICES:
         raise ValueError('unknown choice')
     state = suggestion.get('state')
     if state not in STATES:

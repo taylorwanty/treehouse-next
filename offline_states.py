@@ -54,12 +54,25 @@ def on_tap(*, external, online):
     return 'refuse' if external else 'save_on_phone'
 
 
+def _item(item):
+    """A queued item that is not a dictionary, lacks its key, agent or time, or whose key or agent
+    is not plain text (or a whole number, for a key), is refused: nothing is guessed from half an item."""
+    if not isinstance(item, dict) or any(f not in item for f in ('key', 'agent', 'created_at')):
+        raise ValueError('a queued item is missing a field')
+    if isinstance(item['key'], bool) or not isinstance(item['key'], (str, int)):
+        raise ValueError('a key must be text or a whole number')
+    if not isinstance(item['agent'], str) or item['agent'] not in AGENTS:
+        raise ValueError('unknown agent or receipt')
+    return item
+
+
 def state_of(item, *, now):
     """item: {'key', 'agent': 'punch'|'caesar', 'created_at', 'external': bool, 'attempts': int,
               'last_attempt_at': time or None, 'receipt': None|'done'|'failed'|'conflict', 'due': time or None}
     Returns {'key', 'agent', 'state', 'label', 'reason'}. reason is set only for needs_attention.
     """
-    if item['agent'] not in AGENTS or item.get('receipt') not in RECEIPTS:
+    _item(item)
+    if item.get('receipt') not in RECEIPTS:
         raise ValueError('unknown agent or receipt')
     attempts = item.get('attempts', 0)
     if type(attempts) is not int or attempts < 0:
@@ -111,10 +124,14 @@ def refresh_line(last_refresh, *, now, online):
 
 
 def _queue(read_queue, scope):
-    if scope not in SCOPES:
+    if not isinstance(scope, str) or scope not in SCOPES:
         raise ValueError('unknown scope')
     rows, seen = [], set()
-    for item in read_queue():
+    queued = read_queue()
+    if not isinstance(queued, (list, tuple)):
+        raise ValueError('the queue must be a list')
+    for item in queued:
+        _time(_item(item)['created_at'], 'created_at')
         if item['key'] in seen:
             raise ValueError('duplicate key')  # one key, one capture
         seen.add(item['key'])
@@ -149,7 +166,7 @@ def reconnect_plan(*, authorize, read_queue, now, agent):
     """
     if authorize() is not True:
         raise PermissionError('owner required')
-    if agent not in AGENTS:
+    if not isinstance(agent, str) or agent not in AGENTS:
         raise ValueError('unknown agent')
     deliver, check, ask = [], [], []
     for item in _queue(read_queue, 'all'):
@@ -173,6 +190,8 @@ def after_attempt(item, *, at, receipt=None):
     if receipt not in RECEIPTS:
         raise ValueError('unknown receipt')
     _time(at, 'at')
+    if not isinstance(item, dict) or type(item.get('attempts', 0)) is not int or item.get('attempts', 0) < 0:
+        raise ValueError('not a queued item')
     if item.get('receipt') == 'done':
         return dict(item)
     return dict(item, attempts=item.get('attempts', 0) + 1, last_attempt_at=at, receipt=receipt or item.get('receipt'))

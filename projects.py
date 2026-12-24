@@ -25,9 +25,34 @@ def _owner(authorize, side):
         raise ValueError('unknown side')
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
+def _stamp(record):
+    """'updated' is compared as text to put the newest first, so it must be text."""
+    if not isinstance(record['updated'], str) or not record['updated'].strip():
+        raise ValueError('updated must be a time, as text')
+
+
 def _projects(read_projects, side):
     out = {}
-    for p in read_projects(side):
+    for p in _rows(read_projects(side), 'projects'):
+        _stamp(_need(p, 'id', 'name', 'state', 'status', 'updated'))
+        if p.get('decisions') is not None and not isinstance(p['decisions'], (list, tuple)):
+            raise ValueError('decisions must be a list')
         if p.get('side') != side:
             raise ValueError('project belongs to the other side')
         if p['id'] in out:
@@ -41,7 +66,10 @@ def _projects(read_projects, side):
 def _chats(read_chats, side, projects):
     """Returns ({project id: [chats]}, [main chats]), each newest first."""
     grouped, main, seen = {i: [] for i in projects}, [], set()
-    for c in read_chats(side):
+    for c in _rows(read_chats(side), 'chats'):
+        _stamp(_need(c, 'id', 'updated'))
+        if c.get('project') is not None and not isinstance(c['project'], (str, int)):
+            raise ValueError('a chat names its project by id')
         if c.get('side') != side or c.get('agent') != AGENT[side]:
             raise ValueError('chat belongs to the other side')
         if c['id'] in seen:
@@ -54,7 +82,7 @@ def _chats(read_chats, side, projects):
             grouped[home].append(c)
         else:
             raise ValueError('chat names a project that is not on this side')
-    newest = lambda rows: sorted(sorted(rows, key=lambda c: c['id']), key=lambda c: c['updated'], reverse=True)
+    newest = lambda rows: sorted(sorted(rows, key=lambda c: str(c['id'])), key=lambda c: c['updated'], reverse=True)
     return {i: newest(rows) for i, rows in grouped.items()}, newest(main)
 
 
@@ -76,7 +104,7 @@ def list_projects(*, authorize, read_projects, read_chats, side, include_closed=
     _owner(authorize, side)
     projects = _projects(read_projects, side)
     grouped, main = _chats(read_chats, side, projects)
-    rows = sorted(projects.values(), key=lambda p: p['id'])
+    rows = sorted(projects.values(), key=lambda p: str(p['id']))
     rows.sort(key=lambda p: p['updated'], reverse=True)
     rows.sort(key=lambda p: STATES.index(p['state']))
     live = [p for p in rows if p['state'] != 'closed']
@@ -95,7 +123,7 @@ def project_page(*, authorize, read_projects, read_chats, side, project_id):
     Only this project's chats are listed, newest first. A closed project keeps its page and chats."""
     _owner(authorize, side)
     projects = _projects(read_projects, side)
-    if project_id not in projects:
+    if isinstance(project_id, bool) or not isinstance(project_id, (str, int)) or project_id not in projects:
         raise LookupError('no such project on this side')
     grouped, _ = _chats(read_chats, side, projects)
     p = projects[project_id]
@@ -112,7 +140,7 @@ def new_chat(*, authorize, read_projects, side, project_id, now, title=None):
     'knows' is what the agent is given at the start, so Taylor does not repeat it."""
     _owner(authorize, side)
     projects = _projects(read_projects, side)
-    if project_id not in projects:
+    if isinstance(project_id, bool) or not isinstance(project_id, (str, int)) or project_id not in projects:
         raise LookupError('no such project on this side')
     p = projects[project_id]
     if p['state'] == 'closed':

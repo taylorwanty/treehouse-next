@@ -60,6 +60,8 @@ def _text(moment):
 
 def words(title):
     """The words that carry a headline's meaning: lower case, plural 's' dropped, small words left out."""
+    if not isinstance(title, str):
+        raise ValueError('a headline is text')
     found = re.findall(r"[a-z0-9]+", title.lower().replace('’', '').replace("'", ''))
     return frozenset(w[:-1] if len(w) > 3 and w.endswith('s') and not w.endswith('ss') else w
                      for w in found if w not in _SKIP and len(w) > 1)
@@ -104,7 +106,11 @@ def _items(outlet, read_feed, moment):
     if raw is None:
         return None
     hosts, out = OUTLETS[outlet][1], []
+    if not isinstance(raw, (list, tuple)):
+        raise ValueError('a feed is a list of items')
     for item in raw:
+        if not isinstance(item, dict) or any(f not in item for f in ('title', 'url', 'at', 'rank')):
+            raise ValueError('a feed item is missing a field')
         if item.get('kind') not in KINDS:
             raise ValueError('unknown item kind')
         rank = item['rank']
@@ -138,6 +144,8 @@ def check(*, read_feed, now, last_run=None, shown=(), side='personal'):
     if side not in SIDES:
         raise ValueError('unknown side')
     moment = _time(now)
+    if not isinstance(shown, (list, tuple)) or not all(isinstance(s, dict) and 'title' in s for s in shown):
+        raise ValueError('shown is a list of headlines already on Home')
     slot, coming = slots(now)
     if not due(now, last_run):
         return dict(ran=False, next_check=coming)

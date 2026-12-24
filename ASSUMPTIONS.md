@@ -489,3 +489,10 @@ The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`
 - **What the model gets** is at most three sentences, the biggest changes first, for kinds of spending more than a tenth above or below last month. The tenth and the three are guessed. A kind with no last month gets no sentence. The prototype's example is "dining is up this month".
 - **Left out:** the subscription to review ("Streaming bundle, $24 a month"), Caesar's savings suggestion ("set aside $150 a week") and trade ideas. The first two are words an agent writes, and `suggestions.py` and `investment_plan.py` hold the rules for the last. Points and perks on the same page are `points_perks.py`.
 - **Company stock never gets a trade idea** (`trade_ideas: False` on its row), matching `investment_plan.py`, which leaves it out of the plan.
+
+## Break-it review, personal side and shared (Dec 24)
+- **A workout note stops at 500 characters and a planning answer at 2,000** (`daily_habits.MAX_NOTE`, `investment_plan.MAX_ANSWER`). Guessed. A longer one is refused, not cut, so nothing he said is lost without his knowing. If he speaks long answers, the second number may be too small.
+- **"Refused" means a `ValueError`.** Guessed that Punch's and Caesar's routes turn that into "bad record" and anything else into "server error", as the Dec 18 routes do. `projects.py` keeps its `LookupError` for "no such project".
+- **An id is text or a whole number.** Guessed from the made-up records; a store that uses another kind of id would be refused everywhere.
+- **A list may also be a tuple**, nothing else. A reader that hands back another kind of collection is refused.
+- What was found and left alone is in `HARDENING.md`, under each section's last heading.

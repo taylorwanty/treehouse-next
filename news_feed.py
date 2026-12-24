@@ -61,6 +61,22 @@ def _owner(authorize, scope):
         raise ValueError('unknown scope')
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _flag(story, name):
     value = story.get(name, False)
     if value is not True and value is not False:
@@ -74,8 +90,8 @@ def _stories(read_stories, scope, now):
     found = {}
     for side in (SIDES if scope == 'all' else (scope,)):
         seen = set()
-        for s in read_stories(side):
-            if s.get('side') not in (side, 'both'):
+        for s in _rows(read_stories(side), 'stories'):
+            if _need(s, 'id', 'at').get('side') not in (side, 'both'):
                 raise ValueError('a story from the %s reader must be marked %s' % (side, side))
             if s['id'] in seen:
                 raise ValueError('duplicate story')
@@ -94,7 +110,7 @@ def _stories(read_stories, scope, now):
             story = dict(
                 id=s['id'], side=s['side'], kind=kind, title=title, at=_time(s['at'], 'at'),
                 read=_flag(s, 'read'), saved=_flag(s, 'saved'),
-                headline=headline, expires=_time(s['expires'], 'expires') if headline else None,
+                headline=headline, expires=_time(s.get('expires'), 'expires') if headline else None,
                 whose=None if kind != PORTFOLIO else ('yours' if manager is None else _text(manager)),
                 big=bool(s.get('big')), keep_with=[side])
             if story['at'] > now:
@@ -113,7 +129,10 @@ def _stories(read_stories, scope, now):
 
 def on_home(story, now):
     """True while a headline is still Home's to show: unread and its time there not ended."""
-    return story['headline'] and not story['read'] and now < story['expires']
+    _need(story, 'headline', 'read', 'expires')
+    if story['headline'] is not True:
+        return False
+    return story['read'] is not True and _time(now, 'now') < _time(story['expires'], 'expires')
 
 
 def _routine(story):

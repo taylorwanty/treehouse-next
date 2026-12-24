@@ -58,12 +58,28 @@ def _time(text, name):
     return text
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def pick_headline(headlines, *, now, scope):
     """headlines: [{'id', 'side', 'at', 'expires', 'read', 'confirmed'}], times as
     sortable 'YYYY-MM-DDTHH:MM' text. Returns the newest live one, or None."""
     _time(now, 'now')
-    for h in headlines:
-        _time(h['at'], 'at')
+    for h in _rows(headlines, 'headlines'):
+        _time(_need(h, 'id', 'side', 'at', 'expires')['at'], 'at')
         _time(h['expires'], 'expires')
     live = [h for h in headlines
             if _visible(h['side'], scope) and not h.get('read') and h['at'] <= now < h['expires']]
@@ -82,9 +98,9 @@ def select_home(*, authorize, read_cards, hour, now, scope='all', headlines=(), 
         raise ValueError('unknown scope')
     when = band(hour)
     cards = {}
-    for c in read_cards(scope):
-        kind = c['kind']
-        if kind not in KINDS:
+    for c in _rows(read_cards(scope), 'cards'):
+        kind = _need(c, 'kind', 'side')['kind']
+        if not isinstance(kind, str) or kind not in KINDS:
             raise ValueError('unknown card kind')
         if kind in cards:
             raise ValueError('duplicate card kind')
@@ -105,8 +121,8 @@ def select_home(*, authorize, read_cards, hour, now, scope='all', headlines=(), 
         chosen.append(dict(kind='headline', rows=[], confirmed=headline.get('confirmed') is True))
 
     loose, seen = [], set()
-    for r in returning:
-        if r['id'] in seen:
+    for r in _rows(returning, 'returning'):
+        if _need(r, 'id', 'side')['id'] in seen:
             continue  # an item returns once
         seen.add(r['id'])
         if r.get('snoozed_until'):

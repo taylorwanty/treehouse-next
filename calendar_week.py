@@ -51,9 +51,25 @@ def _clock(minutes):
     return '%02d:%02d' % divmod(minutes, 60)
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _event(raw, side, seen):
     """Checks one event and returns (start, end, row): days for an all-day event, times otherwise."""
-    if raw.get('side') != side:
+    if _need(raw, 'id', 'start').get('side') != side:
         raise ValueError('event belongs to the other side')
     if raw['id'] in seen:
         raise ValueError('duplicate event id')
@@ -69,7 +85,7 @@ def _event(raw, side, seen):
         if last < first:
             raise ValueError('event ends before it starts')
         return first, last, row
-    start, end = _time(raw['start']), _time(raw['end'])
+    start, end = _time(raw['start']), _time(_need(raw, 'end')['end'])
     if end <= start:
         raise ValueError('event ends before it starts')
     return start, end, row
@@ -80,6 +96,13 @@ def open_times(busy, *, opens=OPEN_FROM, closes=OPEN_TO, min_open=MIN_OPEN):
     min_open minutes between opens and closes, as
     [{'start': 'HH:MM', 'end': 'HH:MM', 'kind': 'all_day' | 'until' | 'after' | 'between'}].
     'until' starts when the day opens and 'after' runs to when it closes."""
+    for minutes in (opens, closes, min_open):
+        if isinstance(minutes, bool) or not isinstance(minutes, int):
+            raise ValueError('opens, closes and min_open are whole minutes')
+    if not isinstance(busy, (list, tuple)) or not all(
+            isinstance(b, (list, tuple)) and len(b) == 2
+            and all(isinstance(m, int) and not isinstance(m, bool) for m in b) for b in busy):
+        raise ValueError('busy must be pairs of whole minutes')
     gaps, at = [], opens
     for start, end in sorted(busy):
         if min(start, closes) - at >= min_open:
@@ -129,7 +152,7 @@ def calendar_week(*, authorize, read_work, read_personal, now, scope='all', star
 
     seen, found, copy = set(), [], None
     if sees_work:
-        work = read_work(first.isoformat(), last.isoformat())
+        work = _need(read_work(first.isoformat(), last.isoformat()))
         copied_on = work.get('copied_on')
         if copied_on is None:
             if work.get('events'):
@@ -144,9 +167,10 @@ def calendar_week(*, authorize, read_work, read_personal, now, scope='all', star
                 raise ValueError('work copy ends before it was made')
             copy = dict(copied_on=copied_on, age_days=age, covers_through=through,
                         stale=age > STALE_AFTER_DAYS, may_be_missing=True)
-        found += [_event(e, 'work', seen) for e in work.get('events', ())]
+        found += [_event(e, 'work', seen) for e in _rows(work.get('events', ()), 'events')]
     if sees_personal:
-        found += [_event(e, 'personal', seen) for e in read_personal(first.isoformat(), last.isoformat()).get('events', ())]
+        home = _need(read_personal(first.isoformat(), last.isoformat()))
+        found += [_event(e, 'personal', seen) for e in _rows(home.get('events', ()), 'events')]
 
     hidden = 'scope' if scope != 'all' else 'no_work_copy' if copy['copied_on'] is None \
         else 'work_copy_stale' if copy['stale'] else None

@@ -347,5 +347,5 @@ class OwnerAndTimes(TestCase):
         for name, fn in inspect.getmembers(m, inspect.isfunction):
             for arg in inspect.signature(fn).parameters:
                 self.assertTrue(arg in ('authorize', 'scope', 'now', 'show', 'story_id', 'story', 'text', 'name',
-                                        'value', 's', 'a', 'b', 'side') or arg.startswith('read_'), arg)
+                                        'value', 's', 'a', 'b', 'side', 'record', 'fields') or arg.startswith('read_'), arg)
         self.assertNotIn('import', inspect.getsource(m).replace('from datetime import datetime', ''))

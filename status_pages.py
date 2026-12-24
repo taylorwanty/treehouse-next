@@ -36,6 +36,8 @@ def _owner(authorize, now):
 
 
 def _time(text):
+    if not isinstance(text, str):
+        raise ValueError('times are YYYY-MM-DDTHH:MM')
     t = datetime.fromisoformat(text)
     if len(text) != 16 or t.isoformat(timespec='minutes') != text:
         raise ValueError('times are YYYY-MM-DDTHH:MM')
@@ -71,9 +73,17 @@ def _when(t, now):
     return '%s %s' % (_clock(t), day) if day in ('today', 'yesterday') else day
 
 
-def _unique(rows, key='id'):
+def _unique(rows, *need, key='id'):
+    """Rows must be a list of whole records: one with a field missing, or an id that is not text
+    or a whole number, is refused, and so is the same id twice."""
+    if not isinstance(rows, (list, tuple)):
+        raise ValueError('rows must be a list')
     seen = set()
     for r in rows:
+        if not isinstance(r, dict) or any(f not in r for f in (key,) + need):
+            raise ValueError('a row is missing a field')
+        if isinstance(r[key], bool) or not isinstance(r[key], (str, int)):
+            raise ValueError('an id must be text or a whole number')
         if r[key] in seen:
             raise ValueError('duplicate %s' % key)
         seen.add(r[key])
@@ -92,7 +102,7 @@ def connections(*, authorize, read_connections, now):
     """
     now = _owner(authorize, now)
     rows = []
-    for c in _unique(read_connections()):
+    for c in _unique(read_connections(), 'name', 'how'):
         how, state = c['how'], c.get('state')
         if how not in HOWS:
             raise ValueError('unknown kind of connection')
@@ -143,7 +153,7 @@ def routines(*, authorize, read_routines, now):
     """
     now = _owner(authorize, now)
     rows = []
-    for r in _unique(read_routines()):
+    for r in _unique(read_routines(), 'name', 'schedule'):
         due, ran = _past(r.get('last_due'), now), _past(r.get('last_run'), now)
         delivered = r.get('delivered')
         if delivered not in (True, False, None):
@@ -187,13 +197,13 @@ def usage(*, authorize, read_usage, now):
     """
     now = _owner(authorize, now)
     rows = []
-    for u in _unique(read_usage()):
+    for u in _unique(read_usage(), 'name', 'period'):
         pct, who = u.get('percent'), u.get('reported_by')
         if who not in REPORTERS:
             raise ValueError('unknown reporter')
         if u['period'] not in PERIODS:
             raise ValueError('unknown period')
-        if pct is not None and (isinstance(pct, bool) or not isinstance(pct, (int, float)) or pct < 0):
+        if pct is not None and (isinstance(pct, bool) or not isinstance(pct, (int, float)) or not 0 <= pct < float('inf')):
             raise ValueError('percent must be 0 or more')
         as_of = _past(u.get('as_of'), now)
         if pct is not None and as_of is None:

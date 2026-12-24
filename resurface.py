@@ -85,9 +85,16 @@ def resurface(*, authorize, read_items, side, band, now, limit=LIMIT):
     week_ago = (datetime.fromisoformat(now) - timedelta(days=WAIT_DAYS)).isoformat(timespec='minutes')
 
     found, waiting, seen = [], 0, set()
-    for item in read_items(side):
+    items = read_items(side)
+    if not isinstance(items, (list, tuple)):
+        raise ValueError('items must be a list')
+    for item in items:
+        if not isinstance(item, dict) or any(f not in item for f in ('id', 'type', 'side', 'seen_at')):
+            raise ValueError('an item is missing a field')
+        if isinstance(item['id'], bool) or not isinstance(item['id'], (str, int)):
+            raise ValueError('an id must be text or a whole number')
         kind = item['type']
-        if kind not in TYPES:
+        if not isinstance(kind, str) or kind not in TYPES:
             raise ValueError('unknown item type')
         owner = 'work' if kind == SENT else RULES[kind][0]
         if item['side'] != side or owner != side:

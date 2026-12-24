@@ -67,6 +67,8 @@ def in_scope(scope):
 def rank(row, query):
     """The existing work search's order: the exact name, then names that start with the query,
     then names that hold it; here a match in the line under the name comes last."""
+    if not isinstance(row, dict) or any(f not in row for f in ('title', 'kind', 'id')) or not isinstance(query, str):
+        raise ValueError('a row needs its title, kind and id, and the query is text')
     title = normalize(row['title'])
     place = 0 if title == query else 1 if title.startswith(query) else 2 if query in title else 3
     return (place, title, row['kind'], str(row['id']))
@@ -82,6 +84,8 @@ def _usable(value, needed):
 
 def _row(raw, kind, side):
     """One checked row, or None for one that cannot be shown."""
+    if not isinstance(raw, dict):
+        raise ValueError('a record must be a dictionary')
     if raw.get('side') != side:
         raise ValueError('record belongs to the other side')
     ident = raw.get('id')
@@ -128,6 +132,8 @@ def find_new(*, authorize, read_records, side, query, limit=LIMIT):
             reply['unavailable'].append(kind)
             continue
         seen = set()
+        if not isinstance(rows, (list, tuple)):
+            raise ValueError('records must be a list')
         for raw in rows:
             row = _row(raw, kind, side)
             if row is None:
@@ -163,15 +169,23 @@ def one_list(parts, *, scope, query, limit=LIMIT):
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= LIMIT:
         raise ValueError('limit must be 1 to %d' % LIMIT)
     rows, missing, seen, answered = [], [], set(), set()
+    if not isinstance(parts, (list, tuple)):
+        raise ValueError('parts must be a list')
     for part in parts:
+        if not isinstance(part, dict) or not all(isinstance(part.get(f) or (), (list, tuple)) for f in ('unavailable', 'items')):
+            raise ValueError('each part is one side\'s answer')
         side = _side(part.get('side'))
         if side not in sides:
             raise ValueError('a %s answer does not belong in this scope' % side)
         answered.add(side)
         for kind in part.get('unavailable') or ():
+            if not isinstance(kind, str):
+                raise ValueError('a kind is text')
             if dict(side=side, kind=kind) not in missing:
                 missing.append(dict(side=side, kind=kind))
         for raw in part.get('items') or ():
+            if not isinstance(raw, dict) or not isinstance(raw.get('kind'), str):
+                raise ValueError('a found row needs its kind')
             if raw.get('side', side) != side:
                 raise ValueError('record belongs to the other side')
             kind = raw['kind']

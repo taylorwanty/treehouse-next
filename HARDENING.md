@@ -36,6 +36,42 @@ Tests: `test_hardening_personal.py`. Written and logic-tested; nothing here has 
 - **A weekly workout target can be any whole number**, so `Workouts 0/1000000000 this week` is possible. The target is Taylor's own number.
 - **`choose_mix()` reads only the first ten characters of the day**, so `'2026-12-24 and more'` is taken as Dec 24.
 
+## Shared modules (Dec 24)
+
+Tests: `test_hardening_shared.py`. Written and logic-tested; nothing here has run on the Mac or against real records.
+
+**The thirteen modules that serve both sides:** `attachments.py`, `calendar_week.py`, `capture_route.py`, `home_select.py`, `news_feed.py`, `offline_states.py`, `projects.py`, `resurface.py`, `search_index.py`, `status_pages.py`, `suggestions.py`, `trip_plan.py`, `tools/headline_check.py`. A new module that serves both sides fails `test_every_shared_module_is_swept` until it is added to the sweep.
+
+**How it was done.** These modules have no sample calls in `test_boundary.py`, so the sweep takes its good calls from each module's own tests: they are run once with the module's functions watched, a few good calls per function are kept, and each is replayed with one thing changed at a time (a field removed or given each of 22 awkward values, in a reader's answer or in an argument; more than 20,000 calls). Hand-written tests then cover each fix and the queue's six kinds of awkward input. Before the fixes 20 of the first 24 tests failed.
+
+**The rule held** is the same as on the personal side: an awkward record is refused with a `ValueError` (or the `LookupError` `projects.py` already uses for "no such project"), never another kind of error.
+
+### What broke, and is fixed
+| Module | What happened | Now |
+|---|---|---|
+| All thirteen | A record with a field missing, a list that was not a list, a date or time that was not text, or an id that was a list crashed with `KeyError`, `TypeError`, `AttributeError` or `IndexError` (about 150 places in the code) | Each module checks a record's shape where it is read and refuses it |
+| `status_pages.py` | A usage share of infinity crashed with a different error from every other bad number | A share must be a real number, 0 or more |
+| `projects.py` | A number id beside a text id crashed the sort; a project id that was a list crashed where it should say "no such project" | Ids are put in order as text; anything that is not an id is "no such project" |
+| `calendar_week.py` | `open_times()` crashed on busy times that were not pairs of whole minutes | Refused |
+| `capture_route.py` | Words that were not text, names that were not a list, or a part that was never routed crashed `where()`, `pick()` and `for_agent()` | Refused: "not a routed part" |
+| `trip_plan.py` | A window that was not two days crashed `find_existing()`; a saved trip with broken steps crashed `steps_left()` and `mark_step()`; a debrief with answers that were not lists crashed | Refused |
+| `news_feed.py` | A headline with no end time, and `on_home()` given half a story, crashed | Refused |
+| `tools/headline_check.py` | A feed that was not a list of whole items, or a "shown" list that was not, crashed | Refused. A feed that cannot be read at all is still named as unavailable, as before |
+
+### Checked and already right (now pinned by a test)
+- **Very long text does not hang.** The rules that read words (`capture_route.py`, `trip_plan.mentions_trip()`, the headline check) take 100,000 characters in well under a second, unlike the work-side rules fixed below. Search refuses a query over 120 characters.
+- Empty lists are a real nothing: an empty Home, no routed parts, a debrief with no answers.
+- A queued capture whose time is written the wrong way ('2026-12-24 12:00') is refused, so the queue's oldest-first order cannot be upset by it.
+- Dates in the wrong order are refused: an event or a trip that ends before it starts, a work calendar copy dated tomorrow.
+
+### Found and left as it is (for Taylor or Punch to decide)
+- **`updated` on a project or chat is any text.** `DATA_SHAPES.md` already lists this as left alone: it is only sorted. So two times written differently ('2026-12-24 09:00' and '2026-12-24T08:00') sort in the wrong order, and `new_chat()` keeps whatever `now` it is given. It must now at least be text. Settling one way of writing it is Punch's.
+- **Text Taylor types into shared screens has no limit here**: quick-add words, a project chat's title, an attachment's name. The Dec 18 app's quick add already limits its own fields (220 and 1,800 characters), so a second limit was not added.
+- **Two projects can have the same name.** They are told apart by id only.
+- **A usage share over 100** is shown as written ("250% of this week") with the bar held at 100.
+- **`open_times()` with the day closing before it opens** returns no open times and no error.
+- **The sweep starts from the calls the tests make.** Three public functions are not reached that way (`projects.pick_up()`, `trip_plan.steps_left()`, `trip_plan.mark_step()`) and are covered by hand-written tests instead. A new function needs a test of its own to be swept.
+
 ## Work side (Dec 24)
 
 Tests: `test_hardening_work.py`. Written and logic-tested; nothing here has run on the Mac or against real records.

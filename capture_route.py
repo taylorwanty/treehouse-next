@@ -43,6 +43,8 @@ def _plain(text):
 
 
 def _names(text, names):
+    if not isinstance(names, (list, tuple, set, frozenset)):
+        raise ValueError('names must be a list')
     flat = _plain(text)
     return any(len(_plain(n).strip()) >= 3 and _plain(n) in flat for n in names)
 
@@ -53,6 +55,8 @@ def where(text, *, work_names=(), personal_names=()):
     work_names / personal_names: names already on the phone for that side (companies; family).
     They are matched here and passed to nobody.
     """
+    if not isinstance(text, str):
+        raise ValueError('text must be text')
     work = bool(_WORK.search(text)) or _names(text, work_names)
     personal = bool(_PERSONAL.search(text)) or _names(text, personal_names)
     looks = 'both' if work and personal else 'work' if work else 'personal' if personal else None
@@ -93,7 +97,7 @@ def route(*, authorize, text, scope, kind='ask', chosen=None, work_names=(), per
         raise PermissionError('owner required')
     if scope not in SCOPES:
         raise ValueError('unknown scope')
-    if kind not in KINDS:
+    if not isinstance(kind, str) or kind not in KINDS:
         raise ValueError('unknown kind')
     if chosen is not None and chosen not in AGENTS:
         raise ValueError('unknown agent')
@@ -126,6 +130,8 @@ def pick(part, agent):
     """Taylor taps Punch or Caesar on one part. Returns the new part; the old one is not changed."""
     if agent not in AGENTS:
         raise ValueError('unknown agent')
+    if not isinstance(part, dict) or not isinstance(part.get('text'), str):
+        raise ValueError('not a routed part')
     if part.get('why') == 'kind' and part.get('agent') != agent:
         raise ValueError('kind belongs to the other agent')
     return _part(part['text'], agent, 'picked', part.get('looks'))
@@ -137,7 +143,11 @@ def for_agent(parts, agent):
     if agent not in AGENTS:
         raise ValueError('unknown agent')
     out = []
+    if not isinstance(parts, (list, tuple)):
+        raise ValueError('parts must be a list')
     for p in parts:
+        if not isinstance(p, dict) or 'agent' not in p or not isinstance(p.get('text'), str):
+            raise ValueError('not a routed part')
         if p['agent'] is None:
             continue
         if p['agent'] not in AGENTS or p.get('why') not in WHY:

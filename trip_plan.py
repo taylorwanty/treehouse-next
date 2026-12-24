@@ -28,7 +28,25 @@ MAX_LESSONS = 3
 TRIP_WORDS = ('trip', 'fly', 'flying', 'flight', 'flights', 'travel', 'traveling', 'travelling', 'visit', 'visiting')
 
 
+def _need(record, *fields):
+    """A record that is not a dictionary, lacks a field that is read, or has an id that is not text
+    or a whole number, is refused: nothing is guessed from half a record."""
+    if not isinstance(record, dict) or any(f not in record for f in fields):
+        raise ValueError('a record is missing a field')
+    if 'id' in fields and (isinstance(record['id'], bool) or not isinstance(record['id'], (str, int))):
+        raise ValueError('an id must be text or a whole number')
+    return record
+
+
+def _rows(value, name):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(name + ' must be a list')
+    return value
+
+
 def _day(value):
+    if not isinstance(value, str):
+        raise ValueError('invalid date')
     day = date.fromisoformat(value)
     if day.isoformat() != value:
         raise ValueError('invalid date')
@@ -48,7 +66,7 @@ def _side(side):
 
 
 def _own(record, side):
-    if record.get('side') != side:
+    if _need(record).get('side') != side:
         raise ValueError('record belongs to the other side')
     return record
 
@@ -81,8 +99,13 @@ def find_existing(trips, *, side, place, window, today):
     """The open trip this idea would duplicate, or None. Same place, and dates
     that overlap; when either has no dates yet, the same place is enough."""
     want, matches, seen = _place(place), [], set()
-    for t in trips:
-        _own(t, side)
+    _day(today)
+    if window is not None:
+        if not isinstance(window, (list, tuple)) or len(window) != 2:
+            raise ValueError('window is a first and a last day')
+        _day(window[0]), _day(window[1])
+    for t in _rows(trips, 'trips'):
+        _own(_need(t, 'id', 'status', 'place'), side)
         if t['status'] not in STATES:
             raise ValueError('unknown trip status')
         if t['id'] in seen:
@@ -107,8 +130,8 @@ def pick_lessons(lessons, *, side, place, limit=MAX_LESSONS):
     Returns newest first, at most `limit`.
     """
     want, usable, seen = _place(place), [], set()
-    for l in lessons:
-        _own(l, side)
+    for l in _rows(lessons, 'lessons'):
+        _own(_need(l, 'id', 'kind', 'saved_on'), side)
         if l['kind'] not in LESSON_KINDS:
             raise ValueError('unknown lesson kind')
         if l['id'] in seen:
@@ -154,7 +177,7 @@ def start_plan(*, authorize, read_trips, read_lessons, side, idea, today):
     """
     if authorize() is not True:
         raise PermissionError('owner required')
-    _own(idea, _side(side))
+    _own(_need(idea, 'noted_on'), _side(side))
     today, noted_on = _day(today), _day(idea['noted_on'])
     place_shown = ' '.join(idea['place'].split()) if isinstance(idea.get('place'), str) else ''
     _place(place_shown)
@@ -182,10 +205,10 @@ STEP_STATES = ('to_do', 'done')
 
 def _steps(trip):
     """{step key: state} for a saved trip, in checklist order. A step the record lacks is still to do."""
-    keys = STEPS[_side(trip.get('side'))]
+    keys = STEPS[_side(_need(trip).get('side'))]
     states = {}
-    for step in trip.get('steps') or ():
-        if step['key'] not in keys:
+    for step in _rows(trip.get('steps') or (), 'steps'):
+        if not isinstance(_need(step, 'key')['key'], str) or step['key'] not in keys:
             raise ValueError('not a step on this side\'s checklist')
         if step['key'] in states:
             raise ValueError('duplicate step')
@@ -210,8 +233,8 @@ def mark_step(trip, key, *, done=True):
     Returns {'trip', 'key', 'state'} for the caller to save, or None when it already says so."""
     if done is not True and done is not False:
         raise ValueError('done must be True or False')
-    states = _steps(trip)
-    if key not in states:
+    states = _steps(_need(trip, 'id'))
+    if not isinstance(key, str) or key not in states:
         raise ValueError('not a step on this side\'s checklist')
     if trip.get('status') not in OPEN_STATES:
         raise ValueError('the trip is over or cancelled')
@@ -231,8 +254,8 @@ def debrief_due(*, authorize, read_trips, side, today):
     _side(side)
     today = _day(today)
     due = []
-    for t in read_trips(side):
-        _own(t, side)
+    for t in _rows(read_trips(side), 'trips'):
+        _own(_need(t, 'id', 'status'), side)
         if t['status'] not in STATES:
             raise ValueError('unknown trip status')
         if t['status'] != 'planned' or t.get('debrief') is not None or t.get('end') is None:
@@ -251,11 +274,14 @@ def lessons_from_debrief(*, authorize, side, trip, answers, confirmed, today):
     """
     if authorize() is not True:
         raise PermissionError('owner required')
-    _own(trip, _side(side))
+    _own(_need(trip, 'id', 'place'), _side(side))
     today = _day(today)
+    if not isinstance(trip['place'], str) or not isinstance(answers, dict):
+        raise ValueError('a debrief needs the trip\'s place and his answers')
     rows = []
     for kind, key in (('keep', 'worked'), ('change', 'change')):
-        for a in answers.get(key, ()):
+        for a in _rows(answers.get(key, ()), key):
+            _need(a)
             text = a.get('text').strip() if isinstance(a.get('text'), str) else ''
             if not text:
                 continue
