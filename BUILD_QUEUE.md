@@ -74,7 +74,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] Apply the four decisions above in `calendar_week.py`, `points_perks.py`, `deal_stage.py` or `client_items.py`, and `capture_route.py`, with tests; mark the four questions answered in `REVIEW.md`; update the Kotlin drafts and `design/` notes to match (in progress since 2026-12-24T17:00Z)
 
 ## Documents
-- [ ] Build spec, part 1 (`spec/work.md`): Home, Briefing, funded company and Best way in, Act, meeting prep and recap, Pipeline and Portfolio, portfolio news, colleagues. For each screen: what it shows, the rules (name the module), and a test Taylor can do on his Pixel to call it done
+- [ ] Build spec, part 1 (`spec/work.md`): Home, Briefing, funded company and Best way in, Act, meeting prep and recap, Pipeline and Portfolio, portfolio news, colleagues. For each screen: what it shows, the rules (name the module), and a test Taylor can do on his Pixel to call it done (in progress since 2026-12-24T17:01Z)
 - [ ] Build spec, part 2 (`spec/personal_and_shared.md`): Calendar, trips, family, Health, Money and points, Chat and attachments, quick add, Projects, status pages, offline. Same format
 - [ ] `HANDOFF_FOR_PUNCH.md`: how to bring these pieces into the real app, in order, smallest first; what to run; what each assumption in ASSUMPTIONS.md needs checked against 2.4.40
 - [ ] Android compile: if `./gradlew` can download everything, compile the Kotlin drafts against the Dec 18 reference branch with `-PunsignedPreview`, fix what fails, and record the result. If any download is refused, write the refused host under Blocked and stop
