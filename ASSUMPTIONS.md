@@ -142,6 +142,18 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Opinions** are a separate list, each marked as an opinion with source and date; one without a source or date is hidden and counted. They offer only "Review later" and "Ask Caesar". A view about one kind of holding shows beside his plan's number and only once the plan exists.
 - **Nothing is traded.** There is no action here that buys, sells or moves money, and no account connection.
 
+## offline_states.py
+- **Where it runs.** Guessed: on the phone, since the phone is the only thing still up when the Mac is away. This Python is the rule to copy into Kotlin, not something to mount. Whether 2.4.40 keeps any capture on the phone while offline is unknown; the Dec 18 quick add holds a replay guard on the server only.
+- **The queue record** is made up: key, agent, created time, attempts, last attempt time, receipt, whether it reaches outside Treehouse, and an optional due time. It holds no contents.
+- **Keys.** Guessed: each capture gets a random key when it is made, and the server answers the same key with the same result, as the Dec 18 quick add does. Delivery after reconnecting relies on that. Chat messages and notes may not have such a guard yet; without one, "deliver once" cannot be promised.
+- **Receipts.** `done`, `failed` and `conflict` are guessed names for what the server would answer when asked about a key. Only `done` makes a row Done, and Done is final.
+- **Sent with no receipt for 24 hours** becomes Needs attention. The 24 hours is a guess.
+- **Outside actions** (anything that sends to another person, books or buys) are refused while offline instead of being saved for later. One found waiting anyway is never delivered; it asks Taylor to do it again. One already attempted may only have its receipt checked. Which actions count as "outside" is for the caller to mark; nothing in the app sends for him today.
+- **A reminder whose time passed while offline** is not delivered quietly; it asks him. Guessed.
+- **Marked old.** A screen is marked old when offline, or when online and not refreshed for 15 minutes. The 15 minutes is a guess.
+- **Times** are text like `2026-01-05T11:30` in phone local time, shown as "12:06 PM", with the date when it is another day.
+- **Per agent.** The reconnect list is made once per agent, so Punch's keys and Caesar's keys are never handed to the other.
+
 ## tools/firm_list_import.py
 - **Gate, Taylor decides.** The firm-wide list is internal company data. The tool refuses to run unless the caller passes his confirmation that work allows it to leave the internal platform. That confirmation has not been given as of Dec 24. Tests use made-up names only.
 - **The file.** Guessed: comma separated text with a heading line and three columns (company, investor, relationship manager), several investors in one cell separated by ";". The real export's format is unknown. The tool takes the text, not a path; Punch reads the file.
