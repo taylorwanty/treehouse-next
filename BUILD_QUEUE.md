@@ -71,7 +71,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] `suggestions.py`: one suggestion format (what, why, source and date, one action, Review later, Skip), about three a day; one side at a time (in progress since 2026-12-24T16:59Z)
 
 ## Apply Taylor's four answers (Dec 24, 08:56 PT)
-- [ ] Apply the four decisions above in `calendar_week.py`, `points_perks.py`, `deal_stage.py` or `client_items.py`, and `capture_route.py`, with tests; mark the four questions answered in `REVIEW.md`; update the Kotlin drafts and `design/` notes to match
+- [ ] Apply the four decisions above in `calendar_week.py`, `points_perks.py`, `deal_stage.py` or `client_items.py`, and `capture_route.py`, with tests; mark the four questions answered in `REVIEW.md`; update the Kotlin drafts and `design/` notes to match (in progress since 2026-12-24T17:00Z)
 
 ## Documents
 - [ ] Build spec, part 1 (`spec/work.md`): Home, Briefing, funded company and Best way in, Act, meeting prep and recap, Pipeline and Portfolio, portfolio news, colleagues. For each screen: what it shows, the rules (name the module), and a test Taylor can do on his Pixel to call it done
