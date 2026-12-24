@@ -165,3 +165,15 @@ What the Dec 18 branches show is in `android/README.md`. These are the guesses m
 - **Caesar.** No call recording choice and no recap; an audio or video file in Personal is a plain attachment. From the prototype.
 - **The recap is handed to `post_meeting`** by name only. Which live route that is (`/owner/post-meeting/capture` on Dec 18) is for Punch to confirm.
 - **Not covered:** Android Share into Treehouse, several files at once, cancelling, how long attachments are kept.
+
+## outreach_followup.py
+- **Where it runs.** Guessed: Punch's side, behind the outreach rows under Act. Where drafts and sent marks are stored in the live app is unknown; each function hands back one change for the caller to save.
+- **Overlap with `resurface.py`.** That piece decides what returns to Home; this one is the Act list. Both use seven days. `resurface` counts by the minute and this counts by the day, so on the seventh day they can disagree for a few hours. The consistency review should settle one.
+- **A message a week without a reply stays at the top** until he answers it (got a reply, sent a nudge, or let it go). On Home it returns once (`resurface`); in Act it stays. Guessed.
+- **One live message per person.** From the prototype, where a new sent message replaces the earlier one to the same person. Two different open threads with one person would show as one. Guessed to be acceptable.
+- **A sent nudge closes the message it follows** and starts a new week. Guessed.
+- **"Sent today"** counts messages sent today, including ones already answered or replaced by nothing; drafts and messages he let go do not count. `work_rhythm.py` expects the same number from Punch's reader.
+- **Channels:** text, email, LinkedIn (round one feedback). He sends every message himself. Emailing a draft to his own work address (approved Dec 24) is Punch's action and is not in this file.
+- **Wording** of each row is copied from the prototype, with "1 day" where the prototype would say "1 days". "Punch drafted a email message" is the prototype's wording, kept as is; the grammar wants fixing on the screen.
+- **The nudge's words** come from Punch. `propose_nudge` hands back an empty draft with no id; the caller gives it one.
+- **No snooze** on outreach. Not asked for.
