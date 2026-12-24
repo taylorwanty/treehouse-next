@@ -142,3 +142,17 @@ Three of the first drafts were laid out again to the prototype: `MeetingPageCont
 - Ten `@Preview`s with the prototype's made-up data sit at the foot of the three screen files. Open a file in Android Studio to see them beside `design/screens/08-meeting-page.png` and `32-calendar-this-week.png`.
 - Not covered: the calendar's "Today and next", the trip page and Family and friends had no draft. They are the next item in `BUILD_QUEUE.md`.
 - `test_match_meetings_calendar_trips.py` holds the words to `design/prototype.html`, the colours and sizes to the tokens, and the previews to the prototype's data and to `meeting_prep.py`, `calendar_week.py` and `trip_plan.py`. Guesses are in `ASSUMPTIONS.md` under "Match pass, meetings, calendar and trips".
+
+## Sheets and status match pass (Dec 24)
+Pictures 11 to 15, 17 to 19 and 43. Still **not compiled**.
+
+| Screen | Rules (pure, tested) | Screen (thin, untested) | Reads the reply of |
+|---|---|---|---|
+| "+" sheet, search | `AddSearchRules.kt` | `AddSearchContent.kt` | `capture_route.py` (`KINDS`, `LABELS`) for the six choices; `search_index.py` (`one_list`) |
+| Status menu, Routines, Usage, Connections, reconnect sheet, offline banner | `StatusPagesRules.kt` | `StatusPagesContent.kt` | `status_pages.py` (`routines`, `usage`, `connections`) |
+| Projects list and project page | `ProjectsRules.kt` (unchanged) | `ProjectsContent.kt` (laid out again) | `projects.py` |
+
+- `StatusPagesContent.kt` holds `PrototypeSheet` (title, body, Close at the bottom right) and `PrototypeSheetRow`. Every sheet should use them; the project page is the one exception, because the prototype gives it "All projects" and Close in one row.
+- `ProjectsListContent` and `ProjectPageContent` each gained an `onClose` argument.
+- The "+" sheet shows Taylor's six choices, so it differs from picture 11 on purpose.
+- Fourteen `@Preview`s with the prototype's made-up data. `test_sheets_match.py` holds the words and choices to the modules and the prototype. Guesses are in `ASSUMPTIONS.md` under "Sheets and status match pass".

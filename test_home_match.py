@@ -139,7 +139,7 @@ class HomeMatch(unittest.TestCase):
     def test_preview_data_is_the_prototypes_made_up_data(self):
         block = HOME_SCREEN.split('// Previews with the prototype')[1].split('private fun previewReply')[0]
         block += HOME_SCREEN.split('private fun HomeMatchWorkOnlyPreview')[1]
-        quoted = [q for q in re.findall(r'"([^"\n]{12,})"', block) if not q.startswith('Home, ')]
+        quoted = [q for q in re.findall(r'"([^"\n]*)"', block) if len(q) >= 12 and not q.startswith('Home, ')]
         self.assertGreater(len(quoted), 30)
         loose = PROTOTYPE.replace('${', '').replace('}', '')
         # Lines the prototype puts together from its data as it draws; these were read from the pictures.

@@ -11,7 +11,7 @@ MAIN = ROOT / 'main' / 'java' / 'com' / 'm57' / 'hermescontrol' / 'ui' / 'shell'
 TEST = ROOT / 'test' / 'java' / 'com' / 'm57' / 'hermescontrol' / 'ui' / 'shell'
 PACKAGE = 'package com.m57.hermescontrol.ui.shell'
 SCREENS = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'ColleaguePage',
-           'CalendarWeek', 'TripPlan', 'Projects', 'ChatAttach', 'HomeMatch', 'BriefingMatch')
+           'CalendarWeek', 'TripPlan', 'Projects', 'ChatAttach', 'HomeMatch', 'BriefingMatch', 'AddSearch', 'StatusPages')
 PUNCH_ONLY = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'ColleaguePage', 'BriefingMatch')
 # Files that are not one of a screen's three: added by the match pass on companies and deals (Dec 24),
 # and held to the prototype by test_match_companies_deals.py.

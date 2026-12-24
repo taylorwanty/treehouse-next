@@ -44,11 +44,11 @@ def code(path):
 
 
 class Names(TestCase):
-    def test_there_are_the_33_drafts(self):
+    def test_there_are_the_47_drafts(self):
         """And, since the design tokens (Dec 24), one file beside them in the theme package."""
         shell = [p for p in MAIN if p.parent.name == 'shell']
-        # 22 and 11, and the 7 and 1 the match pass on companies and deals added (Dec 24).
-        self.assertEqual((len(shell), len(TESTS)), (22 + 7, 11 + 1))
+        # 22 and 11, and the 7 and 1 the match pass on companies and deals added, and the 4 and 2 the sheets and status pass added (Dec 24).
+        self.assertEqual((len(shell), len(TESTS)), (22 + 7 + 4, 11 + 1 + 2))
         self.assertEqual([p.name for p in MAIN if p not in shell], ['TreehouseTokens.kt'])
 
     def test_the_only_app_code_imported_is_what_the_reference_branch_declares(self):
