@@ -35,7 +35,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] `work_rhythm.py`: daily work rhythm tracked from activity (Briefing read, reach-outs sent, meetings recapped, moves cleared); no manual ticking (in progress since 2026-12-24T15:30Z)
 
 ## Tools
-- [ ] `tools/headline_check.py`: three outlets, twice a day, high bar, second-source confirmation; fake feeds in tests
+- [ ] `tools/headline_check.py`: three outlets, twice a day, high bar, second-source confirmation; fake feeds in tests (in progress since 2026-12-24T15:30Z)
 - [ ] `tools/firm_list_import.py`: one-time file with company, investor and relationship manager names; source and date kept
 
 ## Android (Kotlin, not compiled here)
