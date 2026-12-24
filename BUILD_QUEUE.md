@@ -21,6 +21,11 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - Taylor's usual trip checklist: flights, hotel, meetings set up.
 - Headline check: Wall Street Journal, New York Times, The Economist; twice a day.
 - Five daily habits, including a morning walk in sunlight.
+- Decided by Taylor, Dec 24, 08:56 PT (answers to REVIEW.md questions 1 to 4):
+  - "Looks open" stops 30 minutes before a personal event.
+  - Points and miles show the balance only. No dollar value until Taylor gives Caesar a rate.
+  - When a deal closes, Punch proposes moving it to Portfolio and Taylor confirms, the same as a stage change.
+  - The "+" sheet has six choices: Task or reminder, Note, Post-meeting, Meal, Workout, Ask. "Company or person" moves to search.
 
 ## Next, server side (Python)
 - [x] `home_select.py`: what Home shows by time of day; six-card ceiling; replacement rule; headline strip once; Briefing first in the morning (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
@@ -63,6 +68,9 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [ ] `trip_people.py`: people worth seeing on a work trip: a prospect, a contact not seen in months, a colleague in that office; Punch only; proposes, sends nothing; only city and dates may cross to Caesar (in progress since 2026-12-24T16:55Z)
 - [ ] `investor_page.py`: who Taylor knows there, the portfolio companies the investor backs and who manages each, colleagues who know them, recent deals; Punch only
 - [ ] `suggestions.py`: one suggestion format (what, why, source and date, one action, Review later, Skip), about three a day; one side at a time
+
+## Apply Taylor's four answers (Dec 24, 08:56 PT)
+- [ ] Apply the four decisions above in `calendar_week.py`, `points_perks.py`, `deal_stage.py` or `client_items.py`, and `capture_route.py`, with tests; mark the four questions answered in `REVIEW.md`; update the Kotlin drafts and `design/` notes to match
 
 ## Documents
 - [ ] Build spec, part 1 (`spec/work.md`): Home, Briefing, funded company and Best way in, Act, meeting prep and recap, Pipeline and Portfolio, portfolio news, colleagues. For each screen: what it shows, the rules (name the module), and a test Taylor can do on his Pixel to call it done
