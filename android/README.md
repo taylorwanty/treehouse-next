@@ -46,7 +46,7 @@ These branches are separate lines of work, not one merged app. No single branch 
 - **JSON names.** The shared `Json` turns Kotlin names into snake_case, and it rewrites `@SerialName` values too. Where the server sends camelCase (`startsAt`, `endsAt`, `isMeeting`), the field is marked `@JsonNames("startsAt")`. The calendar fix on Dec 18 was exactly this.
 - **Each reply carries a `schema` text** (`"treehouse-dynamic-home-calendar-v1"`) and the reader refuses any other value.
 - **No private text in navigation.** A meeting title is handed to Meeting Prep through a random handle (`HomePrepSeed`), so nothing readable is saved in the back stack.
-- **Buttons** come from `ui/common`: `ExpressiveButton`, `ExpressiveTextButton` (imported `as Button`, `as TextButton`). Cards on Home use `CommandCard(title) { ... }`. Punch and Caesar colors come from `LocalTreehouseIdentityColors`.
+- **Buttons** come from `ui/common`: `ExpressiveButton`, `ExpressiveTextButton` (imported `as Button`, `as TextButton`). Cards use `CommandCard(title) { ... }`. Punch and Caesar colors come from `LocalTreehouseIdentityColors`.
 - **Wording** is written in the Kotlin files as plain English, not in string resources.
 - **Tests** use JUnit 4 asserts (`org.junit.Assert.*`), names in backticks that read as sentences, fixed dates with the Pacific offset written out, and small private helpers at the top of the class. MockK and Turbine are available. Compose screen tests are under `androidTest/`.
 
