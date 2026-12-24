@@ -73,3 +73,15 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Lessons.** Only ones he confirmed. The newest lesson for a step replaces older ones for that step; three at most per plan (guessed). A lesson applies to any place unless marked for that place only; who marks it is not decided.
 - **Debrief prompt.** Asked on the trip's last day only. "Around the flight home" needs the flight time, which this piece does not have. If the day passes unasked, it is not asked later. Guessed.
 - **Lesson ids** are made from the trip id, kind and position. The live id format is unknown.
+
+## projects.py
+- **Hermes may already do this.** The design review asks Punch to check whether the Hermes app's own Projects feature can keep conversations grouped by project. If it can, use that and keep only the list order and counts from here.
+- **Where it runs.** Guessed: called once per side, with Punch's readers for work projects and Caesar's for personal ones. The prototype only shows projects with Punch; personal projects are assumed to work the same way.
+- **Who a project chat goes to.** Guessed: always that side's agent (Punch for work, Caesar for personal). Mo appears in the prototype's "who" line but has no chat in the app, so `who` is display text only.
+- **States** are made up: waiting_on_you, active, not_started, closed. The prototype's status lines ("Starts Jan 7", "Design being tested for a day") are the agent's own free text and are passed through.
+- **List order.** Guessed: waiting on Taylor first, then active, then not started, newest first in each. The prototype lists them in a fixed order.
+- **"Open"** in "4 open · 1 waiting on you" counts everything not closed, including not started.
+- **Closed projects** leave the list, keep their page and chats, and cannot take a new chat. Guessed; the prototype has no closed project.
+- **What a new project chat knows:** name, status, next step and decisions. The prototype also says "files"; no file list exists yet, so none is passed.
+- **Saving.** `new_chat` returns the chat for the caller to save; where project chats are stored in the live app is unknown. A chat's `project` field is assumed to be how the grouping is kept.
+- **Chat contents** are never read here: a chat is an id, a title and a time.
