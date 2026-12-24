@@ -106,14 +106,15 @@ class PrototypeWeek(TestCase):
         self.assertEqual(self.open(0), [('after', '16:00', '18:00')])            # "after 4:00 PM"
         self.assertEqual(self.open(1), [])                                       # Christmas, all day: nothing offered
         self.assertEqual(self.open(2), [('all_day', '09:00', '18:00')])          # "all day"
-        self.assertEqual(self.open(3), [('until', '09:00', '17:00')])            # "until 5:00 PM"
+        self.assertEqual(self.open(5), [('between', '11:00', '17:00')])          # "11:00 AM to 5:00 PM", before a 5:30 PM class
         self.assertEqual(self.open(4), [('between', '10:30', '13:00'), ('after', '14:00', '18:00')])  # "10:30 AM to 1:00 PM, and after 2:00 PM"
         self.assertEqual(self.open(6), [('until', '09:00', '12:00'), ('after', '13:30', '18:00')])   # "morning, and after 1:30 PM"
 
     def test_one_day_differs_from_the_prototype(self):
-        # The prototype says "11:00 AM to 5:00 PM" before a 5:30 PM class. The module has no
-        # travel or changing time, so it offers the half hour too. Listed in REVIEW.md for Taylor.
-        self.assertEqual(self.open(5), [('between', '11:00', '17:30')])
+        # Taylor, Dec 24: open times stop 30 minutes before a personal event. That makes Tuesday
+        # match. It also moves Sunday: the prototype says "until 5:00 PM" right up to a 5:00 PM
+        # dinner, and the rule stops at 4:30 PM. Listed in design/NOTES.md.
+        self.assertEqual(self.open(3), [('until', '09:00', '16:30')])
 
     def test_open_times_only_in_all_and_the_copy_is_dated(self):
         got = self.week()

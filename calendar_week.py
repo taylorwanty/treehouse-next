@@ -14,6 +14,8 @@ Rules (Dec 24 design review and build plan):
 - The work calendar is a copy. Its date is always returned, with "newer
   invites may be missing". With no copy, or one that is too old, no open
   times are offered at all: a guess from a stale copy would look like a fact.
+- An open time stops 30 minutes before a personal event (Taylor, Dec 24), so
+  there is time to get there. Work events have no such gap.
 - Read-only. Nothing here books, holds or changes an event.
 """
 from datetime import date, datetime, timedelta
@@ -21,6 +23,7 @@ from datetime import date, datetime, timedelta
 SCOPES = ('all', 'work', 'personal')
 OPEN_FROM, OPEN_TO = 9 * 60, 18 * 60  # minutes of the day; guessed, see ASSUMPTIONS.md
 MIN_OPEN = 90                          # a shorter gap is not offered
+PERSONAL_LEAD = 30                     # open times stop this long before a personal event (Taylor, Dec 24)
 STALE_AFTER_DAYS = 7                   # the copy is weekly; older than this is too old
 MAX_DAYS = 14
 HIDDEN = ('scope', 'no_work_copy', 'work_copy_stale')
@@ -167,7 +170,9 @@ def calendar_week(*, authorize, read_work, read_personal, now, scope='all', star
             text = dict(row, start=a.isoformat(timespec='minutes'), end=b.isoformat(timespec='minutes'))
             rows.append((1, text['start'], row['id'], text))
             if not row['tentative']:
-                busy.append((lo, hi))
+                # The lead is kept only before an event that starts on this day.
+                lead = PERSONAL_LEAD if row['side'] == 'personal' and a >= midnight else 0
+                busy.append((max(0, lo - lead), hi))
         rows.sort(key=lambda r: r[:3])
 
         copied = None if not sees_work else copy['copied_on'] is not None and (reach is None or day <= reach)

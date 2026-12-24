@@ -99,7 +99,7 @@ def intro_calls(marks):
 def deal_calls(marks):
     import deal_stage as m
     deals = [with_mark(dict(id='d1', stage='intro_call', flag='active'), marks, 'deal')]
-    return [lambda: m.group_for_view(deals)], ('deal',)
+    return [lambda: m.group_for_view(deals), lambda: m.propose_portfolio(deals[0])], ('deal',)
 
 
 def news_calls(marks):

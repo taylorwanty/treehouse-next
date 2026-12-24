@@ -9,6 +9,9 @@ Rules (Taylor, Dec 24):
   its source and date, and an old one is marked as possibly out of date.
 - A credit that is unused, or partly used, gets a reminder before it ends.
 - Comparing points with cash shows the numbers. It ranks; it does not choose.
+- A balance shows points or miles only. No dollar value is worked out or
+  guessed. One appears only for a balance Taylor has given Caesar a rate for,
+  and then it says the rate and the day he gave it (Taylor, Dec 24).
 """
 from datetime import date
 
@@ -37,6 +40,20 @@ def _personal(*records):
     for r in records:
         if isinstance(r, dict) and r.get('side', 'personal') != 'personal':
             raise ValueError('personal records only')
+
+
+def _worth(balance, points, now):
+    """{'about_cents', 'cents_per_1000', 'given_on'} from Taylor's own rate, or None with no rate."""
+    rate = balance.get('taylor_rate')
+    if rate is None:
+        return None
+    _personal(rate)
+    per = _whole(rate['cents_per_1000'], 'cents_per_1000')
+    if per == 0:
+        raise ValueError('a rate must be more than 0')
+    if _date(rate['given_on']) > now:
+        raise ValueError('rate dated in the future')
+    return dict(about_cents=points * per // 1000, cents_per_1000=per, given_on=rate['given_on'])
 
 
 def credit_state(credit, today):
@@ -80,13 +97,16 @@ def reminder_due(credit, today):
 
 
 def points_perks(*, authorize, read_balances, read_credits, today):
-    """read_balances() -> [{'id', 'program', 'kind', 'balance': int, 'as_of': date, 'source': 'told' | 'screenshot'}]
+    """read_balances() -> [{'id', 'program', 'kind', 'balance': int, 'as_of': date, 'source': 'told' | 'screenshot',
+                         'taylor_rate': {'cents_per_1000': int, 'given_on': date} or None}]
+    'taylor_rate' is what Taylor told Caesar 1,000 points are worth to him (1500 is 1.5 cents a point).
     read_credits() -> [{'id', 'name', 'card', 'amount_cents', 'used_cents', 'ends', 'marked_used',
                         'last_reminded': date or None, 'benefit_checked': date the card's own page was checked, or None}]
 
     Returns {'credits': [{'id', 'name', 'card', 'state', 'left_cents', 'days_left', 'ends', 'benefit_checked'}],
              'ending_soon': count, 'reminders': [{'credit_id', 'days_left', 'ends', 'needs_taylor': True}],
-             'balances': [{'id', 'program', 'kind', 'balance', 'as_of', 'source', 'stale': bool}]}
+             'balances': [{'id', 'program', 'kind', 'balance', 'as_of', 'source', 'stale': bool,
+                           'worth': None, or {'about_cents', 'cents_per_1000', 'given_on'} from his rate}]}
     Credits: ending soonest first, then used, then ended.
     """
     if authorize() is not True:
@@ -119,8 +139,10 @@ def points_perks(*, authorize, read_balances, read_credits, today):
         age = (now - _date(b['as_of'])).days
         if age < 0:
             raise ValueError('balance dated in the future')
-        balances.append(dict(id=b['id'], program=b['program'], kind=b['kind'], balance=_whole(b['balance'], 'balance'),
-                             as_of=b['as_of'], source=b['source'], stale=age > STALE_DAYS))
+        points = _whole(b['balance'], 'balance')
+        balances.append(dict(id=b['id'], program=b['program'], kind=b['kind'], balance=points,
+                             as_of=b['as_of'], source=b['source'], stale=age > STALE_DAYS,
+                             worth=_worth(b, points, now)))
     balances.sort(key=lambda b: (KINDS.index(b['kind']), str(b['id'])))
     return dict(credits=credits, ending_soon=sum(c['state'] == 'ends_soon' for c in credits),
                 reminders=reminders, balances=balances)

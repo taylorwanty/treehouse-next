@@ -71,7 +71,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `suggestions.py`: one suggestion format (what, why, source and date, one action, Review later, Skip), about three a day; one side at a time (written and logic-tested, Dec 24; checks and picks only, writes no suggestion; guesses in `ASSUMPTIONS.md`)
 
 ## Apply Taylor's four answers (Dec 24, 08:56 PT)
-- [ ] Apply the four decisions above in `calendar_week.py`, `points_perks.py`, `deal_stage.py` or `client_items.py`, and `capture_route.py`, with tests; mark the four questions answered in `REVIEW.md`; update the Kotlin drafts and `design/` notes to match (in progress since 2026-12-24T17:00Z)
+- [x] Apply the four decisions above in `calendar_week.py`, `points_perks.py`, `deal_stage.py` or `client_items.py`, and `capture_route.py`, with tests; mark the four questions answered in `REVIEW.md`; update the Kotlin drafts and `design/` notes to match (written and logic-tested, Dec 24: `test_taylor_answers.py`; open times stop 30 minutes before a personal event, a balance has no dollar value without Taylor's own rate, `deal_stage.propose_portfolio()` proposes and waits, the \"+\" sheet is the six; `REVIEW.md` marked; differences from the prototype in `design/NOTES.md`; Kotlin: deal page rules only, **not compiled**, screen not wired; guesses in `ASSUMPTIONS.md`)
 
 ## Documents
 - [ ] Build spec, part 1 (`spec/work.md`): Home, Briefing, funded company and Best way in, Act, meeting prep and recap, Pipeline and Portfolio, portfolio news, colleagues. For each screen: what it shows, the rules (name the module), and a test Taylor can do on his Pixel to call it done (in progress since 2026-12-24T17:01Z)

@@ -95,5 +95,21 @@ internal fun proposedStage(proposal: StageProposal, current: DealStage): DealSta
     return to.takeIf { it != current && proposal.label == it.label }
 }
 
+/**
+ * What Punch proposes once a deal is closed (Taylor, Dec 24): move it to Portfolio.
+ * Shape of propose_portfolio in deal_stage.py. The page shows it instead of a
+ * "Move to …" button, and nothing moves until Taylor confirms.
+ */
+@Serializable
+data class PortfolioProposal(val deal: String, val move: String, val label: String, val needsConfirmation: Boolean)
+
+internal const val PORTFOLIO_MOVE = "to_portfolio"
+
+/** True when the proposal may be offered on this page: a closed, active deal, this deal, asking first. */
+internal fun portfolioOffer(proposal: PortfolioProposal?, view: DealPageView): Boolean =
+    proposal != null && proposal.needsConfirmation && proposal.move == PORTFOLIO_MOVE &&
+        proposal.deal == view.deal.id && view.stage == DealStage.CLOSED && !view.stalled && proposal.label.isNotBlank()
+
+internal fun portfolioConfirmQuestion(dealName: String): String = "Move $dealName to Portfolio?"
 internal fun stageConfirmQuestion(dealName: String, to: DealStage): String = "Move $dealName to ${to.label}?"
 internal fun stalledButtonLabel(stalled: Boolean): String = if (stalled) "Not stalled anymore" else "Mark as stalled"

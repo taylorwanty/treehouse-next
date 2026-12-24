@@ -22,9 +22,11 @@ AGENTS = ('punch', 'caesar')
 SCOPES = ('all', 'work', 'personal')
 SIDE = {'punch': 'work', 'caesar': 'personal'}
 _SCOPE_AGENT = {'work': 'punch', 'personal': 'caesar', 'all': None}
-# The "+" sheet. None: either agent. Otherwise the kind itself decides.
-KINDS = {'remind': None, 'task': None, 'note': None, 'ask': None,
-         'post_meeting': 'punch', 'company_or_person': 'punch', 'meal': 'caesar', 'workout': 'caesar'}
+# The "+" sheet: six choices, in this order (Taylor, Dec 24). None: either agent. Otherwise
+# the kind itself decides. A reminder is a task; a company or person is found through search.
+KINDS = {'task': None, 'note': None, 'post_meeting': 'punch', 'meal': 'caesar', 'workout': 'caesar', 'ask': None}
+LABELS = {'task': 'Task or reminder', 'note': 'Note', 'post_meeting': 'Post-meeting', 'meal': 'Meal',
+          'workout': 'Workout', 'ask': 'Ask'}
 WHY = ('named', 'kind', 'picked', 'work_words', 'personal_words', 'scope')
 CHECKS = ('looks_like_work', 'looks_personal')
 

@@ -152,9 +152,9 @@ class LooksOpen(TestCase):
             [('16:00', '18:00', 'after')],                                    # Thu: after 4:00 PM
             [],                                                               # Fri: Christmas, all day
             [('09:00', '18:00', 'all_day')],                                  # Sat: all day
-            [('09:00', '17:00', 'until')],                                    # Sun: until 5:00 PM
+            [('09:00', '16:30', 'until')],                                    # Sun: stops 30 minutes before a 5:00 PM dinner
             [('10:30', '13:00', 'between'), ('14:00', '18:00', 'after')],     # Mon
-            [('11:00', '17:30', 'between')],                                  # Tue
+            [('11:00', '17:00', 'between')],                                  # Tue: stops 30 minutes before a 5:30 PM class
             [('09:00', '12:00', 'until'), ('13:30', '18:00', 'after')]])      # Wed: morning, and after 1:30 PM
 
     def test_today_starts_at_the_next_half_hour(self):
@@ -169,7 +169,7 @@ class LooksOpen(TestCase):
     def test_past_days_offer_nothing(self):
         r = week(now='2026-12-27T08:00', start='2026-12-26', days=2, copied_on='2026-12-24')
         self.assertEqual(r['days'][0]['open'], [])
-        self.assertEqual(spans(r['days'][1]), [('09:00', '17:00', 'until')])
+        self.assertEqual(spans(r['days'][1]), [('09:00', '16:30', 'until')])
 
     def test_short_gaps_are_not_offered(self):
         self.assertEqual(MIN_OPEN, 90)

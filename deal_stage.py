@@ -1,6 +1,8 @@
 """Unmounted Punch helper. Deal stages and stage proposals.
 
 propose_stage never changes anything. It returns a proposal for Taylor to confirm.
+propose_portfolio is the same for a closed deal: Punch proposes moving it to
+Portfolio and Taylor confirms (Taylor, Dec 24). Nothing moves by itself.
 """
 import re
 
@@ -11,6 +13,7 @@ LABELS = dict(zip(STAGES, ('Intro call', 'Diligence list sent', 'Data room revie
 # Who has the next move once a deal reaches each stage.
 DEFAULT_MOVE = dict(zip(STAGES, ('you', 'them', 'you', 'you', 'them', 'you', 'done')))
 FLAGS = ('active', 'stalled', 'passed')
+TO_PORTFOLIO = 'Closed. Ready to move to Portfolio'  # the prototype's words
 
 _RULES = (
     ('closed', r'\b(closed|funded)\b'),
@@ -44,6 +47,16 @@ def propose_stage(text, current):
                 return None
             return dict(to=stage, label=LABELS[stage], needs_confirmation=True, **{'from': current})
     return None
+
+
+def propose_portfolio(deal):
+    """deal: {'id', 'stage', 'flag', 'in_portfolio': bool}
+    Returns {'deal', 'move': 'to_portfolio', 'label', 'needs_confirmation': True} for a closed
+    deal that is not in Portfolio yet, else None. A stalled or passed deal is never proposed."""
+    _work(deal)
+    if whose_move(deal['stage'], deal.get('flag', 'active')) != 'done' or deal.get('in_portfolio') is True:
+        return None
+    return dict(deal=deal['id'], move='to_portfolio', label=TO_PORTFOLIO, needs_confirmation=True)
 
 
 def whose_move(stage, flag='active'):

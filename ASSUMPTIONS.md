@@ -45,7 +45,7 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Where it runs.** Guessed: in the display layer behind the Calendar's "This week" tab, like `home_select`. It is given two readers, Punch's for the work copy and Caesar's for the personal calendar, and calls only the one the Work or Personal switch allows. Open times are worked out here from times alone, so neither agent sees the other's calendar.
 - **No titles.** It returns ids, sides and times; the screen asks each side for its own titles. If the live app already holds both sets of titles on the phone, this can pass them through instead. Punch to say which.
 - **Hours a day "looks open".** Guessed: 9:00 AM to 6:00 PM every day, weekends too (the prototype shows open times on Saturday and Sunday). Taylor never gave hours.
-- **Shortest gap offered.** Guessed: 90 minutes. This fits most of the prototype's week; the prototype's Tuesday stops at 5:00 PM before a 5:30 PM class and this stops at 5:30 PM. No travel or buffer time is allowed for.
+- **Shortest gap offered.** Guessed: 90 minutes. Since Taylor's Dec 24 answer, open times stop 30 minutes before a personal event (see "Taylor's four answers" below); work events have no such gap.
 - **Today** starts from the next half hour; past days offer nothing.
 - **An all-day event blocks the whole day** (the prototype shows no open time on Christmas). A birthday entered as all-day would block too; the live calendars may need a "free" marker, which is not read here.
 - **Tentative events** (such as a trip week Punch has pencilled in) are shown and marked, and do not block open times. Guessed.
@@ -114,7 +114,7 @@ Every guess about the current app, by piece. Punch to confirm or correct each on
 - **Saying a name first** ("Punch, ...", "Caesar ...", also "Cesar") decides it, as in the prototype. A sentence that merely starts with the word "punch" would be read as the name.
 - **"Looks like work" note.** When he names or picks Caesar for text with work words (or Punch for personal words), the part carries a `check` for the screen to show. It does not block: his choice stands. Taylor to say whether Caesar should be blocked outright for work-looking text.
 - **Splitting.** Only the prototype's case: exactly two halves joined by "and", each clearly on a different side. Anything else stays one item.
-- **Quick add kinds** are the prototype's "+" sheet: remind, task, note and ask go either way; post-meeting download and company or person are Punch's; meal and workout are Caesar's. The review wants this sheet cut to six choices; which six is not decided.
+- **Quick add kinds** are the six Taylor chose on Dec 24: task or reminder, note and ask go either way; post-meeting is Punch's; meal and workout are Caesar's (see "Taylor's four answers" below).
 - **Nothing is sent here.** `for_agent` returns the texts one agent may be given. The caller sends them after he confirms, and how a send is confirmed or retried is `offline_states.py`'s subject, not this one.
 
 ## prospects_auto.py
@@ -330,3 +330,16 @@ Files are listed in `android/README.md`. Punch to confirm or correct each guess.
 - **Shown but never answered** on an earlier day is offered again like a new one and counts toward that day's three. Guessed.
 - **Expiry** is optional (`expires_on`); an expired one is dropped without a note. No age limit is guessed for the rest.
 - **Home.** `resurface.py` brings back a personal suggestion in the evening when read but not acted on; this piece does not change that, and work suggestions have no such rule yet.
+
+## Taylor's four answers (applied Dec 24)
+The answers are taken as recorded under "Decisions to honor" in `BUILD_QUEUE.md`. What he decided is not a guess; these are the guesses made while applying them.
+- **30 minutes before a personal event.** The gap applies to personal events only, tentative ones excepted (they block nothing). It is not added after an event, and not before a work event. An all-day personal event already blocks the day. An event that began the day before carries no gap into the morning.
+- **The gap can hide a short opening.** A 90-minute opening that ends at a personal event becomes 60 minutes and is no longer offered. Guessed that this is what he wants.
+- **Sunday in the prototype** now reads "until 4:30 PM" (dinner at 5:00 PM); the prototype's own text says 5:00 PM. The prototype file was not changed; see `design/NOTES.md`.
+- **Taylor's rate for points.** Guessed shape: `taylor_rate: {cents_per_1000, given_on}` on a balance, one rate per program, saved by Caesar only from Taylor's own words. Whole cents per 1,000 points so no fractions are stored (1500 is 1.5 cents a point). The value is rounded down. No other field is read as a rate, and no default rate exists.
+- **The comparison of points with cash is unchanged.** It divides a real price by a real points cost for one booking; that is not a value put on a balance.
+- **"In Portfolio" on a deal.** Guessed: Punch's deal record carries `in_portfolio: true` once Taylor has confirmed the move, which is what stops a second proposal. What the move does to the Trello card and the vault record is Punch's to design.
+- **A closed deal that is stalled or passed** is not proposed. Guessed; a closed deal should not normally be either.
+- **"Task or reminder" is one kind, `task`.** A reminder is a task with a time; the time is not read here. `remind` and `company_or_person` are refused as unknown kinds. Search is not built in this repository.
+- **Order of the six** is the order he listed them.
+- **Trip plan from a reminder** (`trip_plan.py`) does not use the kind, so it is unaffected: it reads the words of a saved item.

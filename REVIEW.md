@@ -19,7 +19,7 @@ Rows marked "Tested" were checked by running the prototype's examples. The other
 | `resurface.py` | Returns by type, once, inside an existing card; one "waiting" count | Matches. |
 | `portfolio_news.py` | Yours: all news. Colleagues: big changes only | **Fixed in the consistency review:** the prototype's one big change ("cuts a fifth of its staff") had counted as routine. |
 | `meeting_prep.py` | Goal, Still open from last time, Bring up, Worth mentioning, What you've touched on | Matches, in that order. Tested. |
-| `calendar_week.py` | "Looks open" per day, only in All; work copy dated | Six of the prototype's seven days match exactly. One differs; see question 1. Tested. |
+| `calendar_week.py` | "Looks open" per day, only in All; work copy dated | Six of the prototype's seven days match exactly. One differs (Sunday, since question 1 was answered; before that it was Tuesday). Tested. |
 | `trip_plan.py` | Plan from a reminder, existing-trip check, lessons, debrief | Matched, with two gaps. **Fixed:** "I booked it" and the trip row's "No flight or hotel yet" had nothing behind them; `steps_left()` and `mark_step()` now record his word (nothing is booked). **Queued:** people worth seeing (`trip_people.py`). |
 | `client_items.py` | A client with two open items; one record per action | Matches. **Fixed in the consistency review:** a stalled deal. |
 | `projects.py` | Status, next step, who, decisions, chats per project | Matched, with one gap. **Fixed:** "Pick up where I left off" had no function; `pick_up()` opens the newest chat or hands back a fresh one. |
@@ -50,11 +50,11 @@ Added to `BUILD_QUEUE.md` under "From the design review":
 3. `investor_page.py`: who Taylor knows there, which portfolio companies the investor backs and who manages each, colleagues who know them, recent deals. Punch only.
 4. `suggestions.py`: the build plan's one suggestion format (what, why, source and date, one action, Review later, Skip; about three a day).
 
-## Questions for Taylor
-1. **Time before a personal event.** On the prototype's Tuesday, "Looks open" stops at 5:00 PM before a 5:30 PM class. The module offers the half hour up to 5:30. Should open times stop short of a personal event, and by how much?
-2. **What points are worth.** The prototype says "About $1,260 toward travel" beside a balance. The module shows the balance only, because a value needs a rate from somewhere. Leave it out, or use a rate Taylor gives Caesar?
-3. **A closed deal moving to Portfolio.** The prototype says "Closed. Ready to move to Portfolio". Nothing proposes that move yet. Should Punch propose it for Taylor to confirm, the same way as a stage change?
-4. **The "+" sheet.** The design review suggests six choices; `capture_route.py` has eight kinds (remind, task, note, ask, post-meeting, company or person, meal, workout). Which six stay is not decided.
+## Questions for Taylor (all four answered Dec 24, 08:56 PT, as recorded in `BUILD_QUEUE.md`; applied with tests in `test_taylor_answers.py`)
+1. **Time before a personal event.** On the prototype's Tuesday, "Looks open" stops at 5:00 PM before a 5:30 PM class. The module offers the half hour up to 5:30. Should open times stop short of a personal event, and by how much? **Answered:** yes, 30 minutes. `calendar_week.py` now stops open times 30 minutes before a personal event; work events have no gap. Tuesday now matches the prototype; Sunday now reads "until 4:30 PM" where the prototype says 5:00 PM (see `design/NOTES.md`).
+2. **What points are worth.** The prototype says "About $1,260 toward travel" beside a balance. The module shows the balance only, because a value needs a rate from somewhere. Leave it out, or use a rate Taylor gives Caesar? **Answered:** balance only, no dollar value until he gives Caesar a rate. `points_perks.py` returns `worth: None` for every balance without his own rate.
+3. **A closed deal moving to Portfolio.** The prototype says "Closed. Ready to move to Portfolio". Nothing proposes that move yet. Should Punch propose it for Taylor to confirm, the same way as a stage change? **Answered:** yes. `deal_stage.propose_portfolio()` proposes it and waits for him.
+4. **The "+" sheet.** The design review suggests six choices; `capture_route.py` has eight kinds (remind, task, note, ask, post-meeting, company or person, meal, workout). Which six stay is not decided. **Answered:** Task or reminder, Note, Post-meeting, Meal, Workout, Ask. "Company or person" moves to search. `capture_route.KINDS` now holds those six.
 
 ## In the prototype but not in this repository, on purpose
 The build plan puts these in later stages or keeps them in the existing app, so nothing was written and nothing is queued: meals and groceries, health and workouts logging, Money (accounts, spending, subscriptions), the News list with Saved and Read, tasks, events, the records check ("3 gaps worth filling"), the Trello link for the pipeline, flight and hotel prices with links out, and the trip page's "People to see" until `trip_people.py` exists.

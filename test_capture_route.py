@@ -191,7 +191,7 @@ class Split(TestCase):
 
 class Kinds(TestCase):
     def test_either_agent_kinds_follow_the_text(self):
-        for kind in ('remind', 'task', 'note', 'ask'):
+        for kind in ('task', 'note', 'ask'):
             self.assertIsNone(KINDS[kind])
             self.assertEqual(one('Chase the deal', kind=kind)['agent'], 'punch')
             self.assertEqual(one('Gift idea for mom', kind=kind)['agent'], 'caesar')
@@ -201,14 +201,13 @@ class Kinds(TestCase):
         self.assertEqual((p['agent'], p['why'], p['check']), ('caesar', 'kind', None))
         p = one('Talked about her birthday plans and the loan', kind='post_meeting')
         self.assertEqual((p['agent'], p['why'], p['check']), ('punch', 'kind', None))
-        self.assertEqual(one('Sam Lee', kind='company_or_person', scope='work')['agent'], 'punch')
         self.assertEqual(one('F45', kind='workout', scope='personal')['agent'], 'caesar')
 
     def test_one_agent_kind_is_not_offered_in_the_other_scope(self):
         with self.assertRaises(ValueError):
             go('Two eggs', kind='meal', scope='work')
         with self.assertRaises(ValueError):
-            go('Harbor Robotics', kind='company_or_person', scope='personal')
+            go('Debrief on the call', kind='post_meeting', scope='personal')
 
     def test_one_agent_kind_cannot_be_moved_to_the_other_agent(self):
         with self.assertRaises(ValueError):

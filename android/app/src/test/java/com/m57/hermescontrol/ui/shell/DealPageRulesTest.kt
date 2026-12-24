@@ -23,6 +23,19 @@ class DealPageRulesTest {
         assertNull(nextStage(DealStage.CLOSED))
     }
 
+    @Test fun `a closed deal offers the move to Portfolio and only when it asks first`() {
+        val closed = dealPageView(page("closed"))!!
+        val ok = PortfolioProposal("d1", "to_portfolio", "Closed. Ready to move to Portfolio", needsConfirmation = true)
+        assertEquals(true, portfolioOffer(ok, closed))
+        assertEquals(false, portfolioOffer(null, closed))
+        assertEquals(false, portfolioOffer(ok.copy(needsConfirmation = false), closed))
+        assertEquals(false, portfolioOffer(ok.copy(deal = "d2"), closed))
+        assertEquals(false, portfolioOffer(ok.copy(move = "to_archive"), closed))
+        assertEquals(false, portfolioOffer(ok, dealPageView(page("underwriting_and_loan_docs"))!!))
+        assertEquals(false, portfolioOffer(ok, dealPageView(page("closed", "stalled"))!!))
+        assertEquals("Move Fixture deal to Portfolio?", portfolioConfirmQuestion("Fixture deal"))
+    }
+
     @Test fun `the page says whose move it is`() {
         assertEquals("Your move", dealPageView(page("intro_call"))!!.status)
         assertEquals("Waiting on them", dealPageView(page("term_sheet_out"))!!.status)

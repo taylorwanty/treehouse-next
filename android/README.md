@@ -66,7 +66,7 @@ Kotlin for the nine screens in the queue is under `android/app/src/main/java/com
 | Screen | Rules (pure, tested) | Screen (thin, untested) | Reads the reply of |
 |---|---|---|---|
 | Pipeline and Portfolio | `PipelinePortfolioRules.kt` | `PipelinePortfolioContent.kt` | `deal_stage.py` for stages; list shapes are new |
-| Deal page | `DealPageRules.kt` | `DealPageContent.kt` | `deal_stage.py` (`propose_stage`); page shape is new |
+| Deal page | `DealPageRules.kt` | `DealPageContent.kt` | `deal_stage.py` (`propose_stage`, `propose_portfolio`); page shape is new |
 | Meeting page | `MeetingPageRules.kt` | `MeetingPageContent.kt` | `meeting_prep.py` (`prepare`) |
 | Funded company, "Best way in" | `BestWayInRules.kt` | `BestWayInContent.kt` (one card) | `intro_paths.py` (`rank_paths`) |
 | Colleague page | `ColleaguePageRules.kt` | `ColleaguePageContent.kt` | `colleagues.py` (`colleague_page`) |
@@ -84,3 +84,8 @@ How they are built:
 What can be checked here: `test_android_sources.py` (run by `python3 -m unittest`) reads the Kotlin and checks that every screen has rules, a screen and a test; that brackets balance; that rules files import only serialization and `java.time`; that no file mentions a network library, a web address or a server path; that work-only files never name Caesar in code; and that every rule function is called by its test. It cannot tell whether the Kotlin builds.
 
 First thing for Punch: copy the files in, run `./gradlew :app:testDebugUnitTest --tests "*RulesTest"`, and fix what the compiler finds.
+
+## After Taylor's four answers (Dec 24)
+- **Deal page.** `DealPageRules.kt` gained `PortfolioProposal`, `portfolioOffer()` and `portfolioConfirmQuestion()` for a closed deal, with a test in `DealPageRulesTest.kt`. `DealPageContent.kt` was **not** changed: the button and confirm step are still to be wired. These lines have not been compiled.
+- **Calendar week.** No Kotlin change. The phone shows the open times the reply gives, so the 30-minute rule arrives with the reply.
+- **Points and the "+" sheet** have no Kotlin drafts here. When the "+" sheet is drafted it takes its six choices and their order from `capture_route.KINDS` and `LABELS`.

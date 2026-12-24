@@ -120,7 +120,8 @@ class Balances(TestCase):
         r = page()
         self.assertEqual([b['id'] for b in r['balances']], ['b1', 'b2', 'b3'])
         self.assertEqual(r['balances'][0], dict(id='b1', program='Travel card', kind='card_points', balance=84200,
-                                                as_of='2026-12-01', source='told', stale=False))
+                                                as_of='2026-12-01', source='told', stale=False,
+                                                worth=None))
         self.assertEqual([b['stale'] for b in r['balances']], [False, True, False])  # Aug 1 is over 90 days old
         self.assertEqual(len(KINDS), 3)
 
