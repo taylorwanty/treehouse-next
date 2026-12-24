@@ -32,7 +32,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - [x] `client_items.py`: a client with several open items; one record per action (written and logic-tested, Dec 24; guesses in `ASSUMPTIONS.md`)
 - [ ] `projects.py`: project status, chats grouped per project (in progress since 2026-12-24T15:28Z)
 - [ ] `points_perks.py`: balances, credits with end dates, reminders before they end (in progress since 2026-12-24T15:29Z)
-- [ ] `work_rhythm.py`: daily work rhythm tracked from activity (Briefing read, reach-outs sent, meetings recapped, moves cleared); no manual ticking
+- [ ] `work_rhythm.py`: daily work rhythm tracked from activity (Briefing read, reach-outs sent, meetings recapped, moves cleared); no manual ticking (in progress since 2026-12-24T15:30Z)
 
 ## Tools
 - [ ] `tools/headline_check.py`: three outlets, twice a day, high bar, second-source confirmation; fake feeds in tests
