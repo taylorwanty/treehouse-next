@@ -95,7 +95,7 @@ Parts of the prototype with no module yet. Check the Dec 18 dashboard first: if 
 ## Hardening (fresh eyes; these find problems, they do not add features)
 - [ ] Break-it review, work side: for each work-side module, write tests for awkward inputs (empty lists, missing fields, duplicate names, dates in the wrong order, very long text, the same thing said two ways). Fix what breaks. List what you found in `HARDENING.md` (in progress since 2026-12-24 19:24 UTC)
 - [ ] Break-it review, personal side and shared: the same for the personal-side and shared modules (in progress since 2026-12-24 19:25 UTC)
-- [ ] Mounting guide (`MOUNTING.md`): for each module, the exact place in treehouse-dashboard's Dec 18 `api.py` it would mount, the route, the owner check, and the reader it needs, written as a proposed change Punch can read. Change nothing in treehouse-dashboard
+- [ ] Mounting guide (`MOUNTING.md`): for each module, the exact place in treehouse-dashboard's Dec 18 `api.py` it would mount, the route, the owner check, and the reader it needs, written as a proposed change Punch can read. Change nothing in treehouse-dashboard (in progress since 2026-12-24 19:27 UTC)
 - [ ] Kotlin drafts second pass: read every file under `android/` against `android/README.md` and the reference branch for names that do not exist there; fix or list them in `ASSUMPTIONS.md`; still "not compiled"
 
 ## Documents
