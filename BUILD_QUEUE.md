@@ -10,6 +10,7 @@ Work through this top to bottom. One piece at a time. A piece is done only when 
 - Work-side modules are for Punch only. Personal-side modules are for Caesar only. Nothing crosses.
 - Nothing sends, books, buys or trades. Proposals always need Taylor's confirmation.
 - Record every guess about the current app in `ASSUMPTIONS.md`.
+- A new Punch-only or Caesar-only module must be added to `ONE_SIDE` in `test_boundary.py`, or the tests fail on purpose; see "For new modules" in `BOUNDARY.md`. (Added by the boundary review, Dec 24.)
 - Status words: "written and logic-tested". Never "done" or "working" until it has run on the Mac and Taylor has seen it on his Pixel.
 
 ## Done (written and logic-tested)

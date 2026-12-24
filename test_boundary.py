@@ -256,7 +256,10 @@ class EveryModuleHasASide(TestCase):
         """A new Punch or Caesar module fails this until its crossing cases are added to ONE_SIDE."""
         declared = {module_name(p): side_of(p) for p in module_files() if side_of(p) in ('work', 'personal')}
         declared.pop('tools.firm_list_import')  # takes a file's text and no records; see FirmList below
-        self.assertEqual(declared, {name: side for name, (calls, side) in ONE_SIDE.items()})
+        self.assertEqual(declared, {name: side for name, (calls, side) in ONE_SIDE.items()},
+                         'A Punch or Caesar module is missing from ONE_SIDE in test_boundary.py. Add a function '
+                         'like client_calls() that returns its sample calls and the records to mark, and list '
+                         'it in ONE_SIDE with its side. See "For new modules" in BOUNDARY.md.')
 
     def test_no_module_imports_another(self):
         """Nothing is shared by import, so a Caesar module cannot reach a Punch one, or the reverse."""
