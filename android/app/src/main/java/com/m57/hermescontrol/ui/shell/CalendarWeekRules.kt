@@ -72,6 +72,8 @@ internal data class CalendarWeekDayView(val title: String, val rows: List<Calend
 internal data class CalendarWeekView(val days: List<CalendarWeekDayView>, val footer: String?, val sources: List<String>)
 
 private val dayTitle = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
+private val todayTitle = DateTimeFormatter.ofPattern("EEE MMM d", Locale.US)
+private val copyWeekday = DateTimeFormatter.ofPattern("EEEE", Locale.US)
 private val copyDay = DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.US)
 private val weekClock = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
 
@@ -110,10 +112,28 @@ internal fun looksOpenLine(open: List<CalendarOpenTime>?): String? {
     return "Looks open " + if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + ", and " + parts.last()
 }
 
+/**
+ * "Work: copied Friday. Newer invites may be missing." as the prototype words
+ * it, while the copy is under a week old and the weekday can mean one day
+ * only. Any older, too old to use, or of unknown age, and the date is written out.
+ */
 internal fun workCopyLine(copy: CalendarWorkCopy): String {
     val copied = copy.copiedOn?.let { weekDate(it) } ?: return "Work: no copy of your work calendar yet."
-    val text = "Work: copied ${copied.format(copyDay)}. Newer invites may be missing."
+    val age = copy.ageDays
+    val day = if (!copy.stale && age != null && age in 0..6) copied.format(copyWeekday) else copied.format(copyDay)
+    val text = "Work: copied $day. Newer invites may be missing."
     return if (copy.stale) "$text This copy is too old to show open times." else text
+}
+
+/** One line of "Where this comes from": the bold name, and what follows it. Work lines are the ones in the warning colour. */
+internal data class CalendarSourceLine(val name: String, val text: String, val warn: Boolean)
+
+/** Splits "Work: copied Friday. ..." into "Work:" and the rest. A line with no name is shown whole, not bold. */
+internal fun calendarSourceLine(line: String): CalendarSourceLine {
+    val at = line.indexOf(": ")
+    if (at <= 0) return CalendarSourceLine("", line.trim(), false)
+    val name = line.substring(0, at + 1)
+    return CalendarSourceLine(name, line.substring(at + 2).trim(), name == "Work:")
 }
 
 /**
@@ -181,7 +201,7 @@ internal fun calendarWeekView(
         }
         val name = date.format(dayTitle)
         CalendarWeekDayView(
-            title = if (date == today) "Today, $name" else name,
+            title = if (date == today) "Today, ${date.format(todayTitle)}" else name,
             rows = rows,
             empty = if (rows.isEmpty()) "Nothing on the calendar." else null,
             openLine = looksOpenLine(entry.open),

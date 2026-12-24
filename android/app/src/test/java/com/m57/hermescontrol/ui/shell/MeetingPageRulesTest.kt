@@ -3,6 +3,7 @@ package com.m57.hermescontrol.ui.shell
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.LocalDate
 
 // Draft, not compiled or run. Made-up fixture names only.
 class MeetingPageRulesTest {
@@ -70,10 +71,25 @@ class MeetingPageRulesTest {
     @Test fun `lines under rows`() {
         assertEquals("You owe this · Fixture call notes · 2026-12-23", commitmentLine(commitment))
         assertEquals("They owe this · Fixture call notes · 2026-12-23", commitmentLine(commitment.copy(owner = "them")))
-        assertEquals("Fixture outlet · 2026-12-24", topicLine(topic))
         val view = meetingPageView(full().copy(bringUp = listOf(bring, bring.copy(id = "b2"), bring.copy(id = "b3", done = true))), "m1")!!
         assertEquals("2 things to raise", thingsToRaise(view))
         assertEquals("1 thing to raise", thingsToRaise(meetingPageView(full(), "m1")!!))
         assertEquals("Nothing left to raise", thingsToRaise(meetingPageView(full().copy(bringUp = listOf(bring.copy(done = true))), "m1")!!))
+    }
+
+    @Test fun `a topic says where it came from and how new it is in plain words`() {
+        val today = LocalDate.parse("2026-12-24")
+        assertEquals("Fixture outlet, today", topicLine(topic, today))
+        assertEquals("Fixture outlet, yesterday", topicLine(topic.copy(asOf = "2026-12-23"), today))
+        assertEquals("Fixture outlet, Dec 20", topicLine(topic.copy(asOf = "2026-12-20"), today))
+        assertEquals("Fixture outlet, Dec 30, 2025", topicLine(topic.copy(asOf = "2025-12-30"), today))
+    }
+
+    @Test fun `what was touched on leads with a short date and adds the year only when it differs`() {
+        val today = LocalDate.parse("2026-12-24")
+        assertEquals("Dec 23: Intro call", lastLine(last, today))
+        assertEquals("Aug 20, 2025: Intro call", lastLine(last.copy(on = "2025-08-20", text = " Intro call "), today))
+        assertEquals("Nov 18", meetingDayLabel("2026-11-18", today))
+        assertNull(meetingDayLabel("Nov 18", today))
     }
 }

@@ -11,6 +11,7 @@ import java.util.Locale
 // the other side is refused. Nothing is booked, held or sent from this page.
 
 internal const val TRIP_FOOTER = "Nothing is booked or sent. Each step waits for you."
+internal const val TRIP_LESSON_USED = "I’ve planned around that."
 
 @Serializable
 data class TripDates(val start: String? = null, val end: String? = null, val weekOf: String? = null, val tentative: Boolean = true)
@@ -59,6 +60,8 @@ internal sealed interface TripPlanView {
         val sourceLine: String,
         val steps: List<TripStepRow>,
         val footer: String,
+        /** False while the trip is an idea with a week, or with no dates at all. */
+        val datesSet: Boolean = false,
     ) : TripPlanView
 }
 
@@ -112,7 +115,7 @@ internal fun tripPlanView(response: TripPlanResponse, agent: AgentRoute): TripPl
         TripStepRow(step.key, step.label.trim(), step.lessons.map { id ->
             val lesson = lessons[id] ?: return null
             val from = lesson.fromPlace?.trim().orEmpty()
-            if (from.isEmpty()) "From your last trip: “${lesson.text.trim()}”" else "From your $from trip: “${lesson.text.trim()}”"
+            (if (from.isEmpty()) "From your last trip: “${lesson.text.trim()}”" else "From your $from trip: “${lesson.text.trim()}”") + " $TRIP_LESSON_USED"
         })
     }
     val noted = tripDate(plan.notedOn)
@@ -125,5 +128,17 @@ internal fun tripPlanView(response: TripPlanResponse, agent: AgentRoute): TripPl
         sourceLine = (if (noted == null) "From your reminder" else "From your reminder on ${noted.format(tripDay)}") + ". ${agent.label} is helping with this one.",
         steps = steps,
         footer = TRIP_FOOTER,
+        datesSet = plan.dates.start != null,
     )
 }
+
+/**
+ * The coloured line above the place. The prototype shows an idea as "Idea: week
+ * of Feb 8, dates not set" and nothing more; "tentative" is added only once
+ * there are dates for it to say something about.
+ */
+internal fun tripHeaderLine(view: TripPlanView.Proposal): String =
+    if (view.tentative && view.datesSet) "${view.datesLine} · tentative" else view.datesLine
+
+/** Every lesson the plan used, in step order, each said once. The prototype shows them under the list, not inside it. */
+internal fun tripLessonLines(view: TripPlanView.Proposal): List<String> = view.steps.flatMap { it.lessons }.distinct()

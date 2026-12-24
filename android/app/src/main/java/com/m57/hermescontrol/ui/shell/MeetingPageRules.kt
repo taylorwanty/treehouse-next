@@ -2,6 +2,8 @@ package com.m57.hermescontrol.ui.shell
 
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 // Draft, not compiled. The meeting page (Dec 24 prototype, "meet:<id>").
 // Work side only. It reads the reply of prepare() in meeting_prep.py and
@@ -111,7 +113,29 @@ internal fun isMeetingQuestion(text: String): Boolean = text.trim().trimEnd('"',
 internal fun commitmentLine(commitment: MeetingCommitment): String =
     "${if (commitment.owner == "you") "You owe this" else "They owe this"} · ${commitment.source.trim()} · ${commitment.madeOn}"
 
-internal fun topicLine(topic: MeetingTopic): String = "${topic.source.trim()} · ${topic.asOf}"
+private val meetingDay = DateTimeFormatter.ofPattern("MMM d", Locale.US)
+private val meetingDayWithYear = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
+
+/** "Nov 18" in the year the page is read, "Nov 18, 2025" in any other. Null when the text is not a day. */
+internal fun meetingDayLabel(day: String, today: LocalDate): String? {
+    if (!validDay(day)) return null
+    val date = LocalDate.parse(day)
+    return date.format(if (date.year == today.year) meetingDay else meetingDayWithYear)
+}
+
+/** The dim line under a topic, as the prototype words it: "Google News alert, today". */
+internal fun topicLine(topic: MeetingTopic, today: LocalDate): String {
+    val day = when (topic.asOf) {
+        today.toString() -> "today"
+        today.minusDays(1).toString() -> "yesterday"
+        else -> meetingDayLabel(topic.asOf, today) ?: topic.asOf
+    }
+    return "${topic.source.trim()}, $day"
+}
+
+/** A line of "What you’ve touched on", as the prototype words it: "Nov 18: quarterly call." */
+internal fun lastLine(item: MeetingLast, today: LocalDate): String =
+    "${meetingDayLabel(item.on, today) ?: item.on}: ${item.text.trim()}"
 
 /** "Sam Ortega, CFO · 2 things to raise" under a meeting row on Home or Calendar. */
 internal fun thingsToRaise(view: MeetingPageView): String {

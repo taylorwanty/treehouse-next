@@ -26,7 +26,7 @@ class CalendarWeekRulesTest {
 
     @Test fun `all shows both sides with titles from each side and the open line`() {
         val view = calendarWeekView(all(), V83ShellMode.ALL, today, mapOf("w1" to "Fixture check-in"), mapOf("p1" to "Fixture appointment"))!!
-        assertEquals(listOf("Today, Thu, Dec 24", "Fri, Dec 25"), view.days.map { it.title })
+        assertEquals(listOf("Today, Thu Dec 24", "Fri, Dec 25"), view.days.map { it.title })
         val rows = view.days[0].rows
         assertEquals(listOf("11:00 AM", "3:00 PM"), rows.map { it.time })
         assertEquals(listOf("Fixture check-in", "Fixture appointment"), rows.map { it.title })
@@ -37,7 +37,7 @@ class CalendarWeekRulesTest {
         assertEquals("Personal event", view.days[1].rows[0].title)
         assertNull(view.days[1].openLine)
         assertNull(view.footer)
-        assertEquals(listOf("Personal calendar: live, read-only.", "Work: copied Friday, Dec 18. Newer invites may be missing."), view.sources)
+        assertEquals(listOf("Personal calendar: live, read-only.", "Work: copied Friday. Newer invites may be missing."), view.sources)
     }
 
     @Test fun `a title is never taken from the map of the other side`() {
@@ -49,7 +49,7 @@ class CalendarWeekRulesTest {
         val view = calendarWeekView(workOnly(), V83ShellMode.WORK, today)!!
         assertNull(view.days[0].openLine)
         assertEquals("Switch to All to see open times across work and personal.", view.footer)
-        assertEquals(listOf("Work: copied Friday, Dec 18. Newer invites may be missing."), view.sources)
+        assertEquals(listOf("Work: copied Friday. Newer invites may be missing."), view.sources)
         val mine = calendarWeekView(personalOnly(), V83ShellMode.PERSONAL, today)!!
         assertEquals(listOf("Personal calendar: live, read-only."), mine.sources)
     }
@@ -107,9 +107,17 @@ class CalendarWeekRulesTest {
     }
 
     @Test fun `the work copy line always says when it was copied`() {
-        assertEquals("Work: copied Friday, Dec 18. Newer invites may be missing.", workCopyLine(copy))
+        assertEquals("Work: copied Friday. Newer invites may be missing.", workCopyLine(copy))
+        assertEquals("Work: copied Friday, Dec 18. Newer invites may be missing.", workCopyLine(copy.copy(ageDays = 7)))
+        assertEquals("Work: copied Friday, Dec 18. Newer invites may be missing.", workCopyLine(copy.copy(ageDays = null)))
         assertEquals("Work: no copy of your work calendar yet.", workCopyLine(copy.copy(copiedOn = null)))
         assertEquals("Work: no copy of your work calendar yet.", workCopyLine(copy.copy(copiedOn = "last week")))
+    }
+
+    @Test fun `a source line splits into its bold name and the rest and only work is a warning`() {
+        assertEquals(CalendarSourceLine("Work:", "copied Friday. Newer invites may be missing.", true), calendarSourceLine(workCopyLine(copy)))
+        assertEquals(CalendarSourceLine("Personal calendar:", "live, read-only.", false), calendarSourceLine("Personal calendar: live, read-only."))
+        assertEquals(CalendarSourceLine("", "No name here", false), calendarSourceLine(" No name here "))
     }
 
     @Test fun `clock labels`() {

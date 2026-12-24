@@ -132,3 +132,13 @@ Changed signatures, for whoever wires these: `PipelinePortfolioContent`, `DealPa
 The four new pages take plain values (`FundedCompanyPage`, `InvestorPage`, `ClientPage`, `ColleagueCompanyPage`, `FundingRow`), not a server reply: no Python module here returns a whole page, so Punch's reader fills them from `intro_paths.py`, `investor_page.py`, `client_items.py`, `client_cadence.py` and `prospects_auto.py`.
 
 Where a screen still differs from its picture, and why, is in `design/NOTES.md` under "Match pass, companies and deals". Guesses are in `ASSUMPTIONS.md` under "Android match pass, companies and deals".
+
+## Match pass, meetings, calendar and trips (Dec 24)
+Three of the first drafts were laid out again to the prototype: `MeetingPageContent.kt` (picture 08), `CalendarWeekContent.kt` (picture 32) and `TripPlanContent.kt` (the "started a plan" card; no picture). **Not compiled.**
+
+- They no longer use `CommandCard` or the theme: cards are the shared `PrototypeCard`, and every colour, size and text style is a `TreehouseTokens` value. Rows are drawn in each file, because the last row of a card has less space under it than `PrototypeRow` gives.
+- `MeetingPageContent` takes one more value, `today`, so a topic can say "today" and a past note can lead with "Nov 18". "Bring up" is a round tick on a row that is the tick box as a whole. A commitment shows its words alone.
+- Rules changed with their tests: `topicLine(topic, today)`, new `lastLine` and `meetingDayLabel`; `workCopyLine` says the weekday alone while the copy is under a week old; new `calendarSourceLine`; today's heading has no comma after the weekday; new `tripHeaderLine` and `tripLessonLines`, and a lesson ends "I’ve planned around that."
+- Ten `@Preview`s with the prototype's made-up data sit at the foot of the three screen files. Open a file in Android Studio to see them beside `design/screens/08-meeting-page.png` and `32-calendar-this-week.png`.
+- Not covered: the calendar's "Today and next", the trip page and Family and friends had no draft. They are the next item in `BUILD_QUEUE.md`.
+- `test_match_meetings_calendar_trips.py` holds the words to `design/prototype.html`, the colours and sizes to the tokens, and the previews to the prototype's data and to `meeting_prep.py`, `calendar_week.py` and `trip_plan.py`. Guesses are in `ASSUMPTIONS.md` under "Match pass, meetings, calendar and trips".
