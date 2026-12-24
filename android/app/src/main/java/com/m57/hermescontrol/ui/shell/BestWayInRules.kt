@@ -76,3 +76,11 @@ internal fun bestWayIn(paths: List<IntroPath>): List<IntroPathRow>? {
     }
     return rows
 }
+
+/**
+ * "Open Maya": the first of the two buttons the prototype shows on a path through
+ * someone Taylor knows himself. Null on the other kinds, which have one button.
+ * (Added in the match pass, Dec 24; not compiled.)
+ */
+internal fun openPersonLabel(row: IntroPathRow): String? =
+    if (row.action == IntroPathAction.DRAFT_MESSAGE) "Open ${firstName(row.person)}" else null

@@ -1,22 +1,20 @@
 package com.m57.hermescontrol.ui.shell
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.m57.hermescontrol.ui.common.ExpressiveButton as Button
-import com.m57.hermescontrol.ui.common.ExpressiveTextButton as TextButton
 
-// Draft, not compiled. Thin screen over ColleaguePageRules.kt. Work side only.
+// Draft, not compiled. Thin screen over ColleaguePageRules.kt, matched on Dec 24
+// to design/screens/28-colleague-page.png. Work side only.
 // "Draft a note" opens a draft for Taylor to read and send himself.
 
 @Composable
 internal fun ColleaguePageContent(
     response: ColleaguePageResponse?,
     colleagueId: String,
+    onBack: (() -> Unit)?,
     onDraftNote: (String) -> Unit,
     onTellPunch: (String) -> Unit,
     onOpenCompany: (String) -> Unit,
@@ -24,33 +22,33 @@ internal fun ColleaguePageContent(
 ) {
     val view = response?.let { colleaguePageView(it, colleagueId) }
     if (view == null) {
-        Text("This colleague’s page is unavailable right now.")
+        DealsPage { DealsDim("This colleague’s page is unavailable right now.") }
         return
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(view.label, style = MaterialTheme.typography.labelMedium)
-        Text(view.name, style = MaterialTheme.typography.headlineSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { onDraftNote(view.id) }) { Text("Draft a note") }
-            TextButton(onClick = { onTellPunch(view.id) }) { Text("Tell Punch something") }
+    DealsPage {
+        DealsPageHead(view.label, view.name, onBack, DealsLook.titleBelowButtons)
+        DealsActs {
+            DealsFillButton("Draft a note") { onDraftNote(view.id) }
+            DealsLineButton("Tell Punch something") { onTellPunch(view.id) }
         }
-        CommandCard(view.companiesTitle) {
-            if (view.companies.isEmpty()) Text("None on the firm’s list.", style = MaterialTheme.typography.bodySmall)
+        DealsCard(view.companiesTitle) {
+            if (view.companies.isEmpty()) Box(Modifier.padding(top = 6.dp)) { DealsDim("None on the firm’s list.") }
             for (company in view.companies) {
-                TextButton(onClick = { onOpenCompany(company.id) }) { Text(company.name) }
+                // The prototype's second line is the company's latest headline. The reply has no
+                // headline, so the line says where the pairing came from and when.
+                DealsLinkRow(company.name, "${company.source.trim()} · ${company.asOf}", divider = true) { onOpenCompany(company.id) }
             }
         }
-        CommandCard(view.knowsTitle) {
-            view.knowsEmpty?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        DealsCard(view.knowsTitle) {
+            view.knowsEmpty?.let { Box(Modifier.padding(top = 6.dp)) { DealsDim(it) } }
             for (knows in view.knows) {
-                TextButton(onClick = { onOpenInvestor(knows.investorId) }) { Text(knows.investor) }
-                Text(colleagueKnowsLine(knows), style = MaterialTheme.typography.bodySmall)
+                DealsLinkRow(knows.investor, colleagueKnowsLine(knows), divider = true) { onOpenInvestor(knows.investorId) }
             }
-            Text(view.addMore, style = MaterialTheme.typography.bodySmall)
+            Box(Modifier.padding(top = 8.dp)) { DealsDim(view.addMore) }
         }
-        CommandCard("Your notes") {
-            view.notesEmpty?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-            for (note in view.notes) Text("${note.on}: ${note.text}")
+        DealsCard("Your notes") {
+            view.notesEmpty?.let { DealsParagraph(it) }
+            for (note in view.notes) DealsParagraph("${note.on}: ${note.text}")
         }
     }
 }

@@ -13,6 +13,11 @@ PACKAGE = 'package com.m57.hermescontrol.ui.shell'
 SCREENS = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'ColleaguePage',
            'CalendarWeek', 'TripPlan', 'Projects', 'ChatAttach', 'HomeMatch', 'BriefingMatch')
 PUNCH_ONLY = ('PipelinePortfolio', 'DealPage', 'MeetingPage', 'BestWayIn', 'ColleaguePage', 'BriefingMatch')
+# Files that are not one of a screen's three: added by the match pass on companies and deals (Dec 24),
+# and held to the prototype by test_match_companies_deals.py.
+MATCH_MAIN = ('DealsLook.kt', 'CompaniesDealsPreviews.kt', 'CompanyPagesRules.kt', 'FundedCompanyContent.kt',
+              'InvestorPageContent.kt', 'ClientPageContent.kt', 'ProspectsContent.kt')
+MATCH_TEST = ('CompanyPagesRulesTest.kt',)
 PAIRS = {'(': ')', '[': ']', '{': '}'}
 
 
@@ -98,8 +103,12 @@ class AndroidSourcesTest(unittest.TestCase):
         for name in SCREENS:
             for path in (MAIN / (name + 'Rules.kt'), MAIN / (name + 'Content.kt'), TEST / (name + 'RulesTest.kt')):
                 self.assertTrue(path.is_file(), path.name)
-        self.assertEqual(len(list(MAIN.glob('*.kt'))), 2 * len(SCREENS))
-        self.assertEqual(len(list(TEST.glob('*.kt'))), len(SCREENS))
+        for name in MATCH_MAIN:
+            self.assertTrue((MAIN / name).is_file(), name)
+        for name in MATCH_TEST:
+            self.assertTrue((TEST / name).is_file(), name)
+        self.assertEqual(len(list(MAIN.glob('*.kt'))), 2 * len(SCREENS) + len(MATCH_MAIN))
+        self.assertEqual(len(list(TEST.glob('*.kt'))), len(SCREENS) + len(MATCH_TEST))
 
     def test_package_and_draft_label(self):
         for path in kotlin():

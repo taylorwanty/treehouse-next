@@ -43,3 +43,21 @@ The queue says "View class" only and never book. Where that differs from the pro
 | Home's headline strip says "It moves to News once you have" read it. The prototype's News list also shows the headline at midday and in the evening before it is read | `news_feed.py` follows the words on the strip and the queue item: **a headline is in News only once read, or once its time on Home has ended**. It is never in both places. For Taylor to say if he wants it in both |
 | Filter chips in the order the sample stories happen to be written, with Portfolio moved to second | Portfolio second, then the other kinds by their newest story. The prototype has no times to order by |
 | Saved lists saved stories from the same list All shows | The same. A saved routine story at a colleague's company is therefore not under Saved; raised under "Later ideas" in `BUILD_QUEUE.md` |
+
+## Match pass, companies and deals (Dec 24)
+Where the Kotlin drafts for these screens still differ from the prototype. Each is a rule in `BUILD_QUEUE.md` or a fact the reply does not carry; none is a new idea. The Kotlin is not compiled.
+
+| Screen | What the prototype shows | What the draft shows | Why |
+|---|---|---|---|
+| Deal page | "Move to Diligence list sent" moves the deal at once, with a toast and Undo | The button asks "Move … to …?" with "Move it" and "Cancel" | Proposals always need Taylor's confirmation |
+| Deal page | "We passed" removes the deal at once | It asks first | The same rule |
+| Deal page | "Nina asked on Dec 18. Then call their investor." | Only the first part | The deal record has no "then" step (`deal_stage.py`) |
+| Best way in | "Last contact Sep 12 · your records" | "Your records · 2026-09-12" | Every path shows its source and its date as the reply carries them |
+| Best way in | "Firm portfolio list · no relationship confirmed" | The same, with the date | The same |
+| Colleague page | Under each company, its latest headline | Where the pairing came from, and the date | `colleagues.py` hands back no headline |
+| Colleague page | A note as plain text | The note with its date in front | Notes carry their date |
+| Colleague page | Under an investor the colleague knows, what the investor does | Where that was learned, and the date | "Knows" always shows its source |
+| Pipeline | With no deals at all, nothing is said | "No deals at this stage." | The prototype's only empty line; it has no state with no deals |
+| All screens | Nothing for a reply that cannot be trusted | One quiet "… is unavailable right now." line | The app's existing pattern |
+
+For Taylor: the first two rows are the only place his taps work differently from the prototype. If he would rather a stage move at once with Undo, as the prototype does, that is a change to the rule in the queue, not to this code alone.

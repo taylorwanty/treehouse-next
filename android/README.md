@@ -107,3 +107,28 @@ The queue's "look just like the prototype" pass for pictures 01 to 06, 41 and 42
 - Seven `@Preview`s with the prototype's made-up data: Home morning, midday with headline, evening, work only, personal only; the Briefing sheet; the heads-up note. Open the file in Android Studio to see them beside the pictures in `design/screens/`.
 - The app's `TodayScreenContent.kt` and `DynamicHomeRules.kt` are untouched and unused. Home is Punch's to swap.
 - `test_home_match.py` holds the Kotlin's order, labels and words to `home_select.py`, `briefing_sections.py` and `design/prototype.html`, and its colours and sizes to the tokens. Guesses are in `ASSUMPTIONS.md` under "Home and Briefing match pass".
+
+
+## Match pass, companies and deals (Dec 24)
+The queue item "Kotlin match pass, companies and deals". The screens below were set beside their reference pictures in `design/screens/` and the prototype's own markup and styles, and rewritten to show the same things in the same order, with the same words, spacing and colours. Still **not compiled**, and no Kotlin test has been run. Nobody has seen any of it on a screen: "matches" here means the numbers and words were read from the prototype and checked by `test_match_companies_deals.py`, not that anyone compared pictures.
+
+| Picture | Screen | File | What changed |
+|---|---|---|---|
+| `07` | Funded company, with "Best way in" | `FundedCompanyContent.kt` (new), `BestWayInContent.kt` | The whole page is new: the buttons, the round and its investors, what you’ve logged, what we already know, in the news. The card now has the sage "Confirmed" tag, the gold "Possible", outlined buttons, and the second button "Open Maya" |
+| `09`, `27` | Client with two open items; a colleague's company | `ClientPageContent.kt` (new) | New. Two screens in one file: `ClientPageContent` and `ColleagueCompanyContent` |
+| `10` | Deal page | `DealPageContent.kt` | Gold "Your move" line above the next step, filled and outlined buttons, round stage marks, link rows under People |
+| `25`, `26` | Pipeline and Portfolio | `PipelinePortfolioContent.kt` | The two-part switch, the seven count boxes, the seven-part bar under each deal, gold next steps, the Trello line, colleague cards with the office beside the name |
+| `28` | Colleague page | `ColleaguePageContent.kt` | Link rows, the filled "Draft a note" |
+| `29` | Investor page | `InvestorPageContent.kt` (new) | New |
+| `30` | Prospects and All fundings | `ProspectsContent.kt` (new) | New |
+
+Other new files:
+- `DealsLook.kt`: the colours, text sizes, corner sizes and spacing these screens use, each written beside the prototype style it was read from, and the small building blocks made from them (card, link row, the three buttons, tag, switch, stage bar, stage mark). The screens above take every colour and text size from it and no longer use `CommandCard` or the app theme.
+- `CompanyPagesRules.kt` with `CompanyPagesRulesTest.kt`: the wording rules of the four new pages, pure, with a JUnit test (not run).
+- `CompaniesDealsPreviews.kt`: thirteen Compose previews, at least one for each picture above, filled with the prototype's made-up data. This is how Punch sets a screen beside its picture in Android Studio.
+
+Changed signatures, for whoever wires these: `PipelinePortfolioContent`, `DealPageContent` and `ColleaguePageContent` each gained `onBack` (pass null when the app's own bar has a back arrow); `PipelinePortfolioContent` gained `updated`; `BestWayInCard` gained `onOpenPerson`. `BestWayInRules.kt` gained `openPersonLabel()`, with a test.
+
+The four new pages take plain values (`FundedCompanyPage`, `InvestorPage`, `ClientPage`, `ColleagueCompanyPage`, `FundingRow`), not a server reply: no Python module here returns a whole page, so Punch's reader fills them from `intro_paths.py`, `investor_page.py`, `client_items.py`, `client_cadence.py` and `prospects_auto.py`.
+
+Where a screen still differs from its picture, and why, is in `design/NOTES.md` under "Match pass, companies and deals". Guesses are in `ASSUMPTIONS.md` under "Android match pass, companies and deals".

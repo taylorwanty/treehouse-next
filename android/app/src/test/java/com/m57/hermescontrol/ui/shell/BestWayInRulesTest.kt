@@ -50,4 +50,11 @@ class BestWayInRulesTest {
         assertEquals("Sam", firstName("  Sam Sample "))
         assertEquals("Cher", firstName("Cher"))
     }
+
+    @Test fun `only a path through someone Taylor knows offers to open that person`() {
+        val rows = bestWayIn(listOf(own, colleague, shared))!!
+        assertEquals("Open Pat", openPersonLabel(rows[0]))
+        assertNull(openPersonLabel(rows[1]))
+        assertNull(openPersonLabel(rows[2]))
+    }
 }
