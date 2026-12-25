@@ -38,7 +38,7 @@ Decisions made after the pictures were taken. The app follows the decision. See 
 - **The "+" sheet (11)** has six choices, not eight: Task or reminder, Note, Post-meeting, Meal, Workout, Ask. "Company or person" is found through search.
 - **Points and miles (37)** show the balance only. No "About $1,260 toward travel" until you give Caesar a rate.
 - **This week (32), Sunday:** "Looks open" stops 30 minutes before a personal event, so 4:30 PM, not 5:00 PM.
-- **Trip page (33):** flight and hotel prices with "Open Delta" and "Open Marriott" are not built. Nothing books or links out.
+- **Trip page (33):** the flight and hotel options and their prices are not built. "Open Delta" and "Open Marriott" are there (your answer, Dec 25): each opens that site's front page and nothing else. Nothing books.
 - **Class suggestion (02, 35, 39):** the button always reads "View class" and never signs you up. The line about upper body is worded "No upper body logged in 9 days."
 - **Heads-up note (06):** no "Send to my work email" button unless you ask for one. You copy the note and send it yourself.
 - **News:** a headline is in News only once you have read it or its time on Home has ended, never in both places.
@@ -341,7 +341,8 @@ Picture: `design/screens/33-trip-page.png`
 How to get there: tap a trip.
 - [ ] The dates in blue, the place in large bold letters, a grey line saying where the trip came from and who is helping.
 - [ ] "Flight" and "Hotel" cards, each saying "Not booked" in gold at the right until you say you booked it.
-- [ ] An outlined "I booked it" on each. No prices and no buttons that open an airline or hotel.
+- [ ] On each card not yet booked: a filled green "Open Delta" or "Open Marriott", then an outlined "I booked it". No options and no prices.
+- [ ] Tapping "Open Delta" or "Open Marriott" opens that site's front page in the browser. Nothing is filled in for you and nothing is booked.
 - [ ] "People to see": open times in grey, then each person with an outlined "Draft" at the right.
 - [ ] "After the trip" explains the debrief.
 

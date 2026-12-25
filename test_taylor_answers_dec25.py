@@ -28,8 +28,8 @@ class TripPageLinks(TestCase):
 
     def test_a_link_for_each_of_flights_and_hotel_still_to_do(self):
         self.assertEqual(trip_plan.step_links(TRIP), [
-            dict(key='flights', label='Open Delta', url='https://www.delta.com/'),
-            dict(key='hotel', label='Open Marriott', url='https://www.marriott.com/')])
+            dict(key='flights', label='Open Delta', url='https://www.delta.com'),
+            dict(key='hotel', label='Open Marriott', url='https://www.marriott.com')])
         self.assertEqual(trip_plan.step_links(dict(TRIP, side='personal')), trip_plan.step_links(TRIP))
 
     def test_no_link_for_meetings_or_for_a_step_he_says_is_booked(self):
@@ -48,7 +48,7 @@ class TripPageLinks(TestCase):
     def test_the_address_is_the_front_page_with_nothing_about_the_trip_in_it(self):
         loaded = dict(TRIP, place='Seattle', start='2027-02-08', end='2027-02-10', people=['Priya Shah'], notes='Fogline')
         links = trip_plan.step_links(loaded)
-        self.assertEqual([link['url'] for link in links], ['https://www.delta.com/', 'https://www.marriott.com/'])
+        self.assertEqual([link['url'] for link in links], ['https://www.delta.com', 'https://www.marriott.com'])
         for link in links:
             self.assertEqual(sorted(link), ['key', 'label', 'url'])
             for part in ('?', '&', '=', '#', 'Seattle', '2027', 'Priya', 'Fogline', 'sf'):

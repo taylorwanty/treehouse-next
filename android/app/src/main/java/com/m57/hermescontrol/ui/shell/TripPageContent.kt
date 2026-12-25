@@ -27,18 +27,21 @@ import java.time.LocalDate
 
 // Draft, not compiled. Thin screen over TripPageRules.kt. Mount it once per
 // side: a work trip under AgentRoute.PUNCH, a personal one under
-// AgentRoute.CAESAR. Nothing here books, buys or sends, and nothing opens a
-// site outside the app.
+// AgentRoute.CAESAR. Nothing here books, buys or sends. The two plain links
+// (Taylor, Dec 25) are handed back through onOpenLink with their fixed
+// address; this file opens nothing itself, and the shell that mounts it opens
+// the address in the phone's browser.
 //
 // Written Dec 24 against design/screens/33-trip-page.png and the prototype's
 // markup, with every colour, text style, corner and space taken from
 // TreehouseTokens. Top to bottom: the dates in the side's colour, the place,
 // the dim line saying who is helping, a card each for Flight and Hotel with
-// "Not booked" in the warning colour or a "Booked" tag, "People to see" with
-// "Draft" (outlined) on each row, and "After the trip".
+// "Not booked" in the warning colour or a "Booked" tag, and on a step still
+// to do the filled link ("Open Delta", "Open Marriott") beside the outlined
+// "I booked it", as the prototype has them; "People to see" with "Draft"
+// (outlined) on each row, and "After the trip".
 // It knowingly does NOT look like picture 33 in three places, all written down
-// in ASSUMPTIONS.md: the flight and hotel cards have no options, no prices and
-// no "Open Delta" or "Open Marriott" button (only "I booked it", outlined);
+// in ASSUMPTIONS.md: the flight and hotel cards have no options and no prices;
 // the dim line does not say where the trip came from; and "People to see" has
 // no "Open times" line. The page's own edges, the Back row and the top bar
 // belong to the shell around this and are not drawn here.
@@ -57,6 +60,7 @@ internal fun TripPageContent(
     today: LocalDate,
     people: TripPeopleResponse?,
     onBooked: (tripId: String, step: String) -> Unit,
+    onOpenLink: (address: String) -> Unit,
     onOpenPerson: (personId: String) -> Unit,
     onDraft: (tripId: String, personId: String) -> Unit,
     onPreviewDebrief: (tripId: String) -> Unit,
@@ -78,7 +82,8 @@ internal fun TripPageContent(
                     if (step.booked) PrototypeTag(step.status) else Text(step.status, style = pageType.small, color = pageColors.gold)
                 }
                 if (!step.booked) {
-                    Row(Modifier.padding(top = pageSpace.s12)) {
+                    Row(Modifier.padding(top = pageSpace.s12), horizontalArrangement = Arrangement.spacedBy(pageSpace.s8)) {
+                        step.link?.let { link -> TripPageFilledButton(link.label) { onOpenLink(link.address) } }
                         TripPageOutlinedButton("I booked it") { onBooked(view.id, step.key) }
                     }
                 }
@@ -125,6 +130,16 @@ private fun TripPageCard(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.padding(bottom = pageSpace.s10)) { PrototypeCard(content = content) }
 }
 
+/** The prototype's filled button: green, with the page's dark green for its words. */
+@Composable
+private fun TripPageFilledButton(label: String, onClick: () -> Unit) {
+    val colors = ButtonDefaults.buttonColors(containerColor = pageColors.green, contentColor = pageColors.page)
+    val height = Modifier.heightIn(min = pageSizes.touch)
+    Button(onClick = onClick, modifier = height, shape = pageButtonShape, colors = colors, elevation = null, contentPadding = pageButtonPadding) {
+        Text(label, style = pageType.button)
+    }
+}
+
 @Composable
 private fun TripPageOutlinedButton(label: String, onClick: () -> Unit) {
     val colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = pageColors.green)
@@ -138,6 +153,7 @@ private fun TripPageOutlinedButton(label: String, onClick: () -> Unit) {
 // Previews. Made-up data, copied from the prototype (TRIP.sf, TRIP.wi and the
 // three people of the San Francisco trip), to hold beside
 // design/screens/33-trip-page.png, knowing the three differences listed above.
+// A tap on a link does nothing in a preview.
 // The people are in the order trip_people.py puts them (a prospect never
 // contacted first), which is not the order of the picture. The dates behind
 // "Last contact Oct 2" and the message sent three days ago are made up to fit.
@@ -172,7 +188,7 @@ private fun TripPagePreviewPage(content: @Composable () -> Unit) {
 @Composable
 private fun TripPageWorkPreview() {
     TripPagePreviewPage {
-        TripPageContent(tripPagePreviewWork(listOf("flights", "hotel", "meetings")), AgentRoute.PUNCH, tripPagePreviewToday, tripPagePreviewPeople, { _, _ -> }, {}, { _, _ -> }, {})
+        TripPageContent(tripPagePreviewWork(listOf("flights", "hotel", "meetings")), AgentRoute.PUNCH, tripPagePreviewToday, tripPagePreviewPeople, { _, _ -> }, {}, {}, { _, _ -> }, {})
     }
 }
 
@@ -180,7 +196,7 @@ private fun TripPageWorkPreview() {
 @Composable
 private fun TripPageFlightBookedPreview() {
     TripPagePreviewPage {
-        TripPageContent(tripPagePreviewWork(listOf("hotel", "meetings")), AgentRoute.PUNCH, tripPagePreviewToday, tripPagePreviewPeople, { _, _ -> }, {}, { _, _ -> }, {})
+        TripPageContent(tripPagePreviewWork(listOf("hotel", "meetings")), AgentRoute.PUNCH, tripPagePreviewToday, tripPagePreviewPeople, { _, _ -> }, {}, {}, { _, _ -> }, {})
     }
 }
 
@@ -189,6 +205,6 @@ private fun TripPageFlightBookedPreview() {
 private fun TripPagePersonalPreview() {
     val trip = TripSummary("wi", "personal", "Wisconsin, family", "planned", "2027-07-02", "2027-07-06", left = listOf("flights"))
     TripPagePreviewPage {
-        TripPageContent(trip, AgentRoute.CAESAR, tripPagePreviewToday, null, { _, _ -> }, {}, { _, _ -> }, {})
+        TripPageContent(trip, AgentRoute.CAESAR, tripPagePreviewToday, null, { _, _ -> }, {}, {}, { _, _ -> }, {})
     }
 }

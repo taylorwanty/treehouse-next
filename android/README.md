@@ -223,6 +223,7 @@ Every colour and size comes from `TreehouseTokens.kt` or the pieces in `DealsLoo
 `TripPageRules.kt` and `TripPageContent.kt`, written to picture 33 as new files. **Not compiled**, and the JUnit test has never been run.
 
 - It takes a trip as a `TripSummary` and, for a work trip only, the reply of `trip_people.people_to_see()`. A trip for the other side, or people handed in for a personal trip, refuses the page.
-- "I booked it" hands the tap back with the trip and the step; `trip_plan.mark_step()` records his word. Nothing is booked, and nothing on the page opens a site.
-- It does not look like the picture in three places, on purpose: no options, prices or "Open Delta" / "Open Marriott" buttons, no "Open times" line, and no "From your weekly work copy". Each is a question for Taylor in `ASSUMPTIONS.md` under "Trip page draft".
+- "I booked it" hands the tap back with the trip and the step; `trip_plan.mark_step()` records his word. Nothing is booked.
+- Since Dec 25 (Taylor: links allowed, links only) a Flight or Hotel card still to do has the filled "Open Delta" or "Open Marriott" before "I booked it". The two addresses are fixed in `TripPageRules.kt` (`TRIP_STEP_LINKS`); the screen hands the tap back through `onOpenLink` and opens nothing itself, so opening the address in the browser is yours to wire. Not compiled.
+- It does not look like the picture in three places, on purpose: no options or prices, no "Open times" line, and no "From your weekly work copy". Each is a question for Taylor in `ASSUMPTIONS.md` under "Trip page draft".
 - Three previews. `test_trip_page.py` holds the words to the prototype, the people to the work side, and the preview to what `trip_people.py` and `trip_plan.py` give.

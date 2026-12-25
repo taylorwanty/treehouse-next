@@ -70,7 +70,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 ### Still to supply
 - Punch: readers for work trips, lessons, work contacts (with a city each), Prospects, colleagues and outreach. Caesar: readers for personal trips and lessons.
 - The words of each draft. No module here writes a message.
-- Flight and hotel options. None are looked up here: prices need a real source and a checked time, and links out are Taylor's decision.
+- Flight and hotel options. None are looked up here: prices need a real source and a checked time. The two plain links are allowed since Dec 25 (above); a link that searched his dates is not built.
 - The Android screen. `TripPlanContent.kt` is a draft without "People to see" or the debrief.
 - Taylor: whether a work trip's city and dates should show on the personal side at all.
 

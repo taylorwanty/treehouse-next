@@ -19,7 +19,8 @@ SECTIONS = re.findall(r'^## (\d\d)\. ([^\n]+)\nPicture: `design/screens/([^`]+)`
 ASSEMBLED = {'Goes to Punch', 'Goes to Caesar', 'Portfolio · yours', 'Project chat with', 'Message Punch in this project',
              'Ask Punch', 'Ask Caesar', 'Mac offline since', 'Looks open', 'Not booked', 'Give', 'a heads-up', 'Note to',
              'Nothing goes to', 'from here. You send it yourself.', 'Managed by', 'Client since', 'Where we left off:',
-             'Next:', 'Pipeline', 'Portfolio', 'usually', 'Later idea', 'Read', 'New', 'now', 'Yours'}
+             'Next:', 'Pipeline', 'Portfolio', 'usually', 'Later idea', 'Read', 'New', 'now', 'Yours',
+             'Open Delta', 'Open Marriott'}  # the prototype writes "Open ${site}"; on the trip page since Taylor's answer, Dec 25
 
 
 class PixelCheck(unittest.TestCase):

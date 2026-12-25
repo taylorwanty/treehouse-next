@@ -30,8 +30,8 @@ STATES = OPEN_STATES + ('over', 'cancelled')
 LESSON_KINDS = ('keep', 'change')
 MAX_LESSONS = 3
 # The two plain links on a trip page (Taylor, Dec 25). The address is fixed: no city, date or name goes into it.
-LINKS = {'flights': dict(label='Open Delta', url='https://www.delta.com/'),
-         'hotel': dict(label='Open Marriott', url='https://www.marriott.com/')}
+LINKS = {'flights': dict(label='Open Delta', url='https://www.delta.com'),
+         'hotel': dict(label='Open Marriott', url='https://www.marriott.com')}
 TRIP_WORDS = ('trip', 'fly', 'flying', 'flight', 'flights', 'travel', 'traveling', 'travelling', 'visit', 'visiting')
 
 

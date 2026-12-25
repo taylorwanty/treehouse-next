@@ -9,11 +9,14 @@ import java.util.Locale
 // One side at a time: a work trip belongs to Punch and a personal trip to
 // Caesar, and a trip for the other side is refused. "People to see" is work
 // only and reads the reply of people_to_see() in trip_people.py.
-// Nothing is booked, bought, held or sent from this page, and nothing on it
-// leaves the app. Picture 33 also shows flight and hotel prices and buttons
-// that open an airline's and a hotel's site. Those are not here: REVIEW.md
-// records them as not built, and whether they ever are is Taylor's to say
-// (ASSUMPTIONS.md). "I booked it" records his word and nothing else.
+// Nothing is booked, bought, held or sent from this page. Picture 33 shows
+// flight and hotel options with prices, and a button on each card that opens
+// the airline's or the hotel's site. Taylor, Dec 25: the two plain links are
+// allowed, links only. So a step still to do carries one fixed link, the
+// same two as LINKS in trip_plan.py, with nothing about the trip in it. The
+// options and prices are still not here: nothing reads a price, and one may
+// show only with the time it was checked. "I booked it" records his word
+// and nothing else.
 
 internal const val TRIP_PEOPLE_TITLE = "People to see"
 internal const val TRIP_AFTER_TITLE = "After the trip"
@@ -52,8 +55,17 @@ data class TripPeopleResponse(
     val nobody: String? = null,
 )
 
-/** "Flight" or "Hotel", with "Booked" or "Not booked" at the right. A step not booked offers "I booked it". */
-internal data class TripStepCard(val key: String, val title: String, val booked: Boolean, val status: String)
+/** A plain link on a step still to do: its words and one fixed address. Opening it is his own tap and books nothing. */
+internal data class TripStepLink(val label: String, val address: String)
+
+/** The only two links the page has (Taylor, Dec 25). Fixed here, so no reply can put another address on the page. */
+internal val TRIP_STEP_LINKS: Map<String, TripStepLink> = mapOf(
+    "flights" to TripStepLink("Open Delta", "https://www.delta.com"),
+    "hotel" to TripStepLink("Open Marriott", "https://www.marriott.com"),
+)
+
+/** "Flight" or "Hotel", with "Booked" or "Not booked" at the right. A step not booked offers its link and "I booked it". */
+internal data class TripStepCard(val key: String, val title: String, val booked: Boolean, val status: String, val link: TripStepLink? = null)
 
 internal data class TripPersonRow(val id: String, val name: String, val line: String, val offersDraft: Boolean)
 
@@ -83,7 +95,7 @@ internal fun tripStepCard(key: String, left: List<String>): TripStepCard? {
         else -> return null
     }
     val booked = key !in left
-    return TripStepCard(key, title, booked, if (booked) "Booked" else "Not booked")
+    return TripStepCard(key, title, booked, if (booked) "Booked" else "Not booked", if (booked) null else TRIP_STEP_LINKS[key])
 }
 
 /**

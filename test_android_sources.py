@@ -112,6 +112,9 @@ class StripTest(unittest.TestCase):
         self.assertFalse(balanced(')'))
 
 
+# The only addresses any draft may hold (Taylor, Dec 25), in TripPageRules.kt and nowhere else.
+ALLOWED_LINKS = ('https://www.delta.com', 'https://www.marriott.com')
+
 class AndroidSourcesTest(unittest.TestCase):
     def test_every_screen_has_rules_a_screen_and_a_test(self):
         for name in SCREENS:
@@ -153,12 +156,28 @@ class AndroidSourcesTest(unittest.TestCase):
             # Whole-line comments may explain what is absent; the code and its strings may not use it.
             low = '\n'.join(line for line in text.lower().splitlines()
                             if not line.lstrip().startswith(('//', '/*', '*')))
+            if path.name == 'TripPageRules.kt':
+                # Taylor, Dec 25: two plain links on the trip page, and only these two, each written once.
+                for allowed in ALLOWED_LINKS:
+                    self.assertEqual(low.count('"%s"' % allowed), 1, allowed)
+                    low = low.replace('"%s"' % allowed, '""')
             for word in ('retrofit', 'okhttp', 'httpurlconnection', 'http://', 'https://', 'scopedpunchservice',
                          'scopedpersonaltasksservice', 'api/plugins', 'intent(', 'workmanager'):
                 if word in low:
                     self.fail('%s mentions %s' % (path.name, word))
             for label in re.findall(r'Text\("([^"]*)"\)', text):
                 self.assertIsNone(re.match(r'(book|buy|pay|send|trade|order)\b', label.lower()), '%s: %s' % (path.name, label))
+
+    def test_the_only_addresses_are_the_two_trip_page_links(self):
+        import trip_plan
+        self.assertEqual(tuple(link['url'] for link in trip_plan.LINKS.values()), ALLOWED_LINKS)
+        found = {}
+        for path in sorted(MAIN.glob('*.kt')):
+            code = '\n'.join(line for line in path.read_text(encoding='utf-8').splitlines()
+                             if not line.lstrip().startswith(('//', '/*', '*')))
+            for address in re.findall(r'https?://[^"\s)]*', code):
+                found.setdefault(path.name, []).append(address)
+        self.assertEqual(found, {'TripPageRules.kt': list(ALLOWED_LINKS)})
 
     def test_work_screens_never_name_caesar_in_code(self):
         for name in PUNCH_ONLY:

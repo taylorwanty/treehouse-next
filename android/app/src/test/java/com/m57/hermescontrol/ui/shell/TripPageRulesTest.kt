@@ -8,6 +8,8 @@ import java.time.LocalDate
 // Draft, not compiled or run. Made-up fixture names only.
 class TripPageRulesTest {
     private val today = LocalDate.parse("2026-12-24")
+    private val delta = TripStepLink("Open Delta", "https://www.delta.com")
+    private val marriott = TripStepLink("Open Marriott", "https://www.marriott.com")
     private val workTrip = TripSummary("t1", "work", "Fixture City", "planned", "2027-01-12", "2027-01-14", left = listOf("flights", "hotel", "meetings"), peopleToSee = 2)
     private val ownTrip = TripSummary("t2", "personal", "Fixture Lake", "planned", "2027-07-02", "2027-07-06", left = listOf("flights"))
     private val fresh = TripPerson("prospect", "p1", "Fixture Founder", lastContact = null, action = "draft", needsConfirmation = true)
@@ -21,7 +23,7 @@ class TripPageRulesTest {
         assertEquals("Tue, Jan 12 to Thu, Jan 14", view.datesLine)
         assertEquals("Fixture City", view.place)
         assertEquals("Punch is helping with this one.", view.helper)
-        assertEquals(listOf(TripStepCard("flights", "Flight", false, "Not booked"), TripStepCard("hotel", "Hotel", false, "Not booked")), view.steps)
+        assertEquals(listOf(TripStepCard("flights", "Flight", false, "Not booked", delta), TripStepCard("hotel", "Hotel", false, "Not booked", marriott)), view.steps)
         assertEquals(listOf("Fixture Founder", "Fixture Maker", "Fixture Partner"), view.people!!.rows.map { it.name })
         assertEquals(listOf("Never contacted", "Hasn’t replied to you", "Last contact Oct 2"), view.people!!.rows.map { it.line })
         assertEquals(listOf(true, false, true), view.people!!.rows.map { it.offersDraft })
@@ -47,9 +49,18 @@ class TripPageRulesTest {
         assertNull(tripPageView(workTrip.copy(status = "cancelled"), AgentRoute.PUNCH, today))
     }
 
+    @Test fun `a step still to do has its one fixed link and a booked step has none`() {
+        assertEquals(mapOf("flights" to delta, "hotel" to marriott), TRIP_STEP_LINKS)
+        assertEquals(delta, tripStepCard("flights", listOf("flights", "hotel"))!!.link)
+        assertNull(tripStepCard("flights", listOf("hotel"))!!.link)
+        val trip = workTrip.copy(place = "Fixture Harbor", start = "2027-02-08", end = "2027-02-10")
+        val links = tripPageView(trip, AgentRoute.PUNCH, today)!!.steps.map { it.link!!.address }
+        assertEquals(listOf("https://www.delta.com", "https://www.marriott.com"), links)
+    }
+
     @Test fun `step cards are for the flight and the hotel only`() {
         assertEquals(TripStepCard("flights", "Flight", true, "Booked"), tripStepCard("flights", listOf("hotel")))
-        assertEquals(TripStepCard("hotel", "Hotel", false, "Not booked"), tripStepCard("hotel", listOf("hotel")))
+        assertEquals(TripStepCard("hotel", "Hotel", false, "Not booked", marriott), tripStepCard("hotel", listOf("hotel")))
         assertNull(tripStepCard("meetings", listOf("meetings")))
         assertNull(tripStepCard("dinner", emptyList()))
     }

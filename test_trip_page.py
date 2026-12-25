@@ -1,6 +1,8 @@
 """Reading checks on the trip page draft written Dec 24 (TripPage*.kt under android/, picture 33).
 The Kotlin is not compiled here, so these only read it: that its words are the prototype's, that
-it has no prices, no booking and no way out of the app, that every colour and size comes from
+it has no prices and no booking, that the only way out of the app is the two plain links Taylor
+allowed on Dec 25 (the airline's and the hotel's front page, opened by his tap), that every colour
+and size comes from
 TreehouseTokens.kt, that people to see stay on the work side, and that the preview data is the
 prototype's made-up data and what trip_people.py and trip_plan.py give for it.
 Passing does not mean the Kotlin builds, and says nothing about how it looks on a phone.
@@ -84,18 +86,82 @@ class Words(unittest.TestCase):
         self.assertIn('after = if (trip.status == "planned")', RULES)
 
     def test_what_the_picture_has_and_the_page_leaves_out_is_said_in_both_places(self):
-        """Prices, the buttons that leave the app, the open times and where the trip came from."""
+        """Prices and options, the open times and where the trip came from. The two links are no longer
+        left out (Taylor, Dec 25); before his answer this test held the drafts to no link at all."""
         for words in ('Open ${site}', 'href="${url}" target="_blank"', "'https://www.delta.com','Delta'", "'https://www.marriott.com','Marriott'",
                       'Made-up prices.', 'Open times: ${t.free}.', '${t.src}.'):
             self.assertIn(words, TRIP_PAGE)
         code = re.sub(r'^\s*//.*$', '', SCREEN + RULES, flags=re.M)
-        for words in ('Open Delta', 'Open Marriott', 'delta', 'marriott', 'Made-up prices', 'Open times', 'price', 'cents', 'a night', '$1', '$2',
-                      'UriHandler', 'uriHandler', 'Intent', 'http'):
+        for words in ('Made-up prices', 'Open times', 'price', 'cents', 'a night', '$1', '$2',
+                      'UriHandler', 'uriHandler', 'Intent', 'startActivity', 'WebView', 'http://'):
             self.assertNotIn(words, code, words)
         section = ASSUMPTIONS.split(SECTION)[1].split('\n## ')[0]
         for words in ('prices', 'Open Delta', 'Open Marriott', 'Open times', 'where the trip came from', 'for Taylor'):
             self.assertIn(words, section)
         self.assertIn('It knowingly does NOT look like picture 33 in three places', SCREEN)
+        self.assertIn('the flight and hotel cards have no options and no prices', SCREEN.replace('\n// ', ' '))
+
+
+class Links(unittest.TestCase):
+    """Taylor, Dec 25: plain links that open Delta and Marriott are allowed. Links only; nothing
+    books or buys."""
+    CODE = re.sub(r'^\s*//.*$', '', SCREEN + RULES, flags=re.M)
+
+    def test_the_two_links_are_trip_plans_own_and_the_prototypes(self):
+        found = dict(re.findall(r'"(\w+)" to TripStepLink\("([^"]+)", "[^"]+"\)', RULES))
+        self.assertEqual(found, {key: link['label'] for key, link in trip_plan.LINKS.items()})
+        addresses = dict(re.findall(r'"(\w+)" to TripStepLink\("[^"]+", "([^"]+)"\)', RULES))
+        self.assertEqual(addresses, {key: link['url'] for key, link in trip_plan.LINKS.items()})
+        for site, link in (('Delta', trip_plan.LINKS['flights']), ('Marriott', trip_plan.LINKS['hotel'])):
+            self.assertEqual(link['label'], 'Open %s' % site)                     # the prototype's "Open ${site}"
+            self.assertIn("'%s','%s')" % (link['url'], site), TRIP_PAGE)         # and its own address for that site
+
+    def test_no_other_address_is_anywhere_in_the_two_files(self):
+        self.assertEqual(sorted(re.findall(r'https?://[^"\s)]*', self.CODE)),
+                         sorted(link['url'] for link in trip_plan.LINKS.values()))
+        self.assertNotIn('http', re.sub(r'^\s*//.*$', '', SCREEN, flags=re.M))  # the screen holds no address at all
+
+    def test_the_address_is_fixed_and_carries_nothing_about_the_trip(self):
+        for address in re.findall(r'https://[^"]*', RULES):
+            self.assertRegex(address, r'^https://www\.\w+\.com$')
+        self.assertNotIn('${', ''.join(re.findall(r'TripStepLink\([^)]*\)', RULES)))
+        # no reply field can bring an address: the link type is not one the server sends
+        self.assertNotIn('@Serializable\ndata class TripStepLink', RULES)
+        self.assertIn('internal data class TripStepLink(val label: String, val address: String)', RULES)
+
+    def test_a_link_shows_only_on_a_step_still_to_do(self):
+        self.assertIn('if (booked) null else TRIP_STEP_LINKS[key]', RULES)
+        inside = BODY.split('if (!step.booked) {')[1].split('view.people?.let')[0]
+        self.assertIn('step.link?.let { link -> TripPageFilledButton(link.label) { onOpenLink(link.address) } }', inside)
+        self.assertEqual(BODY.count('onOpenLink('), 1)
+        # the same as trip_plan.step_links(): none for a step he says is booked, none for meetings
+        trip = dict(id='sf', side='work', status='planned', steps=[dict(key='flights', state='done')])
+        self.assertEqual([link['key'] for link in trip_plan.step_links(trip)], ['hotel'])
+
+    def test_the_link_is_the_filled_button_before_i_booked_it_as_in_the_prototype(self):
+        self.assertIn('<a class="btn fill" href="${url}" target="_blank" rel="noopener">Open ${site}</a><button class="btn line" data-a="booked"', TRIP_PAGE)
+        row = BODY.split('if (!step.booked) {')[1]
+        self.assertLess(row.index('TripPageFilledButton('), row.index('TripPageOutlinedButton("I booked it")'))
+        self.assertIn('Arrangement.spacedBy(pageSpace.s8)', row.split('TripPageFilledButton(')[0])
+        self.assertRegex(STYLE, r'\.acts\{display:flex;flex-wrap:wrap;gap:8px')
+        self.assertIn('.btn.fill{background:var(--green);color:#17342a}', STYLE)
+        self.assertIn('ButtonDefaults.buttonColors(containerColor = pageColors.green, contentColor = pageColors.page)', SCREEN)
+
+    def test_the_tap_is_handed_back_and_this_file_opens_nothing(self):
+        self.assertIn('onOpenLink: (address: String) -> Unit', SCREEN)
+        for word in ('LocalUriHandler', 'uriHandler', 'Intent', 'startActivity', 'CustomTabs', 'WebView', 'openUri'):
+            self.assertNotIn(word, self.CODE)
+        # a link is not a booking: the step is still to do until he says "I booked it"
+        self.assertNotIn('onBooked', BODY.split('TripPageFilledButton(')[1].split('}')[0])
+
+    def test_the_kotlin_test_holds_the_two_links(self):
+        for words in ('TripStepLink("Open Delta", "https://www.delta.com")', 'TripStepLink("Open Marriott", "https://www.marriott.com")',
+                      'assertNull(tripStepCard("flights", listOf("hotel"))!!.link)'):
+            self.assertIn(words, KOTLIN_TEST)
+
+    def test_every_preview_passes_a_tap_that_does_nothing(self):
+        self.assertEqual(PREVIEW.count('{ _, _ -> }, {}, {}, { _, _ -> }, {})'), 3)
+
 
     def test_i_booked_it_is_his_word_and_nothing_is_booked(self):
         self.assertIn('TripPageOutlinedButton("I booked it") { onBooked(view.id, step.key) }', BODY)

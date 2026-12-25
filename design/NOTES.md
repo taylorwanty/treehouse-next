@@ -13,7 +13,7 @@
 ## Already noted in `REVIEW.md`
 - The prototype's chat shows five delivery steps; four states are built (`offline_states.py`).
 - The prototype's quick-add word lists include made-up company words; the module takes known names from the phone instead.
-- Flight and hotel prices with links out are not built.
+- Flight and hotel prices with links out are not built. (Changed by Taylor, Dec 25: the two plain links, "Open Delta" and "Open Marriott", are allowed and drafted; prices and options are still not built. See the last section.)
 
 ## Lighter green (Taylor, Dec 24, about 10:00 PT)
 Taylor compared the two and chose the lighter one. Only the green backgrounds changed, each one step lighter. Text, accents, layout and behavior are the same. `prototype.html` now carries these values.
@@ -85,7 +85,7 @@ The design is frozen, so `design/prototype.html` was not changed. Its made-up da
 | Portfolio, Nimbus Farms | "No investor contact on record." with nothing to do | The same line, and one Investor check-in item raised with no due date | Taylor, Dec 25: a client with none on record gets one raised |
 | Portfolio, Kestrel Optics | Investor check-in "Due now" (last one Jun 3) | Late since Sep 3 | Every quarter |
 | Home | Recorded in `ASSUMPTIONS.md`: the headline strip from midday only; no hours are written in the prototype | Morning until 11:00 AM; a headline in the morning only if newer than the Briefing | Taylor, Dec 25 (`home_select.py`) |
-| Trip page (picture 33) | Two flight and two hotel options with made-up prices; buttons that open `https://www.delta.com` and `https://www.marriott.com` | One plain link per step still to do, to the site's front page; no options; a price only with the time it was checked, and nothing reads one yet | Taylor, Dec 25: links only (`trip_plan.step_links()`, `trip_plan.price_shown()`). The Kotlin draft still shows no link; queued |
+| Trip page (picture 33) | Two flight and two hotel options with made-up prices; buttons that open `https://www.delta.com` and `https://www.marriott.com` | One plain link per step still to do, to the site's front page; no options; a price only with the time it was checked, and nothing reads one yet | Taylor, Dec 25: links only (`trip_plan.step_links()`, `trip_plan.price_shown()`). The Kotlin draft has the two links since Dec 25, not compiled |
 | Suggested tab | Recorded in `ASSUMPTIONS.md`: says only Caesar stops at three (not re-read by this run) | Both sides stop at three; his own commitments are never capped | Taylor, Dec 25 (`suggestions.py`) |
 | Chat and "+" | No block is drawn: this run found no wording for one in the prototype's file | Held, and he is asked to pick | Taylor, Dec 25 (`capture_route.py`) |
 | Prospects | "Punch adds West Coast companies from pre-seed to Series D by himself." It names no states | California, Oregon, Washington, New Mexico and Arizona; the page's line still says "West Coast companies" | Taylor, Dec 25 (`prospects_auto.py`) |
