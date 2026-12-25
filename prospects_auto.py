@@ -22,9 +22,11 @@ _SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
 
 AUTO_STAGES = ('pre_seed', 'seed', 'series_a', 'series_b', 'series_c', 'series_d')
 LATER_STAGES = ('series_e', 'series_f', 'series_g', 'series_h', 'growth', 'ipo')
-WEST_COAST = ('CA', 'OR', 'WA')
-# The same three states written in full or the old short way. 'Washington, DC' is not one of them.
-STATE_NAMES = {'CALIFORNIA': 'CA', 'CALIF': 'CA', 'OREGON': 'OR', 'ORE': 'OR', 'WASHINGTON': 'WA', 'WASH': 'WA'}
+# Taylor, Dec 25: "West Coast" is California, Oregon, Washington, New Mexico and Arizona.
+WEST_COAST = ('CA', 'OR', 'WA', 'NM', 'AZ')
+# The same five states written in full or the old short way. 'Washington, DC' is not one of them.
+STATE_NAMES = {'CALIFORNIA': 'CA', 'CALIF': 'CA', 'OREGON': 'OR', 'ORE': 'OR', 'WASHINGTON': 'WA', 'WASH': 'WA',
+               'NEW MEXICO': 'NM', 'N.M': 'NM', 'N. MEX': 'NM', 'ARIZONA': 'AZ', 'ARIZ': 'AZ'}
 ADDED_BY = ('punch', 'you')
 VIEWS = ('prospects', 'all')
 REASONS = ('fits', 'stage_too_late', 'stage_unknown', 'outside_west_coast', 'place_unknown', 'not_a_round')

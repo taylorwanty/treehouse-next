@@ -13,6 +13,11 @@ up by themselves when they're due"; queued from the build spec's gaps):
   second, and an item that was already raised for the same due date is never
   raised again, done or not.
 - A client with no date on record is said to have none. No date is made up.
+
+Taylor, Dec 25: portfolio company calls and their investor calls are both
+required every quarter, so both kinds are due three months after the last one.
+A client with no investor check-in on record gets one raised, once, with no
+due date, because none is known.
 """
 import re
 from datetime import date, timedelta
@@ -24,7 +29,9 @@ _SHAPE = (KeyError, TypeError, AttributeError, IndexError, OverflowError)
 KINDS = ('quarterly_call', 'investor_check_in')  # two of client_items.KINDS; tested to agree
 TITLES = dict(quarterly_call='Quarterly call', investor_check_in='Investor check-in')
 LAST = dict(quarterly_call='last_call', investor_check_in='last_investor_check_in')
-MONTHS = dict(quarterly_call=3, investor_check_in=6)  # the check-in interval is a guess; see ASSUMPTIONS.md
+MONTHS = dict(quarterly_call=3, investor_check_in=3)  # both every quarter (Taylor, Dec 25)
+NO_DATE = 'none_on_record'  # where the due date goes in the key of an item raised without one
+RAISED_WITHOUT_A_DATE = ('investor_check_in',)  # no record of one: raised once, with no due date (Taylor, Dec 25)
 DUE_DAYS = 14    # "due" from this many days before the date
 SOON_DAYS = 30   # "due soon" from this many days before the date
 STATUSES = ('late', 'due', 'due_soon', 'not_due', 'no_record')
@@ -112,7 +119,8 @@ def cadence(*, authorize, read_clients, read_items, today):
 
     Returns {'today',
              'clients': [{'company_id', 'name', 'quarterly_call': row, 'investor_check_in': row}],
-             'new_items': [{'company_id', 'kind', 'title', 'move': 'you', 'due', 'key', 'raised_on'}],
+             'new_items': [{'company_id', 'kind', 'title', 'move': 'you', 'due': date, or None for an
+                            investor check-in with none on record, 'key', 'raised_on'}],
              'counts': {'late', 'due', 'due_soon'}}
     row: {'last', 'counted_from': 'last' | 'client_since' | None, 'due_by', 'status', 'days_late',
           'weeks_late', 'open_item': the id of the open item of that kind, or None}
@@ -150,14 +158,15 @@ def cadence(*, authorize, read_clients, read_items, today):
                 row = out[kind] = _row(c, kind, day, open_ids.get((company_id, kind), []))
                 if row['status'] in counts:
                     counts[row['status']] += 1
-                key = key_for(company_id, kind, row['due_by'])
-                if row['status'] in COMES_UP and row['open_item'] is None and key not in raised:
+                key = key_for(company_id, kind, row['due_by'] or NO_DATE)
+                comes_up = row['status'] in COMES_UP or (row['status'] == 'no_record' and kind in RAISED_WITHOUT_A_DATE)
+                if comes_up and row['open_item'] is None and key not in raised:
                     new_items.append(dict(company_id=company_id, kind=kind, title=TITLES[kind], move='you',
                                           due=row['due_by'], key=key, raised_on=today))
             clients.append(out)
         clients.sort(key=lambda c: (min(_ORDER[c[k]['status']] for k in KINDS),
                                     -max(c[k]['days_late'] for k in KINDS), c['name'].lower(), c['company_id']))
-        new_items.sort(key=lambda i: (i['due'], i['company_id'], KINDS.index(i['kind'])))
+        new_items.sort(key=lambda i: (i['due'] or '9999-12-31', i['company_id'], KINDS.index(i['kind'])))  # dated ones first
         return dict(today=today, clients=clients, new_items=new_items, counts=counts)
     except _SHAPE as error:
         raise ValueError('a record is not in the shape this reads: %r' % (error,)) from error

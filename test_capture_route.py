@@ -126,8 +126,10 @@ class Named(TestCase):
         self.assertIsNone(one('Punchy title ideas')['agent'])
 
     def test_name_beats_scope_and_words_but_the_screen_is_told(self):
+        # Taylor, Dec 25: naming Caesar does not carry work-looking text to him. It is held for a pick.
         p = one('Caesar, what is new with the Harbor deal', scope='work')
-        self.assertEqual((p['agent'], p['why'], p['looks'], p['check']), ('caesar', 'named', 'work', 'looks_like_work'))
+        self.assertEqual((p['agent'], p['why'], p['looks'], p['check']), (None, None, 'work', 'looks_like_work'))
+        self.assertEqual(one('Caesar, log my lunch')['agent'], 'caesar')
         p = one('Punch, log my lunch')
         self.assertEqual((p['agent'], p['check']), ('punch', 'looks_personal'))
         self.assertIsNone(one('Punch, chase the deal')['check'])
@@ -144,10 +146,13 @@ class Chosen(TestCase):
         r = go('Prep for the Harbor meeting and log my lunch', chosen='punch')
         self.assertEqual([(p['agent'], p['check']) for p in r['parts']], [('punch', 'looks_personal')])
 
-    def test_work_looking_text_chosen_for_caesar_is_flagged_not_blocked(self):
-        p = one('Notes on the Harbor deal', chosen='caesar')
-        self.assertEqual((p['agent'], p['check']), ('caesar', 'looks_like_work'))
+    def test_work_looking_text_chosen_for_caesar_is_blocked_and_he_is_asked_to_pick(self):
+        # Taylor, Dec 25. Before his answer this was a note on the screen and the text went through.
+        r = go('Notes on the Harbor deal', chosen='caesar')
+        p = r['parts'][0]
+        self.assertEqual((p['agent'], p['why'], p['check'], r['needs_pick']), (None, None, 'looks_like_work', 1))
         self.assertIn(p['check'], CHECKS)
+        self.assertEqual((for_agent(r['parts'], 'caesar'), for_agent(r['parts'], 'punch')), ([], []))
 
     def test_pick_can_be_switched_back(self):
         p = one('Chase the deal')
@@ -197,8 +202,11 @@ class Kinds(TestCase):
             self.assertEqual(one('Gift idea for mom', kind=kind)['agent'], 'caesar')
 
     def test_one_agent_kinds_decide_and_are_not_flagged_or_split(self):
-        p = one('Lunch with an investor and eggs', kind='meal')
+        p = one('Two eggs and toast', kind='meal')
         self.assertEqual((p['agent'], p['why'], p['check']), ('caesar', 'kind', None))
+        # Taylor, Dec 25: a meal that names work is held like any other work-looking text headed to Caesar.
+        p = one('Lunch with an investor and eggs', kind='meal')
+        self.assertEqual((p['agent'], p['why'], p['check']), (None, None, 'looks_like_work'))
         p = one('Talked about her birthday plans and the loan', kind='post_meeting')
         self.assertEqual((p['agent'], p['why'], p['check']), ('punch', 'kind', None))
         self.assertEqual(one('F45', kind='workout', scope='personal')['agent'], 'caesar')
@@ -262,3 +270,63 @@ class Release(TestCase):
 
     def test_text_is_trimmed_and_otherwise_unchanged(self):
         self.assertEqual(one('  Punch, chase the DEAL  ')['text'], 'Punch, chase the DEAL')
+
+
+class WorkLookingTextNeverReachesCaesarUnasked(TestCase):
+    """Taylor, Dec 25: work-looking text headed to Caesar is blocked and he is asked to pick.
+    It never reaches Caesar to be classified."""
+    WORK = 'Notes on the Harbor deal'
+    BOTH = 'Dinner with the Kestrel founders'
+
+    def ways(self, text):
+        return [go('Caesar, ' + text), go(text, chosen='caesar'), go(text, chosen='caesar', scope='personal'),
+                go(text, kind='meal'), go(text, kind='workout', scope='personal'), go('Caesar ' + text, scope='personal')]
+
+    def test_every_way_of_heading_it_to_caesar_is_held(self):
+        for text in (self.WORK, self.BOTH, 'the series b', 'Portfolio review prep'):
+            for r in self.ways(text):
+                self.assertEqual(r['needs_pick'], len(r['parts']), text)
+                self.assertEqual(for_agent(r['parts'], 'caesar'), [], text)
+                self.assertEqual(for_agent(r['parts'], 'punch'), [], text)  # and it is not sent to Punch for him either
+                for p in r['parts']:
+                    self.assertEqual((p['agent'], p['check']), (None, 'looks_like_work'))
+
+    def test_a_company_name_on_the_phone_makes_it_work_looking(self):
+        r = go('Call Vela back', chosen='caesar', work_names=['Vela'])
+        self.assertEqual((r['parts'][0]['agent'], r['needs_pick']), (None, 1))
+        self.assertEqual(go('Call Vela back', chosen='caesar')['parts'][0]['agent'], 'caesar')
+
+    def test_personal_text_still_goes_to_caesar_without_a_pick(self):
+        for r in (go('Log my lunch'), go('Two eggs', kind='meal'), go('Book the vet', chosen='caesar'),
+                  go('Caesar, how did I sleep'), go('F45 at six', scope='personal')):
+            self.assertEqual((r['parts'][0]['agent'], r['needs_pick']), ('caesar', 0))
+
+    def test_only_his_own_pick_on_that_part_gives_it_to_caesar(self):
+        held = one(self.WORK, chosen='caesar')
+        picked = pick(held, 'caesar')
+        self.assertEqual((picked['agent'], picked['why'], picked['check']), ('caesar', 'picked', 'looks_like_work'))
+        self.assertEqual(for_agent([picked], 'caesar'), [self.WORK])
+        to_punch = pick(held, 'punch')
+        self.assertEqual((to_punch['agent'], to_punch['check']), ('punch', None))
+        self.assertEqual(held['agent'], None)  # the held part itself is not changed
+
+    def test_a_part_made_up_to_look_routed_is_refused(self):
+        for why in ('named', 'kind', 'scope', 'personal_words', 'work_words'):
+            for looks in ('work', 'both'):
+                with self.assertRaises(ValueError):
+                    for_agent([dict(text=self.WORK, agent='caesar', why=why, looks=looks, check=None)], 'caesar')
+                with self.assertRaises(ValueError):  # refused whichever agent's list is being made
+                    for_agent([dict(text=self.WORK, agent='caesar', why=why, looks=looks, check=None)], 'punch')
+
+    def test_a_split_message_gives_caesar_only_the_personal_half(self):
+        r = go('Prep for the Harbor meeting and log my lunch')
+        self.assertEqual((for_agent(r['parts'], 'punch'), for_agent(r['parts'], 'caesar')),
+                         (['Prep for the Harbor meeting'], ['log my lunch']))
+
+    def test_personal_looking_text_for_punch_is_still_only_a_note(self):
+        p = one('Punch, log my lunch')  # his answer was about Caesar; the other direction is unchanged
+        self.assertEqual((p['agent'], p['check']), ('punch', 'looks_personal'))
+
+    def test_a_pick_on_a_part_with_a_made_up_look_is_refused(self):
+        with self.assertRaises(ValueError):
+            pick(dict(text='x', agent=None, why=None, looks='fine', check=None), 'caesar')

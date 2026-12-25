@@ -13,6 +13,10 @@ Rules (Dec 24 prototype and build plan, "one capture path"):
   item that needs a pick is given to nobody.
 - One message with a work half and a personal half is split in two, and each
   agent gets only its own half.
+- Taylor, Dec 25: work-looking text headed to Caesar is blocked and he is
+  asked to pick, however it was headed there (Caesar named first, Caesar's
+  chat, a meal or workout). It reaches Caesar only after his own pick on that
+  part; Caesar is never the one to decide what it is.
 - Nothing here sends or saves. for_agent() returns the texts one agent may be
   given; the caller does the giving after Taylor confirms.
 """
@@ -71,17 +75,26 @@ def where(text, *, work_names=(), personal_names=()):
 
 
 def _check(agent, why, looks):
-    # A note for the screen, not a block: the words disagree with where it is going.
-    if why == 'kind' or agent is None:
-        return None
+    # A note for the screen: the words disagree with where it is going. For Punch it is only a note.
+    # For Caesar the part is held first (_part); this note stays on it after Taylor's own pick.
     if agent == 'caesar' and looks in ('work', 'both'):
         return 'looks_like_work'
+    if why == 'kind' or agent is None:
+        return None
     if agent == 'punch' and looks in ('personal', 'both'):
         return 'looks_personal'
     return None
 
 
+def _held(agent, looks):
+    """Work-looking text headed to Caesar (Taylor, Dec 25). Words from both sides look like work too."""
+    return agent == 'caesar' and looks in ('work', 'both')
+
+
 def _part(text, agent, why, looks):
+    if _held(agent, looks):
+        # Blocked: given to nobody until Taylor picks. The check says why the screen is asking.
+        return dict(text=text, agent=None, why=None, looks=looks, check='looks_like_work')
     return dict(text=text, agent=agent, why=why, looks=looks, check=_check(agent, why, looks))
 
 
@@ -92,6 +105,8 @@ def route(*, authorize, text, scope, kind='ask', chosen=None, work_names=(), per
     chosen: the agent Taylor tapped, or whose chat he is already in. It always wins.
     Order: chosen, then a kind that belongs to one agent, then a name said first,
     then the words, then the scope. agent None means "Work or personal? Pick one."
+    A part headed to Caesar that looks like work comes back with agent None and check
+    'looks_like_work', whatever headed it there: only pick() can give it to Caesar.
     """
     if authorize() is not True:
         raise PermissionError('owner required')
@@ -134,7 +149,11 @@ def pick(part, agent):
         raise ValueError('not a routed part')
     if part.get('why') == 'kind' and part.get('agent') != agent:
         raise ValueError('kind belongs to the other agent')
-    return _part(part['text'], agent, 'picked', part.get('looks'))
+    looks = part.get('looks')
+    if looks not in (None, 'work', 'personal', 'both'):
+        raise ValueError('not a routed part')
+    # His own pick stands, for Caesar too: this is the one way work-looking text reaches Caesar.
+    return dict(text=part['text'], agent=agent, why='picked', looks=looks, check=_check(agent, 'picked', looks))
 
 
 def for_agent(parts, agent):
@@ -152,6 +171,8 @@ def for_agent(parts, agent):
             continue
         if p['agent'] not in AGENTS or p.get('why') not in WHY:
             raise ValueError('part was not routed here')
+        if _held(p['agent'], p.get('looks')) and p['why'] != 'picked':
+            raise ValueError('work-looking text reaches Caesar only by Taylor\'s pick')
         if p['agent'] == agent:
             out.append(p['text'])
     return out

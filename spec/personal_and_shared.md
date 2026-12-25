@@ -59,6 +59,7 @@ The made-up names in the tests below are the prototype's. On the Pixel, use what
 - If the trip already exists (same place, overlapping dates), that trip opens. A second one is never made: `trip_plan.start_plan()`, `trip_plan.find_existing()`.
 - The plan is a proposal with his usual checklist, kept only when he confirms. Dates from a reminder are tentative until he sets them: `trip_plan.start_plan()`.
 - "I booked it" records his word. Nothing is booked for him and nothing checks a booking: `trip_plan.mark_step()`, `trip_plan.steps_left()`.
+- Plain links that open Delta and Marriott (Taylor, Dec 25): one for flights and one for hotel while that step is still to do, each the site's front page with nothing about the trip in the address: `trip_plan.step_links()`. Links only; nothing books or buys. A price shows only with the time it was checked: `trip_plan.price_shown()`. No module here reads a price yet.
 - The debrief is asked once, on the last day, and can be dismissed. He checks his answers before they are saved: `trip_plan.debrief_due()`, `trip_plan.lessons_from_debrief()`.
 - Saved lessons shape the next plan, three at most, and the plan says which lesson it used: `trip_plan.pick_lessons()`.
 - People to see, work trips only: someone at a company in Prospects, a contact not seen in about three months by the time of the trip, and a colleague in that city's office. Five people at most, plus a count of the rest: `trip_people.people_to_see()`.

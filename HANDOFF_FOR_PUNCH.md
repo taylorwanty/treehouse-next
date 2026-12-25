@@ -12,7 +12,7 @@ How to bring the pieces in this repository into the real app. Written Dec 24, 20
 5. Read `DATA_SHAPES.md` (how shared records are written), `BOUNDARY.md` (what the side checks can and cannot see), `REVIEW.md` (where the pieces differ from the prototype) and `MOUNTING.md` (where each piece would go in the Dec 18 `api.py`, with a proposed route, switch and readers; a proposal to check against the current file).
 
 ## Rules that do not change
-- Work-side pieces are called only from your routes with your readers. Personal-side pieces are called only from Caesar's routes with Caesar's readers. Nothing crosses. The one planned exception is a work trip's city and dates (`trip_people.for_caesar()`), and Taylor has not yet confirmed even that.
+- Work-side pieces are called only from your routes with your readers. Personal-side pieces are called only from Caesar's routes with Caesar's readers. Nothing crosses. The one exception is a work trip's city and dates (`trip_people.for_caesar()`), which Taylor allowed on Dec 25: city and dates only.
 - You never see real health, family or money data. Wire Caesar-side pieces with made-up sample data only; Caesar binds his own readers (the pattern `release/personal_bindings.py` already uses).
 - Nothing sends, books, buys or trades. Every function hands back a result or one change for the caller to save. A result with `needs_confirmation: True` is saved only after Taylor confirms; one with `needs_taylor: True` is his own step and nothing is saved for it.
 - No new connection, credential, account, storage location or spending without Taylor's approval. Several pieces below wait on exactly that; they are marked.
@@ -37,7 +37,7 @@ The safest start. Each is a handful of functions over values the caller already 
 |---|---|---|---|---|
 | 1 | `deal_stage.py` | 93 | Whether the Trello "Venture Deal Pipeline" lists match the seven stages; where a deal's `flag` and `in_portfolio` would be kept | Nothing |
 | 2 | `intro_paths.py` | 92 | Investor ids: the firm list makes them from names; the vault's real ids are unknown, so your readers translate | Thin until the firm list is imported (24) |
-| 3 | `capture_route.py` | 157 | The Dec 18 app has `CaptureRouting.kt`. Say whether the live rule sits on the phone or the server and which one stays; do not run two | Taylor: should Caesar be blocked outright for work-looking text? |
+| 3 | `capture_route.py` | 157 | The Dec 18 app has `CaptureRouting.kt`. Say whether the live rule sits on the phone or the server and which one stays; do not run two | Answered Dec 25: blocked, and he is asked to pick. Applied |
 
 ### B. Work-side readers over records you already hold
 Read-only. Each needs readers but no new storage beyond what is noted.
@@ -45,24 +45,24 @@ Read-only. Each needs readers but no new storage beyond what is noted.
 | # | Piece | Lines | Readers you write | Check against 2.4.40 first | Waits on |
 |---|---|---|---|---|---|
 | 4 | `work_rhythm.py` | 121 | `read_activity` | Whether you can report all four today: Briefing read, messages sent, meetings recapped, open moves | Nothing |
-| 5 | `meeting_prep.py` | 186 | `read_meeting` | Whether the pre-meeting skill can give the brief in parts, or only text. It sits beside `release/meeting_prep_projection.py` and does not replace it | Taylor: the list of awkward openers |
+| 5 | `meeting_prep.py` | 186 | `read_meeting` | Whether the pre-meeting skill can give the brief in parts, or only text. It sits beside `release/meeting_prep_projection.py` and does not replace it | Answered Dec 25: layoffs, executive exits, lawsuits, missed targets, personal matters. Applied |
 | 6 | `portfolio_news.py` | 194 | `read_alerts`, `read_portfolio` | How an alert email is matched to a portfolio company today; the vault's field for the relationship manager | Nothing (colleagues' sections stay thin: alerts cover the West Coast only) |
-| 7 | `client_items.py` | 198 | `read_items`, `read_actions` | Whether anything like an item id or an action id exists in the app or on Trello; where a done time is saved | Taylor: does "need you" count items or companies? |
+| 7 | `client_items.py` | 198 | `read_items`, `read_actions` | Whether anything like an item id or an action id exists in the app or on Trello; where a done time is saved | Answered Dec 25: items. Already so |
 | 8 | `outreach_followup.py` | 188 | `read_outreach` | Where drafts and sent marks are stored; how a reply is detected | Nothing. Settle the seven-day count with `resurface.py` (by the day here, by the minute there) |
-| 9 | `prospects_auto.py` | 229 | `read_fundings`, `read_prospects`, `read_removed`, `read_clients` | How Prospects are stored today (`ProfessionalProspectsContent`); the real funding field names; somewhere to keep three small lists | Taylor: which states count as "mainly West Coast" |
+| 9 | `prospects_auto.py` | 229 | `read_fundings`, `read_prospects`, `read_removed`, `read_clients` | How Prospects are stored today (`ProfessionalProspectsContent`); the real funding field names; somewhere to keep three small lists | Answered Dec 25: California, Oregon, Washington, New Mexico, Arizona. Applied |
 | 10 | `colleagues.py` | 171 | `read_colleagues`, `read_portfolio` | Where colleague records and Taylor's notes about them live in the vault | Firm list (24) for anything beyond what Taylor told you |
 | 11 | `investor_page.py` | 251 | `read_investor`, `read_contacts`, `read_colleagues`, `read_portfolio`, `read_fundings` | Whether funding records hold their investors; without that "Recent deals" stays empty | Firm list (24) |
-| 12 | `trip_people.py` | 225 | `read_contacts`, `read_prospects`, `read_colleagues`, `read_outreach` | Whether a work contact has a city on record; contacts without one are left out and counted | Taylor: may a work trip's city and dates show on the personal side at all? Until he says yes, do not call `for_caesar()` |
+| 12 | `trip_people.py` | 225 | `read_contacts`, `read_prospects`, `read_colleagues`, `read_outreach` | Whether a work contact has a city on record; contacts without one are left out and counted | Answered Dec 25: yes, city and dates only, so `for_caesar()` may be called. Who calls it is yours to design |
 | 13 | `pipeline_move.py` | 157 | `read_items` | The same items as `client_items.py` (7), with deals he passed on still in the list; whether the funded-company screen knows the company id your deal records use; what a new deal's title should be | Where a new deal is saved (Trello card, vault record or both) is yours to design with Taylor |
-| 14 | `client_cadence.py` | 163 | `read_clients`, `read_items` | Where each client's last call and last investor check-in dates are kept, and whether a recap updates them; whether a saved item can carry the `key` that stops a second one | Taylor: is an investor check-in every six months (guessed)? Should a client with no investor contact on record get one raised? |
+| 14 | `client_cadence.py` | 163 | `read_clients`, `read_items` | Where each client's last call and last investor check-in dates are kept, and whether a recap updates them; whether a saved item can carry the `key` that stops a second one | Answered Dec 25: both calls every quarter; a client with no investor contact on record gets one raised, with no due date. Applied |
 
 ### C. Pieces that need storage, a decision or a second look first
 
 | # | Piece | Lines | Check against 2.4.40 first | Waits on |
 |---|---|---|---|---|
-| 15 | `home_select.py` | 143 | `read_cards` gives kinds and sides only. The live Home card names, and where Home is assembled (per agent, or one display layer) | Taylor: band hours; whether a headline may show in the morning |
+| 15 | `home_select.py` | 143 | `read_cards` gives kinds and sides only. The live Home card names, and where Home is assembled (per agent, or one display layer) | Answered Dec 25: morning until 11:00 AM, midday until 5:00 PM; a morning headline only if newer than the Briefing. Applied. Your reader must give the briefing card its `at` time, or no headline shows in the morning |
 | 16 | `resurface.py` | 140 | The live item types; there is nowhere yet to save that an item already came back | A place to save the `mark` for each returned item |
-| 17 | `suggestions.py` | 218 | Where the agents store suggestions from their scheduled runs | Taylor: are your follow-ups held to three a day as well? |
+| 17 | `suggestions.py` | 218 | Where the agents store suggestions from their scheduled runs | Answered Dec 25: yes; what he has committed to is never capped (`committed: True`). Applied. Only his own commitments get that mark |
 | 18 | `status_pages.py` | 229 | Screens for routines and usage may already exist from the original fork. If they do, use those and keep only the wording rules | Which usage numbers each agent can actually read |
 | 19 | `projects.py` | 170 | Whether Hermes's own Projects feature can group chats by project. If it can, use that and keep only the list order and counts | That check |
 | 20 | `calendar_week.py` | 217 | How the phone gets Caesar's live personal calendar without passing it through you; whether the phone already holds both sets of titles | The work calendar copy existing at all; Taylor: daily or weekly copy |
@@ -102,7 +102,9 @@ From `DATA_SHAPES.md`, "Differences left as they are". None breaks a test here; 
 - **A missing `side`** is accepted by most pieces. Stamp it in your readers so it can be made required later.
 
 ## Waiting on Taylor
-Collected from `ASSUMPTIONS.md` so they can be asked once, not piece by piece: Home's band hours; a headline in the morning; whether "need you" counts items or companies; the awkward-opener list; which states are "West Coast"; whether Caesar is blocked for work-looking text; daily or weekly work calendar copy; whether a work trip's city and dates may show on the personal side; whether your follow-ups are held to three a day; whether an investor check-in is every six months, and whether a client with no investor contact on record gets one raised; three workouts a week or four; the six investment questions' wording; whether the headline strip shows in Work.
+Still open, collected from `ASSUMPTIONS.md` so they can be asked once, not piece by piece: daily or weekly work calendar copy; three workouts a week or four; the six investment questions' wording; whether the headline strip shows in Work.
+
+**Answered Dec 25 (nine answers, applied in the Python and tested in `test_taylor_answers_dec25.py`):** Delta and Marriott links on the trip page, links only, a price only with the time it was checked; a work trip's city and dates may show on the personal side; work-looking text headed to Caesar is blocked and he picks; "need you" counts items; company calls and their investor calls both every quarter, and a client with no investor contact on record gets one raised; West Coast is California, Oregon, Washington, New Mexico and Arizona; morning until 11:00 AM, midday until 5:00 PM, a morning headline only if newer than the Briefing; suggested follow-ups count toward three a day and his commitments are never capped; meeting prep avoids layoffs, executive exits, lawsuits, missed targets and personal matters. The Kotlin drafts do not show these yet (the trip page has no links); that is queued. The smaller guesses made while applying them are at the end of `ASSUMPTIONS.md` for him to confirm.
 
 His four answers of Dec 24 (30 minutes before a personal event, balance only for points, a closed deal proposed for Portfolio, six choices on the "+" sheet) are already applied; see `design/NOTES.md`. They were taken as recorded in `BUILD_QUEUE.md`; if the wording there is not what he said, the four tests in `test_taylor_answers.py` are where to change it.
 

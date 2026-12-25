@@ -26,8 +26,9 @@ def kinds(result):
 
 class Bands(TestCase):
     def test_hours(self):
-        self.assertEqual([band(h) for h in (4, 5, 9, 10, 16, 17, 23, 0)],
-                         ['evening', 'morning', 'morning', 'midday', 'midday', 'evening', 'evening', 'evening'])
+        # Taylor, Dec 25: morning until 11:00 AM, midday until 5:00 PM, then evening.
+        self.assertEqual([band(h) for h in (4, 5, 9, 10, 11, 16, 17, 23, 0)],
+                         ['evening', 'morning', 'morning', 'morning', 'midday', 'midday', 'evening', 'evening', 'evening'])
         for bad in (-1, 24, 8.5, '8', True, None):
             with self.assertRaises(ValueError): band(bad)
 
@@ -116,10 +117,44 @@ class Headline(TestCase):
         r = home(8, headlines=[same])
         self.assertEqual((kinds(r)[0], r['headline']), ('briefing', None))
         self.assertNotIn('headline', kinds(r))
-        r = home(8, headlines=[dict(FED, at='2026-01-05T07:00')])  # a different story
+        newer = [card('briefing', lead_story='s1', at='2026-01-05T06:10') if c['kind'] == 'briefing' else c for c in ALL]
+        r = home(8, cards=newer, headlines=[dict(FED, at='2026-01-05T07:00')])  # a different story, after the Briefing
         self.assertEqual(kinds(r)[:2], ['briefing', 'headline'])
         r = home(13, headlines=[same])  # no Briefing card at midday, so the strip shows
         self.assertEqual(r['headline'], 's1')
+
+    def test_in_the_morning_only_a_headline_newer_than_the_briefing_shows(self):
+        """Taylor, Dec 25: a headline may show in the morning only if it is newer than the Briefing."""
+        def morning(written, at, hour=8):
+            cards = [card('briefing', lead_story='s1', at=written) if c['kind'] == 'briefing' else c for c in ALL]
+            return home(hour, cards=cards, headlines=[dict(FED, at=at)])
+        self.assertEqual(morning('2026-01-05T06:10', '2026-01-05T06:11')['headline'], 's9')
+        for at in ('2026-01-05T06:10', '2026-01-05T06:09', '2026-01-04T22:00'):  # the same minute is not newer
+            r = morning('2026-01-05T06:10', at)
+            self.assertEqual((r['headline'], 'headline' in kinds(r)), (None, False), at)
+        self.assertEqual(morning('2026-01-05T06:10', '2026-01-05T10:30', hour=10)['headline'], 's9')  # 10 AM is morning now
+
+    def test_a_briefing_that_does_not_say_when_it_was_written_holds_the_headline_back(self):
+        r = home(8, headlines=[dict(FED, at='2026-01-05T07:00')])
+        self.assertEqual((kinds(r)[0], r['headline']), ('briefing', None))
+        cards = [card('briefing', lead_story='s1', at=None) if c['kind'] == 'briefing' else c for c in ALL]
+        self.assertIsNone(home(8, cards=cards, headlines=[dict(FED, at='2026-01-05T07:00')])['headline'])
+
+    def test_a_briefing_time_written_another_way_is_refused(self):
+        for written in ('6:10 AM', '2026-01-05', 20260105, '2026-01-05T06:10:00'):
+            cards = [card('briefing', lead_story='s1', at=written) if c['kind'] == 'briefing' else c for c in ALL]
+            with self.assertRaises(ValueError):
+                home(8, cards=cards, headlines=[dict(FED, at='2026-01-05T07:00')])
+
+    def test_the_morning_rule_is_the_mornings_alone(self):
+        old = dict(FED, at='2026-01-04T22:00', expires='2026-01-05T20:00')
+        cards = [card('briefing', lead_story='s1', at='2026-01-05T06:10') if c['kind'] == 'briefing' else c for c in ALL]
+        self.assertEqual(home(11, cards=cards, headlines=[old])['headline'], 's9')   # midday from 11
+        self.assertEqual(home(18, cards=cards, headlines=[old])['headline'], 's9')
+        no_briefing = [c for c in ALL if c['kind'] != 'briefing']
+        self.assertEqual(home(8, cards=no_briefing, headlines=[old])['headline'], 's9')  # no Briefing to be newer than
+        empty = [dict(c, empty=True) if c['kind'] == 'briefing' else c for c in cards]
+        self.assertEqual(home(8, cards=empty, headlines=[old])['headline'], 's9')
 
     def test_commentary_is_not_marked_confirmed(self):
         for value in (False, None, 'yes'):

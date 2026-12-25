@@ -308,7 +308,7 @@ class CompanyIdsSaidTwoWaysFixed(TestCase):
                         last_investor_check_in=None)]
         items = [dict(id='i1', company_id=' c1 ', kind='quarterly_call', title='Quarterly call', move='you')]
         got = cadence(authorize=YES, read_clients=lambda: clients, read_items=lambda: items, today=TODAY)
-        self.assertEqual(got['new_items'], [])
+        self.assertEqual([i['kind'] for i in got['new_items']], ['investor_check_in'])  # none on record: raised (Dec 25)
         self.assertEqual(got['clients'][0]['quarterly_call']['open_item'], 'i1')
 
     def test_no_second_deal_when_the_open_deal_has_a_stray_space(self):
@@ -352,7 +352,8 @@ class CadenceHolds(TestCase):
         clients = [dict(company_id=c, name='Nimbus', client_since=None, last_call='2026-06-01',
                         last_investor_check_in=None) for c in ('c1', 'c2')]
         got = cadence(authorize=YES, read_clients=lambda: clients, read_items=lambda: [], today=TODAY)
-        self.assertEqual([i['company_id'] for i in got['new_items']], ['c1', 'c2'])
+        self.assertEqual([i['company_id'] for i in got['new_items'] if i['kind'] == 'quarterly_call'], ['c1', 'c2'])
+        self.assertEqual(len(got['new_items']), 4)  # and an investor check-in each, none being on record (Dec 25)
 
 
 class PortfolioNewsFixed(TestCase):

@@ -675,7 +675,10 @@ class BothSideModulesKeepThemApart(TestCase):
                 m.route(scope=m.SIDE[other], **args)
             part = m.route(scope='all', **args)['parts']
             self.assertEqual(m.for_agent(part, other), [])
-            self.assertEqual(m.for_agent(part, agent), ['lunch with the Vela founders'])
+            # Taylor, Dec 25: work-looking text headed to Caesar is held for his pick, a meal included
+            self.assertEqual(m.for_agent(part, agent), ['lunch with the Vela founders'] if agent == 'punch' else [])
+            if agent == 'caesar':
+                self.assertEqual(m.for_agent([m.pick(part[0], 'caesar')], 'caesar'), ['lunch with the Vela founders'])
 
     def test_attachments(self):
         import attachments as m
@@ -821,7 +824,7 @@ class ProposalsWaitForTaylor(TestCase):
 
     def test_a_call_that_is_due_only_comes_up_as_his_own_item(self):
         got = cadence_calls({})[0][0]()['new_items']
-        self.assertEqual([(i['kind'], i['move']) for i in got], [('quarterly_call', 'you')])
+        self.assertEqual([(i['kind'], i['move']) for i in got], [('quarterly_call', 'you'), ('investor_check_in', 'you')])
         self.assertNotIn(True, [v for i in got for k, v in i.items() if k in ('booked', 'books', 'sends', 'sent')])
 
     def test_logging_a_workout_books_no_class_and_a_tap_only_returns_the_change(self):

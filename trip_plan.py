@@ -14,8 +14,12 @@ Rules (Dec 24 design review):
   The prompt can be dismissed and is not repeated.
 - He checks his answers before they are saved. Saved lessons shape the next
   plan, and the plan says which lesson it used.
+- Taylor, Dec 25: the trip page may show plain links that open Delta and
+  Marriott. Links only: each is the site's front page, with nothing about the
+  trip in it, and nothing here books or buys. A price shows only with the time
+  it was checked.
 """
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 SIDES = ('work', 'personal')
 # Taylor's usual checklist (decision, Dec 24). Personal trips have no meetings step.
@@ -25,6 +29,9 @@ OPEN_STATES = ('idea', 'planned')
 STATES = OPEN_STATES + ('over', 'cancelled')
 LESSON_KINDS = ('keep', 'change')
 MAX_LESSONS = 3
+# The two plain links on a trip page (Taylor, Dec 25). The address is fixed: no city, date or name goes into it.
+LINKS = {'flights': dict(label='Open Delta', url='https://www.delta.com/'),
+         'hotel': dict(label='Open Marriott', url='https://www.marriott.com/')}
 TRIP_WORDS = ('trip', 'fly', 'flying', 'flight', 'flights', 'travel', 'traveling', 'travelling', 'visit', 'visiting')
 
 
@@ -242,6 +249,45 @@ def mark_step(trip, key, *, done=True):
     if states[key] == state:
         return None
     return dict(trip=trip['id'], key=key, state=state)
+
+
+def step_links(trip):
+    """The plain links a trip page may show: one for each of flights and hotel that is still to do.
+    trip: {'id', 'side', 'status', 'steps': [{'key', 'state'}]}.
+    Returns [{'key', 'label', 'url'}] in checklist order; none for a step he says is booked, or for a
+    trip that is over or cancelled. Opening a link is his own tap and all that happens: nothing is
+    booked or bought, nothing about the trip is put in the address, and "I booked it" stays his word
+    (mark_step)."""
+    states = _steps(_need(trip, 'id'))
+    if trip.get('status') not in STATES:
+        raise ValueError('unknown trip status')
+    if trip['status'] not in OPEN_STATES:
+        return []
+    return [dict(key=k, **LINKS[k]) for k, s in states.items() if k in LINKS and s == 'to_do']
+
+
+def price_shown(price):
+    """A price shows only with the time it was checked (Taylor, Dec 25).
+    price: {'cents': whole cents, 'checked_at': 'YYYY-MM-DDTHH:MM'} or None.
+    Returns {'cents', 'checked_at'} for the phone to word, or None when there is no price or no
+    checked time: a price that cannot say when it was checked is not shown. Nothing here looks a
+    price up, and a time written another way, or cents that are not a whole number, are refused."""
+    if price is None:
+        return None
+    cents = _need(price, 'cents')['cents']
+    if isinstance(cents, bool) or not isinstance(cents, int) or cents < 0:
+        raise ValueError('cents must be a whole number, 0 or more')
+    checked = price.get('checked_at')
+    if checked is None or checked == '':
+        return None
+    try:
+        ok = isinstance(checked, str) and len(checked) == 16 \
+            and datetime.fromisoformat(checked).isoformat(timespec='minutes') == checked
+    except ValueError:
+        ok = False
+    if not ok:
+        raise ValueError('checked_at must be YYYY-MM-DDTHH:MM')
+    return dict(cents=cents, checked_at=checked)
 
 
 def debrief_due(*, authorize, read_trips, side, today):

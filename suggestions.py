@@ -17,6 +17,9 @@ Rules (build plan, Dec 24: "One suggestion format"):
   reminder or ask the agent. It can never be an outside action.
 - About three a day per side. What he already saw today counts toward the
   three, whatever he answered, so skipping one does not pull in a fourth.
+- Taylor, Dec 25: suggested follow-ups count toward the three like any other
+  suggestion. Something he has committed to is never capped: a record marked
+  'committed': True is always shown, first, and uses none of the three.
 - "Review later" moves it to Act, where it stays until he acts or skips. It
   does not come back as a new suggestion.
 - "Skip" is final. A skipped or acted suggestion never returns.
@@ -137,6 +140,8 @@ def _load(authorize, read_suggestions, side, today):
             raise ValueError('shown date does not fit')
         if s.get('expires_on') is not None:
             _day(s['expires_on'])
+        if s.get('committed') is not None and not isinstance(s['committed'], bool):
+            raise ValueError('committed must be True or False')
         lacks = missing(s)
         if lacks:
             if s['state'] in OPEN_STATES:
@@ -153,7 +158,8 @@ def todays_suggestions(*, authorize, read_suggestions, side, today, limit=DAILY_
     """read_suggestions(side) -> [{'id', 'side', 'what', 'why', 'source', 'as_of': date, 'kind': text or None,
                                    'action': {'kind': one of ACTION_KINDS, 'label', 'target'},
                                    'made_on': date, 'state': 'new'|'shown'|'later'|'acted'|'skipped',
-                                   'shown_on': date or None, 'expires_on': date or None}]
+                                   'shown_on': date or None, 'expires_on': date or None,
+                                   'committed': True for something he has committed to, else absent or False}]
 
     Returns {'side', 'agent',
              'show': [{'id', 'what', 'why', 'source', 'as_of', 'kind', 'action': {'kind', 'label', 'target'},
@@ -163,25 +169,31 @@ def todays_suggestions(*, authorize, read_suggestions, side, today, limit=DAILY_
              'incomplete': [{'id', 'missing': [...]}], 'limit', 'note', 'nothing': text when 'show' is empty}.
 
     Still-open ones he was shown today come first, then new ones, newest first.
+    What he has committed to comes before both, is never held back by the limit and uses none of it;
+    its row carries 'committed': True. It still leaves once he acts on it or skips it.
     """
     today, whole, incomplete = _load(authorize, read_suggestions, side, today)
     if not isinstance(limit, int) or isinstance(limit, bool) or not 0 <= limit <= DAILY_LIMIT:
         raise ValueError('limit must be 0 to %d' % DAILY_LIMIT)
+    later = sum(1 for s in whole if s['state'] == 'later')
+    promised = [s for s in whole if s.get('committed') is True and s['state'] in ('new', 'shown')]
+    whole = [s for s in whole if s.get('committed') is not True]
     used = sum(1 for s in whole if s.get('shown_on') == today)
     carried = [s for s in whole if s['state'] == 'shown' and s['shown_on'] == today]
     fresh = [s for s in whole if s['state'] == 'new' and not (s.get('expires_on') and s['expires_on'] < today)]
     # A suggestion shown on an earlier day and never answered is offered again like a new one.
     fresh += [s for s in whole if s['state'] == 'shown' and s['shown_on'] < today
               and not (s.get('expires_on') and s['expires_on'] < today)]
-    for rows in (carried, fresh):
+    for rows in (promised, carried, fresh):
         rows.sort(key=lambda s: str(s['id']))
         rows.sort(key=lambda s: s['made_on'], reverse=True)
     room = max(0, limit - used)
     picked = fresh[:room]
     agent = AGENT[side]
-    show = [_row(s) for s in carried[:limit] + picked]
-    return dict(side=side, agent=agent, show=show, mark_shown=[s['id'] for s in picked],
-                waiting=len(fresh) - len(picked), later=sum(1 for s in whole if s['state'] == 'later'),
+    show = [dict(_row(s), committed=True) for s in promised] + [_row(s) for s in carried[:limit] + picked]
+    first_time = [s['id'] for s in promised if s.get('shown_on') != today]
+    return dict(side=side, agent=agent, show=show, mark_shown=first_time + [s['id'] for s in picked],
+                waiting=len(fresh) - len(picked), later=later,
                 incomplete=incomplete, limit=limit, note=NOTE % NAMES[agent], nothing=None if show else NOTHING)
 
 

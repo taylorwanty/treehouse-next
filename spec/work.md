@@ -24,7 +24,7 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 
 ### Rules
 - Order by time of day, six as a ceiling, empty cards left out: `home_select.select_home()`. The part of the day comes from the phone's hour: `home_select.band()`.
-- One headline at a time; it leaves once read or when it runs out; it is not shown above a Briefing that leads with the same story: `home_select.pick_headline()`.
+- One headline at a time; it leaves once read or when it runs out; it is not shown above a Briefing that leads with the same story: `home_select.pick_headline()`. Morning runs until 11:00 AM and midday until 5:00 PM (`home_select.band()`); in the morning a headline shows only if it is newer than the Briefing (Taylor, Dec 25).
 - The headline itself: three outlets, 7 AM and 1 PM, the lead story of one outlet confirmed by a second: `tools.headline_check.check()`. It decides only. The routine that reads the three front pages is Punch's.
 - What comes back and when, by type; each item returns once; dismiss and snooze are respected; about three a day: `resurface.resurface()`. A returning item never adds a seventh card.
 - In All, deals are one line inside the tasks card. The deals card shows only in Work.
@@ -175,7 +175,7 @@ The made-up names in the tests below (Harbor Robotics, Vela, Dana Whitfield) are
 - A client with several open items appears in both views; each item keeps its own actions: `client_items.client_items()`.
 - "3 deals and clients need you": `client_items.needs_you()`.
 - Whose each portfolio company is: `colleagues.relationship_manager()`.
-- Quarterly calls and investor check-ins come up by themselves: from each client's last call and last investor check-in, what is late, due (within 14 days) or due soon (within 30), and the items to add for what is late or due; one open item per client per kind, never a second for the same due date: `client_cadence.cadence()`. A quarterly call is due three months after the last one; an investor check-in six months after (the six is a guess). The due date itself: `client_cadence.add_months()`.
+- Quarterly calls and investor check-ins come up by themselves: from each client's last call and last investor check-in, what is late, due (within 14 days) or due soon (within 30), and the items to add for what is late or due; one open item per client per kind, never a second for the same due date: `client_cadence.cadence()`. A quarterly call and an investor check-in are each due three months after the last one (Taylor, Dec 25: both every quarter). A client with no investor check-in on record gets one raised, with no due date. The due date itself: `client_cadence.add_months()`.
 - Decided Dec 24: when a deal closes, Punch proposes moving it to Portfolio and Taylor confirms, the same as a stage change: `deal_stage.propose_portfolio()`.
 - Decided Dec 24: Treehouse should connect to Trello. Which board list is which stage: a list is a stage only when it has the stage's name or Taylor has pinned it, never by a near match: `trello_pipeline.stage_map()`. The board's cards read as deals, by name, list and last-changed time only: `trello_pipeline.board_deals()`. After a stage change he has confirmed, the matching card move is proposed and, on his yes, handed back as one change for Punch to carry out; a card that changed on the board in between is not moved: `trello_pipeline.propose_card_move()`, `trello_pipeline.confirm_card_move()`. Where the board and Treehouse disagree is listed for him and nothing is changed: `trello_pipeline.out_of_step()`.
 

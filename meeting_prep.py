@@ -28,10 +28,18 @@ FRESH_DAYS = 7
 OWNERS = ('you', 'them')
 ORDER = ('goal', 'open', 'bring_up', 'topics', 'last')
 # Kinds Punch's reader may tag a topic with. These are never offered.
-AWKWARD = frozenset({'layoffs', 'lawsuit', 'investigation', 'death', 'departure', 'down_round', 'missed_payment'})
+# Taylor, Dec 25: layoffs, executive exits, lawsuits, missed targets and personal matters.
+AVOID = ('layoffs', 'executive_exit', 'lawsuit', 'missed_targets', 'personal')
+# Tags from before his answer, each a case of one of his five; and three he did not name
+# (investigation, down_round, missed_payment), kept as never offered: see ASSUMPTIONS.md.
+AWKWARD = frozenset(AVOID) | frozenset({'departure', 'death', 'investigation', 'down_round', 'missed_payment'})
 # Backstop for an untagged topic. Whole words, lower case.
-AWKWARD_WORDS = ('layoff', 'layoffs', 'laid off', 'lay off', 'lay offs', 'laying off', 'lawsuit', 'sue', 'sues',
-                 'sued', 'suing', 'fired', 'investigation', 'bankruptcy', 'down round', 'passed away')
+AWKWARD_WORDS = ('layoff', 'layoffs', 'laid off', 'lay off', 'lay offs', 'laying off', 'lawsuit', 'lawsuits', 'sue', 'sues',
+                 'sued', 'suing', 'fired', 'investigation', 'bankruptcy', 'down round', 'passed away',
+                 'resigned', 'resigns', 'resignation', 'stepped down', 'steps down', 'stepping down', 'ousted',
+                 'missed target', 'missed targets', 'missed its target', 'missed its targets', 'missed their targets',
+                 'missed forecast', 'missed its forecast', 'missed plan', 'missed its plan', 'missed quota',
+                 'divorce', 'funeral', 'illness', 'diagnosis')
 
 
 def _day(value):

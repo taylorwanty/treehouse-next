@@ -22,7 +22,7 @@ YES = lambda: True
 class DecisionsToHonor(TestCase):
     def test_prospects_are_pre_seed_through_series_d_on_the_west_coast(self):
         self.assertEqual(prospects_auto.AUTO_STAGES, ('pre_seed', 'seed', 'series_a', 'series_b', 'series_c', 'series_d'))
-        self.assertEqual(prospects_auto.WEST_COAST, ('CA', 'OR', 'WA'))
+        self.assertEqual(prospects_auto.WEST_COAST, ('CA', 'OR', 'WA', 'NM', 'AZ'))  # his five states (Taylor, Dec 25)
 
     def test_the_prototypes_fundings_sort_the_way_the_prototype_shows(self):
         rows = [('Series A', 'CA', 'round', (True, 'fits')),                   # El Segundo robotics company

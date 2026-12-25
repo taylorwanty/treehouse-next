@@ -10,6 +10,9 @@ Rules (Dec 24 design review):
 - Six cards is a ceiling, not a target. Empty cards are left out.
 - One headline at a time. It counts toward the six, expires, leaves once read,
   and is not shown above a Briefing that already leads with the same story.
+- Taylor, Dec 25: morning until 11:00 AM, midday until 5:00 PM, then evening.
+  In the morning a headline shows only if it is newer than the Briefing; when
+  the Briefing card does not say when it was written, the headline waits.
 - A returning item goes inside a card that is already showing, or into one
   'returning' card. It never adds a seventh card: the lowest card gives way.
 """
@@ -30,7 +33,7 @@ KINDS = frozenset(k for order in ORDER.values() for k in order) - {'headline', '
 WORK_SCOPE_ONLY = frozenset({'deals'})  # in 'all' scope deals are one line inside tasks
 
 
-def band(hour, morning_ends=10, evening_starts=17, day_starts=5):
+def band(hour, morning_ends=11, evening_starts=17, day_starts=5):
     """Hour 0 to 23, phone local time. Before day_starts counts as evening."""
     if isinstance(hour, bool) or not isinstance(hour, int) or not 0 <= hour <= 23:
         raise ValueError('hour must be 0 to 23')
@@ -87,7 +90,8 @@ def pick_headline(headlines, *, now, scope):
 
 
 def select_home(*, authorize, read_cards, hour, now, scope='all', headlines=(), returning=()):
-    """read_cards(scope) -> [{'kind', 'side', 'empty': bool, 'lead_story': id or None}]
+    """read_cards(scope) -> [{'kind', 'side', 'empty': bool, 'lead_story': id or None,
+                              'at': on the briefing card, when the Briefing was written, or None}]
     returning: [{'id', 'side', 'into': card kind or None, 'dismissed': bool, 'snoozed_until': time or None}]
     Returns {'band', 'cards': [{'kind', 'rows': [returning ids]}], 'headline': id or None,
              'gave_way': [kinds dropped to keep six]}.
@@ -117,6 +121,10 @@ def select_home(*, authorize, read_cards, hour, now, scope='all', headlines=(), 
         and cards['briefing'].get('lead_story') == headline['id']
     if leads:
         headline = None
+    if headline is not None and when == 'morning' and 'briefing' in cards:
+        written = cards['briefing'].get('at')
+        if written is None or not headline['at'] > _time(written, 'at'):
+            headline = None  # in the morning only a headline newer than the Briefing shows
     if headline is not None:
         chosen.append(dict(kind='headline', rows=[], confirmed=headline.get('confirmed') is True))
 

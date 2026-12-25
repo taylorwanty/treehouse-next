@@ -75,3 +75,17 @@ Where the Kotlin drafts of the personal pages differ from the prototype. Each fo
 | Health | A dashed "Preview: a low-recovery day" button | Not drawn | It switches the prototype's sample data; it is not part of the app |
 | Health | Training and Food views | Drawn afterwards from the markup (`HealthTrainingFoodContent.kt`). Every day's calorie bar stops at 72 tall, and today with nothing logged shows the dashed box | No reference picture exists for either view; the two small differences keep a bar inside the chart and keep "not logged" from looking like zero |
 | Habits | Every habit is ticked or not | A habit that could not be read says "Not known right now" and cannot be tapped | `daily_habits.py` never shows not-read as not-done |
+
+## Taylor's nine answers, Dec 25: where the frozen prototype still shows the old guess
+The design is frozen, so `design/prototype.html` was not changed. Its made-up data was drawn before these answers; the modules follow the answers.
+
+| Where | What the prototype shows | What the modules now do | Why |
+|---|---|---|---|
+| Portfolio, the third made-up client (Tern Logistics in `test_client_cadence.py`, last investor check-in Sep 12) | Recorded in `ASSUMPTIONS.md` as not due on Dec 24; this run did not find the row in the prototype's file to re-read it | Late: due by Dec 12 | Taylor, Dec 25: investor calls every quarter, not six months (`client_cadence.py`) |
+| Portfolio, Nimbus Farms | "No investor contact on record." with nothing to do | The same line, and one Investor check-in item raised with no due date | Taylor, Dec 25: a client with none on record gets one raised |
+| Portfolio, Kestrel Optics | Investor check-in "Due now" (last one Jun 3) | Late since Sep 3 | Every quarter |
+| Home | Recorded in `ASSUMPTIONS.md`: the headline strip from midday only; no hours are written in the prototype | Morning until 11:00 AM; a headline in the morning only if newer than the Briefing | Taylor, Dec 25 (`home_select.py`) |
+| Trip page (picture 33) | Two flight and two hotel options with made-up prices; buttons that open `https://www.delta.com` and `https://www.marriott.com` | One plain link per step still to do, to the site's front page; no options; a price only with the time it was checked, and nothing reads one yet | Taylor, Dec 25: links only (`trip_plan.step_links()`, `trip_plan.price_shown()`). The Kotlin draft still shows no link; queued |
+| Suggested tab | Recorded in `ASSUMPTIONS.md`: says only Caesar stops at three (not re-read by this run) | Both sides stop at three; his own commitments are never capped | Taylor, Dec 25 (`suggestions.py`) |
+| Chat and "+" | No block is drawn: this run found no wording for one in the prototype's file | Held, and he is asked to pick | Taylor, Dec 25 (`capture_route.py`) |
+| Prospects | "Punch adds West Coast companies from pre-seed to Series D by himself." It names no states | California, Oregon, Washington, New Mexico and Arizona; the page's line still says "West Coast companies" | Taylor, Dec 25 (`prospects_auto.py`) |
